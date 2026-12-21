@@ -185,7 +185,13 @@
   "cloudLoaded": "Your earlier progress is back!",
   "synced": "Progress saved ☁️",
   "signFail": "Couldn't sign in. Check your internet and try again.",
-  "delDone": "Account and online data deleted."
+  "delDone": "Account and online data deleted.",
+  "gateTitle": "Sign in to keep playing",
+  "gateShort": "Sign in free with Google to unlock the rest",
+  "gateText": "Well done, detective! You've solved {n} cases. Sign in with Google to unlock all the other cases. It's free. Your progress is saved online, so it's never lost if you reinstall the app or change phones.",
+  "gateBuy": "Or get ⭐ Pro",
+  "playedLbl": "Played • {n} right",
+  "coinHow": "🪙 How you earn them: +30 for a right answer, −10 for a wrong one, and watch an ad to double them. 🛒 What they're for: buy the colour themes and detective avatars below."
  },
  "cases": {
   "c1": {

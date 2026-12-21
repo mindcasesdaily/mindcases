@@ -326,6 +326,7 @@ async function restore(){if(!IAP)return toast(T("proAppOnly"));try{await IAP.res
 /* ===== small helpers ===== */
 const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._);t._=setTimeout(()=>t.classList.remove("on"),2600)};
 const solved=()=>Object.values(S.done).filter(v=>v===1).length;
+const played=()=>Object.keys(S.done).length;   // solved + closed (2 wrong tries)
 const rankOf=n=>{let r=0;RANKS.forEach((x,i)=>{if(n>=x)r=i});return r};
 const mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -344,7 +345,7 @@ A.addEventListener("ended",stopVoice);
 
 /* ===== screens ===== */
 function stats(){
-  $("stats").innerHTML=[[S.coins,T("coins")],[`${solved()}/${CASES.filter(c=>has(c.id)).length}`,T("solved")],[S.streak,T("streak")]].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+  $("stats").innerHTML=[[S.coins,T("coins")],[`${played()}/${CASES.filter(c=>has(c.id)).length}`,T("playedLbl",{n:solved()})],[S.streak,T("streak")]].map(([b,s],i)=>i===0?`<button class="stat" data-shop style="background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0"><b>🪙 ${b}</b><span>${s}</span></button>`:`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
   $("tag").innerHTML=`${T("tagline")} • <bdi dir="ltr">@mindcasesdaily</bdi>`;$("langbtn").textContent="🌐 "+L.name;
   const pb=$("probtn");pb.textContent=S.pro?"⭐ Pro ✓":"⭐ "+T("pro");pb.classList.toggle("on",!!S.pro);
 }
@@ -360,6 +361,7 @@ function home(){
   const bonus=CASES.filter(c=>c.code&&S.codes[c.id]&&has(c.id));
   const packs=Object.keys(PACKS).filter(k=>CASES.some(c=>c.pack===k&&has(c.id)));
   $("app").innerHTML=`<div class="hero"><img src="img/cover.jpg" alt="${T("coverAlt")}"><div><h2>${T("heroH")}</h2><p>${T("heroP")}</p></div></div>
+  ${AUTH&&AUTH_OK&&!USER&&!S.pro&&played()>=FREE_CASES?`<button class="me" data-syncopen style="border-color:var(--gold)"><span class="ava" aria-hidden="true">🔒</span><span style="flex:1"><b>${T("gateTitle")}</b><small>${T("gateShort")}</small></span></button>`:""}
   <button class="me" data-profile><span class="ava" aria-hidden="true">${S.ava}</span><span style="flex:1"><b>${T("r"+r)}</b>
     <small>${nx!==undefined?T("nextRank",{n:nx-n,rank:T("r"+(r+1))}):T("topRank")}</small>
     <span class="bar"><i style="width:${nx!==undefined?Math.round((n-RANKS[r])/(nx-RANKS[r])*100):100}%"></i></span></span></button>
@@ -408,9 +410,10 @@ function result(id){
    ${win?`<button class="ghost" data-card="${id}">📸 ${T("shareCard")}</button>`:`<button class="ghost" data-share="${id}">${T("challenge")}</button>`}</div></div>`;
 }
 function startTimer(){clearInterval(tick);const el=$("timer");if(!el)return;const f=()=>{el.textContent=mmss(Math.floor((Date.now()-t0)/1000))};f();tick=setInterval(f,1000)}
-function go(id){pick=null;cur=id;res=S.done[id]!==undefined?(S.done[id]?"win":"lose"):null;t0=Date.now();location.hash="case-"+id;view(id);scrollTo(0,0)}
+function go(id){if(gated(id)){showGate(id);return}pick=null;cur=id;res=S.done[id]!==undefined?(S.done[id]?"win":"lose"):null;t0=Date.now();location.hash="case-"+id;view(id);scrollTo(0,0)}
 function route(){
   stopVoice();clearInterval(tick);const m=/^#case-(\w+)$/.exec(location.hash),c=m&&meta(m[1]);
+  if(c&&gated(c.id)){location.hash="";showGate(c.id);return}
   if(c&&has(c.id)&&isOpen(c)){if(cur!==c.id||!$("app").querySelector(".case")){cur=c.id;pick=null;t0=Date.now();res=S.done[c.id]!==undefined?(S.done[c.id]?"win":"lose"):null}view(c.id)}
   else{cur=null;home()}stats()
 }
@@ -519,7 +522,9 @@ addEventListener("resize",()=>{if($("rv")&&RS.w)roomFit(true)});
 
 
 /* ===== optional Google sign-in + cloud save (Firebase); the web version has none of this ===== */
-let USER=null,cloudT=0,cloudBusy=false;
+let USER=null,cloudT=0,cloudBusy=false,AUTH_OK=false,GATE_ID=null;
+const FREE_CASES=3;   // after this many solved cases the app asks for Google sign-in (or Pro) to continue
+const gated=id=>!!(AUTH&&AUTH_OK&&!USER&&!S.pro&&played()>=FREE_CASES&&S.done[id]===undefined);
 const track=(name,params={})=>{try{FA&&FA.logEvent({name,params})}catch(e){}};
 function cloudBlock(){
   if(!AUTH)return "";
@@ -527,11 +532,14 @@ function cloudBlock(){
     <button class="chip wide" data-signout>${T("signOut")}</button><button class="chip wide" data-delacc>🗑️ ${T("delAcc")}</button>`
    :`<button class="chip wide" data-syncopen>💾 ${T("syncTitle")}</button>`;
 }
-function showSync(){
+function showGate(id){GATE_ID=id;showSync(true)}
+function showSync(gate){
   if(!AUTH)return;
-  sheet(`<h2 id="sheeth">💾 ${T("syncTitle")}</h2><p>${T("syncText")}</p>
+  const locked=gate===true||(AUTH_OK&&!USER&&!S.pro&&played()>=FREE_CASES);
+  sheet(`<h2 id="sheeth">${locked?"🔒 "+T("gateTitle"):"💾 "+T("syncTitle")}</h2><p>${locked?T("gateText",{n:FREE_CASES}):T("syncText")}</p>
    <label class="small" style="display:flex;gap:10px;align-items:center;margin:12px 0"><input type="checkbox" id="alertsOpt"> ${T("alertsOpt")}</label>
    <button class="probtn" data-signin>G&nbsp; ${T("signIn")}</button>
+   ${locked?`<button class="link" data-pro>${T("gateBuy")}</button>`:""}
    ${PRIVACY_URL?`<button class="link" data-privacy>${T("privacy")}</button>`:""}`);
 }
 function showDelete(){sheet(`<h2 id="sheeth">🗑️ ${T("delAcc")}</h2><p>${T("delAsk")}</p><button class="probtn" data-delyes style="background:var(--red)">${T("delYes")}</button>`)}
@@ -562,7 +570,7 @@ async function cloudPush(){
 async function signIn(alerts){
   if(!AUTH)return toast(T("proAppOnly"));
   try{const r=await AUTH.signInWithGoogle();USER=r&&r.user;if(!USER)throw 0;S.alerts=alerts;save();closeSheet();track("login",{method:"google"});
-    await cloudLoad();toast(T("synced"));}
+    await cloudLoad();toast(T("synced"));home();if(GATE_ID){const g=GATE_ID;GATE_ID=null;go(g)}}
   catch(e){toast(T("signFail"))}
 }
 async function signOut(){try{await cloudPush();await AUTH.signOut()}catch(e){}USER=null;showSettings();toast(T("signOut")+" ✓")}
@@ -576,6 +584,7 @@ async function deleteAccount(){
 async function cloudInit(){
   if(!AUTH)return;
   try{const r=await AUTH.getCurrentUser();USER=r&&r.user;if(USER)cloudLoad()}catch(e){}
+  AUTH_OK=true;if(!cur)home();
   try{AUTH.addListener("authStateChange",ch=>{USER=ch&&ch.user||null})}catch(e){}
 }
 
@@ -593,7 +602,7 @@ function showPay(){
      <p class="small">${NATIVE?T("proNote"):T("proAppOnly")}</p><button class="link" data-restore>${T("proRestore")}</button>`}`);
 }
 function showShop(){
-  sheet(`<h2 id="sheeth">🛒 ${T("shop")}</h2><p>${T("shopSub",{n:S.coins})}</p>
+  sheet(`<h2 id="sheeth">🛒 ${T("shop")}</h2><p>${T("shopSub",{n:S.coins})}</p><p class="small">${T("coinHow")}</p>
   ${Object.keys(PACKS).filter(k=>CASES.some(c=>c.pack===k)).map(k=>`<div class="packcard"><span><b>${PACKS[k].emoji} ${T("pack_"+k)}</b>${T("pack_"+k+"_sub",{n:CASES.filter(c=>c.pack===k).length})}</span>
     ${ownsPack(k)?`<span class="ok" style="color:#1f7a4d;flex:none">✓ ${T("owned")}</span>`:`<button class="probtn" data-buypack="${k}">${prices[PACKS[k].id]||PACKS[k].price}</button>`}</div>`).join('')}
   <h3>${T("themes")}</h3><div class="items">${THEMES.map(([k,cost,bg,ac])=>{const own=S.own.t.includes(k);return `<button class="item" data-theme="${k}" aria-pressed="${S.theme===k}">
@@ -636,10 +645,10 @@ function checkBadges(id,secs){
   if(secs&&secs<120)award("speed");if(m.d==="hard")award("hard");if(n>=10)award("ten");if(m.pack)award("pack");
   if(CASES.filter(c=>has(c.id)&&!c.code).every(c=>S.done[c.id]===1))award("all");
 }
-function afterSolve(){
+function gateCheck(){if(played()===FREE_CASES&&AUTH&&AUTH_OK&&!USER&&!S.pro)setTimeout(()=>showGate(null),2600)}
+function afterSolve(){gateCheck();
   const n=solved();
   if(n===3&&!S.rated&&P.InAppReview){S.rated=true;save();setTimeout(()=>P.InAppReview.requestReview().catch(()=>{}),2500)}  // Google decides whether the rating popup shows
-  if(n===2&&AUTH&&!USER&&!S.askedSync){S.askedSync=true;save();setTimeout(showSync,2200)}
   if(n===1&&!S.askedRemind&&P.LocalNotifications){S.askedRemind=true;save();setTimeout(()=>setRemind(true),3000)}
 }
 async function setRemind(on){
@@ -730,7 +739,7 @@ document.addEventListener("click",e=>{
       if(S.set.timer){S.fast[id]=Math.min(S.fast[id]||1e9,secs);if(secs<120){S.coins+=10;setTimeout(()=>toast(T("speedBonus")),400)}}
       save();sfx("win");buzz("win");checkBadges(id,S.set.timer?secs:0);track("case_solved",{case_id:id});afterSolve()}
     else{S.tries[id]=(S.tries[id]||0)+1;S.coins=Math.max(0,S.coins-10);sfx("lose");buzz("lose");
-      if(S.tries[id]>=2){track("case_failed",{case_id:id});S.done[id]=0;S.prevStreak=S.streak;S.streak=0;res="lose"}else{res="retry";pick=null}save()}
+      if(S.tries[id]>=2){track("case_failed",{case_id:id});S.done[id]=0;S.prevStreak=S.streak;S.streak=0;res="lose";gateCheck()}else{res="retry";pick=null}save()}
     stats();view(id);$("res").scrollIntoView({behavior:reduced?"auto":"smooth",block:"center"});return}
   if(d.say){playVoice(b,d.say);return}
   if(d.card!==undefined){shareCard(d.card);return}
