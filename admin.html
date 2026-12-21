@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Mind Cases — Admin</title>
+<link rel="icon" href="logo.png">
+<style>
+:root{color-scheme:dark;
+  --bg:#111214;--surface-1:#191919;--surface-2:#222326;--line:#2e3034;
+  --text-primary:#efefef;--text-secondary:#9c9c9c;--gold:#d4a24c;
+  --series-1:#338ced;              /* single-series charts: categorical slot 1, dark step */
+  --good:#0aac23;--warn:#d28e05;--bad:#eb6263}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text-primary);font:15px/1.5 system-ui,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+header img{width:40px;height:40px;border-radius:50%}
+header h1{font-size:19px;margin:0;flex:1}
+header small{color:var(--text-secondary)}
+main{max-width:1180px;margin:0 auto;padding:20px}
+button,.btn{background:var(--surface-2);color:var(--text-primary);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font:inherit;cursor:pointer;text-decoration:none;display:inline-block}
+button.primary{background:var(--gold);color:#1a1200;border-color:var(--gold);font-weight:700}
+button:hover,.btn:hover{border-color:var(--gold)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:22px}
+.tile{background:var(--surface-1);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.tile b{display:block;font-size:30px;line-height:1.15;font-variant-numeric:tabular-nums}
+.tile span{color:var(--text-secondary);font-size:13px}
+section{background:var(--surface-1);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:18px}
+section h2{font-size:17px;margin:0 0 4px}
+section>p.sub{color:var(--text-secondary);margin:0 0 12px;font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--text-secondary);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em;cursor:pointer;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{max-height:460px;overflow:auto}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:20px;border:1px solid var(--line);white-space:nowrap}
+.tag.good{border-color:var(--good)}.tag.warn{border-color:var(--warn)}.tag.bad{border-color:var(--bad)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+input[type=search]{background:var(--surface-2);border:1px solid var(--line);color:var(--text-primary);border-radius:10px;padding:8px 12px;font:inherit;min-width:220px;flex:1}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.links a{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--text-primary);text-decoration:none}
+.links a:hover{border-color:var(--gold)}.links a small{display:block;color:var(--text-secondary)}
+#gate{max-width:440px;margin:70px auto;text-align:center}
+#gate p{color:var(--text-secondary)}
+.err{color:var(--bad)}
+/* charts */
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .ax{fill:var(--text-secondary);font-size:11px}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .bar{fill:var(--series-1)}
+.chart .hit{fill:transparent;cursor:default}
+.chart .hit:hover+.bar,.chart g.row:hover .bar{opacity:.8}
+.chart .val{fill:var(--text-primary);font-size:11px}
+.tip{position:fixed;pointer-events:none;background:#000c;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;z-index:20;display:none;max-width:280px}
+details summary{cursor:pointer;color:var(--text-secondary);font-size:13px;margin-top:8px}
+.empty{color:var(--text-secondary);font-style:italic;padding:8px 0}
+.daily td:first-child{white-space:nowrap}
+</style>
+</head>
+<body>
+<header><img src="logo.png" alt=""><h1>Mind Cases — Admin</h1><small id="who"></small><button id="refresh" hidden>↻ Refresh</button><button id="out" hidden>Sign out</button></header>
+<main>
+ <div id="gate">
+  <h2>🔒 Admin only</h2>
+  <p>Sign in with the Mind Case Google account to see players and case statistics. Anyone else sees nothing — the database refuses them.</p>
+  <button class="primary" id="in">Sign in with Google</button>
+  <p id="gateMsg" class="err"></p>
+ </div>
+ <div id="dash" hidden>
+  <div class="tiles" id="tiles"></div>
+
+  <div class="grid2">
+   <section><h2>Players last seen, by day</h2><p class="sub">Signed-in players, counted on the day they last played (India time), last 14 days.</p><div class="chart" id="chSeen"></div>
+    <details><summary>Show as table</summary><div id="tbSeen"></div></details></section>
+   <section><h2>Hardest cases</h2><p class="sub">Share of players who got it right on their <b>first</b> answer. Lowest first; cases with fewer than 3 answers are left out.</p><div class="chart" id="chPct"></div>
+    <details><summary>Show as table</summary><div id="tbPct"></div></details></section>
+  </div>
+
+  <section><h2>📅 Case of the day — next 14 days</h2><p class="sub">From the online cases folder on GitHub. Each evening at 7 PM India time needs one case.</p><div id="daily"></div></section>
+
+  <section><h2>Where players stop</h2><p class="sub">For each built-in case: how many signed-in players solved it, and how first answers went. A big drop from one case to the next shows where people quit.</p><div class="scroll" id="funnel"></div></section>
+
+  <section><h2>Players</h2><p class="sub">Everyone who signed in with Google. Only contact people by email if "Alerts" is ✓ — they agreed to that.</p>
+   <div class="toolbar"><input type="search" id="q" placeholder="Search name or email"><button id="csvAlerts">⬇ Alert emails (CSV)</button><button id="csvAll">⬇ All players (CSV)</button></div>
+   <div class="scroll" id="players"></div></section>
+
+  <section><h2>Other dashboards</h2><p class="sub">Things this page can't show: daily app users, ad earnings, downloads and Pro sales.</p>
+   <div class="links">
+    <a href="https://console.firebase.google.com/project/mind-cases/analytics" target="_blank" rel="noopener">📈 Firebase Analytics<small>Daily users, app opens, cases solved/failed, countries</small></a>
+    <a href="https://console.firebase.google.com/project/mind-cases/authentication/users" target="_blank" rel="noopener">👤 Signed-in accounts<small>Firebase Authentication user list</small></a>
+    <a href="https://console.firebase.google.com/project/mind-cases/firestore/databases/-default-/data" target="_blank" rel="noopener">🗄️ Database<small>Raw player saves and case counts</small></a>
+    <a href="https://console.firebase.google.com/project/mind-cases/overview" target="_blank" rel="noopener">🔥 Firebase console<small>Project overview and settings</small></a>
+    <a href="https://admob.google.com/" target="_blank" rel="noopener">💰 AdMob<small>Ad earnings (after you set it up)</small></a>
+    <a href="https://play.google.com/console" target="_blank" rel="noopener">▶ Play Console<small>Downloads, ratings, crashes, Pro sales (after launch)</small></a>
+    <a href="https://github.com/mindcasesdaily/mindcases/tree/main/cases" target="_blank" rel="noopener">🗂️ Online cases (GitHub)<small>Daily cases, pictures, voices</small></a>
+    <a href="play/" target="_blank" rel="noopener">🕵️ Play the game<small>The live web version</small></a>
+   </div></section>
+  <p class="sub" id="stamp" style="color:var(--text-secondary);font-size:12px"></p>
+ </div>
+</main>
+<div class="tip" id="tip"></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const ADMIN="mindcasesofficial@gmail.com";
+const app=initializeApp({apiKey:"AIzaSyB_6m0wm-X00j9wUfJ2yn1d8Oy56zP6My8",authDomain:"mind-cases.firebaseapp.com",projectId:"mind-cases",
+  storageBucket:"mind-cases.firebasestorage.app",messagingSenderId:"552640812581",appId:"1:552640812581:web:0088c3c3a0544e514851cc"});
+const auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const RANKS=[0,3,6,10,15,20,28],RN=["Constable","Head Constable","Sub-Inspector","Inspector","ACP","DCP","Commissioner"];
+const rankOf=n=>{let r=0;RANKS.forEach((x,i)=>{if(n>=x)r=i});return RN[r]};
+const IST=5.5*3600e3,DAY=864e5,istDay=t=>new Date(t+IST).toISOString().slice(0,10);
+const fmtDate=t=>t?new Date(t).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"—";
+const fmtDay=d=>new Date(d+"T12:00:00Z").toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
+
+$("in").onclick=async()=>{$("gateMsg").textContent="";try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){$("gateMsg").textContent="Sign-in failed: "+(e.code||e.message)}};
+$("out").onclick=()=>signOut(auth);
+$("refresh").onclick=()=>load();
+onAuthStateChanged(auth,u=>{
+  const ok=u&&u.email===ADMIN&&u.emailVerified;
+  $("who").textContent=u?u.email:"";$("out").hidden=!u;$("refresh").hidden=!ok;
+  $("gate").hidden=!!ok;$("dash").hidden=!ok;
+  if(u&&!ok)$("gateMsg").textContent="This account is not the Mind Cases admin. Sign out and use the Mind Case Google account.";
+  if(ok)load();
+});
+
+async function getJSON(u){const r=await fetch(u,{cache:"no-cache"});if(!r.ok)throw new Error(u+" "+r.status);return r.json()}
+
+let PLAYERS=[];
+async function load(){
+  $("stamp").textContent="Loading…";
+  try{
+    const [ps,st,ct,rem,hi,rhi]=await Promise.all([
+      getDocs(collection(db,"players")),getDocs(collection(db,"stats")),
+      getJSON("play/content.json"),getJSON("cases/content.json").catch(()=>({cases:[]})),
+      getJSON("play/lang/hi.json"),getJSON("cases/lang/hi.json").catch(()=>({cases:{}}))]);
+    const title=id=>(hi.cases[id]||rhi.cases[id]||{}).t||id;
+    PLAYERS=ps.docs.map(d=>{const x=d.data();let s={};try{s=JSON.parse(x.save||"{}")}catch(e){}
+      const done=s.done||{},solved=Object.values(done).filter(v=>v===1).length;
+      return {uid:d.id,name:x.name||"",email:x.email||"",alerts:!!x.alerts,updated:x.updated||0,solved,coins:s.coins||0,best:s.best||0,run:(s.cal&&s.cal.run)||0,done}});
+    const stats={};st.docs.forEach(d=>stats[d.id]=d.data());
+    const all=[...ct.cases,...rem.cases];
+    render({all,stats,title,rem});
+    $("stamp").textContent="Updated "+fmtDate(Date.now())+" · "+PLAYERS.length+" signed-in players · "+Object.keys(stats).length+" cases with answers";
+  }catch(e){$("stamp").innerHTML='<span class="err">Could not load: '+esc(e.code||e.message)+'</span>'}
+}
+
+function tile(v,l){return `<div class="tile"><b>${v}</b><span>${l}</span></div>`}
+function render({all,stats,title,rem}){
+  const now=Date.now(),P=PLAYERS;
+  const act=ms=>P.filter(p=>now-p.updated<ms).length;
+  const solvedAll=P.reduce((a,p)=>a+p.solved,0);
+  const answered=Object.values(stats).reduce((a,s)=>a+(s.tries||0),0);
+  $("tiles").innerHTML=tile(P.length,"Signed-in players")+tile(act(DAY),"Played in last 24 h")+tile(act(7*DAY),"Played in last 7 days")
+    +tile(P.filter(p=>p.alerts).length,"Agreed to email alerts")+tile(solvedAll,"Cases solved (signed-in)")
+    +tile(P.length?(solvedAll/P.length).toFixed(1):"0","Avg cases solved per player")+tile(answered,"First answers counted");
+
+  // players last seen by day (single series)
+  const days=[...Array(14)].map((_,i)=>istDay(now-(13-i)*DAY));
+  const seen=days.map(d=>({k:d,label:new Date(d+"T12:00:00Z").toLocaleDateString("en-IN",{day:"numeric",month:"short"}),v:P.filter(p=>p.updated&&istDay(p.updated)===d).length}));
+  colChart($("chSeen"),seen,v=>v+(v===1?" player":" players"));
+  $("tbSeen").innerHTML=table(["Day","Players last seen"],seen.map(s=>[s.label,s.v]),[1]);
+
+  // % right per case
+  const pc=all.filter(c=>stats[c.id]&&stats[c.id].tries>=3).map(c=>{const s=stats[c.id];return {k:c.id,label:title(c.id),v:Math.round(s.right/s.tries*100),n:s.tries}}).sort((a,b)=>a.v-b.v);
+  barChart($("chPct"),pc.slice(0,12));
+  $("tbPct").innerHTML=pc.length?table(["Case","First-try right","Answers"],pc.map(r=>[r.label,r.v+"%",r.n]),[1,2]):'<p class="empty">No case has 3 answers yet.</p>';
+
+  // daily schedule
+  const sched=[...Array(14)].map((_,i)=>istDay(now+i*DAY));
+  $("daily").innerHTML=table(["Date (7 PM)","Case","Status"],sched.map(d=>{const c=rem.cases.find(x=>x.daily===d);
+    const rel=Date.parse(d+"T13:30:00Z")<=now;
+    return [fmtDay(d),c?esc(title(c.id))+` <small style="color:var(--text-secondary)">(${c.id})</small>`:"—",
+      c?(rel?'<span class="tag good">✓ Live</span>':'<span class="tag good">✓ Ready</span>'):'<span class="tag bad">⚠ No case yet</span>']}),[],true);
+
+  // funnel over built-in main cases + dailies + room + pro
+  const order=all.filter(c=>!c.code);
+  $("funnel").innerHTML=table(["#","Case","Type","Players solved","First answers","First-try right"],order.map((c,i)=>{const s=stats[c.id];
+    const type=c.daily?"Daily "+c.daily:c.pro?"Pro":c.pack?"Murder pack":c.room?"Crime scene":"Main";
+    return [i+1,esc(title(c.id)),type,P.filter(p=>p.done[c.id]===1).length,s?s.tries:0,s&&s.tries?Math.round(s.right/s.tries*100)+"%":"—"]}),[0,3,4,5],true);
+
+  drawPlayers();
+}
+
+function drawPlayers(){
+  const q=$("q").value.trim().toLowerCase();
+  const rows=PLAYERS.filter(p=>!q||p.name.toLowerCase().includes(q)||p.email.toLowerCase().includes(q)).sort((a,b)=>b.updated-a.updated);
+  $("players").innerHTML=rows.length?table(["Name","Email","Solved","Rank","Coins","Reward run","Alerts","Last played"],
+    rows.map(p=>[esc(p.name),esc(p.email),p.solved,rankOf(p.solved),p.coins,p.run?p.run+" days":"—",p.alerts?"✓":"",fmtDate(p.updated)]),[2,4],true)
+    :'<p class="empty">No signed-in players yet. They appear here after signing in inside the Android app.</p>';
+}
+$("q").oninput=drawPlayers;
+
+function csv(rows,name){const s=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+s],{type:"text/csv"}));a.download=name;a.click()}
+$("csvAlerts").onclick=()=>csv([["Name","Email"],...PLAYERS.filter(p=>p.alerts).map(p=>[p.name,p.email])],"mindcases-alert-emails.csv");
+$("csvAll").onclick=()=>csv([["Name","Email","Solved","Coins","Alerts","Last played"],...PLAYERS.map(p=>[p.name,p.email,p.solved,p.coins,p.alerts?"yes":"no",fmtDate(p.updated)])],"mindcases-players.csv");
+
+function table(head,rows,num=[],html=false){
+  return `<table><thead><tr>${head.map((h,i)=>`<th class="${num.includes(i)?"n":""}">${h}</th>`).join("")}</tr></thead><tbody>${
+    rows.map(r=>`<tr>${r.map((v,i)=>`<td class="${num.includes(i)?"n":""}">${html?v:esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table>`}
+
+/* tooltip */
+const tip=$("tip");
+document.addEventListener("mousemove",e=>{const t=e.target.closest("[data-tip]");if(!t){tip.style.display="none";return}
+  tip.innerHTML=t.dataset.tip;tip.style.display="block";tip.style.left=Math.min(e.clientX+14,innerWidth-290)+"px";tip.style.top=(e.clientY+14)+"px"});
+
+/* column chart: one series, rounded tops on a zero baseline, value labels only on the max */
+function colChart(el,data,fmt){
+  const W=520,H=200,L=28,B=24,T=10,max=Math.max(1,...data.map(d=>d.v)),step=(W-L)/data.length,bw=Math.max(6,step*0.55);
+  const y=v=>T+(H-T-B)*(1-v/max),ticks=[0,Math.ceil(max/2),max].filter((v,i,a)=>a.indexOf(v)===i);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Players last seen per day">`;
+  for(const t of ticks)s+=`<line class="grid" x1="${L}" x2="${W}" y1="${y(t)}" y2="${y(t)}"/><text class="ax" x="${L-6}" y="${y(t)+4}" text-anchor="end">${t}</text>`;
+  data.forEach((d,i)=>{const x=L+i*step+(step-bw)/2,h=H-B-y(d.v),r=Math.min(4,bw/2,h);
+    s+=`<g class="row" data-tip="<b>${d.label}</b><br>${fmt(d.v)}"><rect class="hit" x="${L+i*step}" y="${T}" width="${step}" height="${H-T-B}"/>`;
+    if(d.v>0)s+=`<path class="bar" d="M${x},${H-B} v${-(h-r)} q0,${-r} ${r},${-r} h${bw-2*r} q${r},0 ${r},${r} v${h-r} z"/>`;
+    s+=`</g>`;
+    if(i%2===data.length%2||i===data.length-1)s+=`<text class="ax" x="${L+i*step+step/2}" y="${H-6}" text-anchor="middle">${d.label}</text>`});
+  el.innerHTML=s+"</svg>"+(data.every(d=>!d.v)?'<p class="empty">No signed-in players in the last 14 days yet.</p>':"");
+}
+/* horizontal bar chart 0–100%: rounded ends anchored at 0 */
+function barChart(el,data){
+  if(!data.length){el.innerHTML='<p class="empty">Shows up once cases have at least 3 first answers from signed-in players.</p>';return}
+  const W=520,rowH=26,L=170,R=44,H=data.length*rowH+20,x=v=>L+(W-L-R)*v/100;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="First-try right percentage per case">`;
+  for(const t of [0,50,100])s+=`<line class="grid" x1="${x(t)}" x2="${x(t)}" y1="0" y2="${H-18}"/><text class="ax" x="${x(t)}" y="${H-4}" text-anchor="middle">${t}%</text>`;
+  data.forEach((d,i)=>{const y=i*rowH+4,bh=14,w=x(d.v)-L,r=Math.min(4,w/2);const lab=d.label.length>24?d.label.slice(0,23)+"…":d.label;
+    s+=`<g class="row" data-tip="<b>${esc(d.label)}</b><br>${d.v}% right first time · ${d.n} answers"><rect class="hit" x="0" y="${i*rowH}" width="${W}" height="${rowH}"/>
+      <text class="ax" x="${L-8}" y="${y+bh-2}" text-anchor="end" style="fill:var(--text-primary);font-size:12px">${esc(lab)}</text>`;
+    if(w>0)s+=`<path class="bar" d="M${L},${y} h${w-r} q${r},0 ${r},${r} v${bh-2*r} q0,${r} ${-r},${r} h${-(w-r)} z"/>`;
+    s+=`<text class="val" x="${x(d.v)+6}" y="${y+bh-2}">${d.v}%</text></g>`});
+  el.innerHTML=s+"</svg>";
+}
+</script>
+</body>
+</html>
