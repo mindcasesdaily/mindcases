@@ -191,7 +191,9 @@
   "gateText": "Well done, detective! You've solved {n} cases. Sign in with Google to unlock all the other cases. It's free. Your progress is saved online, so it's never lost if you reinstall the app or change phones.",
   "gateBuy": "Or get ⭐ Pro",
   "playedLbl": "Played • {n} right",
-  "coinHow": "🪙 How you earn them: +30 for a right answer, −10 for a wrong one, and watch an ad to double them. 🛒 What they're for: buy the colour themes and detective avatars below."
+  "coinHow": "🪙 How you earn them: +30 for a right answer, −10 for a wrong one, and watch an ad to double them. 🛒 What they're for: another try for 50 coins after two wrong answers, plus the colour themes and detective avatars below.",
+  "wrongLocked": "Wrong again! The case is still open. Read the clues carefully, unlock the hidden clue, and try again. The next case opens only when you solve this one.",
+  "coinRetry": "🪙 Try again for {n} coins"
  },
  "cases": {
   "c1": {

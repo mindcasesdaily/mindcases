@@ -222,6 +222,10 @@ let S={coins:100,streak:0,best:0,done:{},hint:{},tries:{},extra:{},dbl:{},fast:{
 try{const o=JSON.parse(localStorage.getItem(KEY)||"{}");
   for(const k of ["done","hint","tries"])if(o[k])for(const x of Object.keys(o[k]))if(/^\d+$/.test(x)){o[k]["c"+(+x+1)]=o[k][x];delete o[k][x]}  // old saves used 0,1,2…
   Object.assign(S,o);S.set=Object.assign({sfx:true,vib:true,remind:false,timer:false},o.set||{})}catch(e){}
+S.lockR=S.lockR||{};
+function migrateClosed(){for(const k of Object.keys(S.done))if(S.done[k]===0){delete S.done[k];S.tries[k]=1;delete S.lockR[k]}}  // old "case closed" → can be solved again
+migrateClosed();
+const RETRY_COINS=50;
 const save=()=>{S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof cloudSoon==="function")cloudSoon()};
 
 /* ===== content: built-in cases + optional downloaded cases ===== */
@@ -252,7 +256,7 @@ const ownsPack=p=>S.pro||!!S.packs[p];
 function isOpen(c){
   if(c.pack)return ownsPack(c.pack);
   if(c.code)return !!S.codes[c.id];
-  const m=c.room?ROOMS():MAIN(),i=m.indexOf(c);return i<=0||S.done[m[i-1].id]!==undefined;
+  const m=c.room?ROOMS():MAIN(),i=m.indexOf(c);return i<=0||S.done[c.id]!==undefined||S.done[m[i-1].id]===1;
 }
 function label(c){
   if(c.pack)return T("packNo",{n:CASES.filter(x=>x.pack===c.pack).indexOf(c)+1});
@@ -345,7 +349,7 @@ A.addEventListener("ended",stopVoice);
 
 /* ===== screens ===== */
 function stats(){
-  $("stats").innerHTML=[[S.coins,T("coins")],[`${played()}/${CASES.filter(c=>has(c.id)).length}`,T("playedLbl",{n:solved()})],[S.streak,T("streak")]].map(([b,s],i)=>i===0?`<button class="stat" data-shop style="background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0"><b>🪙 ${b}</b><span>${s}</span></button>`:`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+  $("stats").innerHTML=[[S.coins,T("coins")],[`${solved()}/${CASES.filter(c=>has(c.id)).length}`,T("solved")],[S.streak,T("streak")]].map(([b,s],i)=>i===0?`<button class="stat" data-shop style="background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0"><b>🪙 ${b}</b><span>${s}</span></button>`:`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
   $("tag").innerHTML=`${T("tagline")} • <bdi dir="ltr">@mindcasesdaily</bdi>`;$("langbtn").textContent="🌐 "+L.name;
   const pb=$("probtn");pb.textContent=S.pro?"⭐ Pro ✓":"⭐ "+T("pro");pb.classList.toggle("on",!!S.pro);
 }
@@ -389,16 +393,25 @@ function view(id){
    <section><h3>${T("suspects")}</h3><div class="sus">
     ${c.sus.map(([n,r,q],k)=>`<button class="s" data-pick="${k}" aria-pressed="${pick===k}"><b>${n}</b><i>${r}</i><q>${q}</q></button>`).join('')}
    </div>
-   ${res&&res!=="retry"?"":`<button class="accuse" data-accuse="${id}" ${pick===null||!roomReady(id)?"disabled":""}>${!roomReady(id)?T("roomNeed",{n:m.room.need}):pick===null?T("pickOne"):T("accuse")}</button>`}
+   ${(res&&res!=="retry")||S.lockR[id]?"":`<button class="accuse" data-accuse="${id}" ${pick===null||!roomReady(id)?"disabled":""}>${!roomReady(id)?T("roomNeed",{n:m.room.need}):pick===null?T("pickOne"):T("accuse")}</button>`}
    </section>
    <div id="res">${res?result(id):""}</div>
   </div>`;
   startTimer();if(m.room)roomInit(id);
 }
+function retryNow(id){delete S.lockR[id];save();res=null;pick=null;t0=Date.now();view(id);stats();toast(T("retryGiven"));
+  const r=$("res");if(r)r.innerHTML="";const a=document.querySelector("[data-accuse]");if(a)a.scrollIntoView({behavior:"smooth",block:"center"})}
 function nextOf(id){const list=CASES.filter(c=>has(c.id)&&isOpen(c)&&S.done[c.id]===undefined&&c.id!==id);return list[0]}
 function result(id){
   const c=C(id),m=meta(id),win=res==="win";
-  if(res==="retry")return `<div class="result lose"><h3>${T("wrong")}</h3><p>${T("wrongMsg")}</p></div>`;
+  if(res==="retry"){
+    if(!S.lockR[id])return `<div class="result lose"><h3>${T("wrong")}</h3><p>${T("wrongMsg")}</p></div>`;
+    return `<div class="result lose"><h3>${T("wrong")}</h3><p>${T("wrongLocked")}</p>
+     <div class="row" style="margin:0">
+      ${S.hint[id]?"":`<button class="adbtn" data-adhint="${id}">${S.pro?T("hintPro"):T("adHint")}</button>`}
+      <button class="adbtn" data-adretry="${id}">${S.pro?T("retryPro"):T("adRetry")}</button>
+      ${S.pro?"":`<button class="ghost" data-coinretry="${id}">${T("coinRetry",{n:RETRY_COINS})}</button>`}
+     </div></div>`}
   const nx=nextOf(id),canRetry=!win&&!S.extra[id],canDbl=win&&!S.dbl[id];
   return `<div class="result ${win?"win":"lose"}"><h3>${win?T("correct"):T("closed",{name:c.sus[m.c][0]})}</h3>
    ${win&&S.fast[id]?`<p class="ok" style="color:#1f7a4d">⏱️ ${mmss(S.fast[id])}</p>`:""}
@@ -410,11 +423,11 @@ function result(id){
    ${win?`<button class="ghost" data-card="${id}">📸 ${T("shareCard")}</button>`:`<button class="ghost" data-share="${id}">${T("challenge")}</button>`}</div></div>`;
 }
 function startTimer(){clearInterval(tick);const el=$("timer");if(!el)return;const f=()=>{el.textContent=mmss(Math.floor((Date.now()-t0)/1000))};f();tick=setInterval(f,1000)}
-function go(id){if(gated(id)){showGate(id);return}pick=null;cur=id;res=S.done[id]!==undefined?(S.done[id]?"win":"lose"):null;t0=Date.now();location.hash="case-"+id;view(id);scrollTo(0,0)}
+function go(id){if(gated(id)){showGate(id);return}pick=null;cur=id;res=S.done[id]!==undefined?(S.done[id]?"win":"lose"):(S.lockR[id]?"retry":null);t0=Date.now();location.hash="case-"+id;view(id);scrollTo(0,0)}
 function route(){
   stopVoice();clearInterval(tick);const m=/^#case-(\w+)$/.exec(location.hash),c=m&&meta(m[1]);
   if(c&&gated(c.id)){location.hash="";showGate(c.id);return}
-  if(c&&has(c.id)&&isOpen(c)){if(cur!==c.id||!$("app").querySelector(".case")){cur=c.id;pick=null;t0=Date.now();res=S.done[c.id]!==undefined?(S.done[c.id]?"win":"lose"):null}view(c.id)}
+  if(c&&has(c.id)&&isOpen(c)){if(cur!==c.id||!$("app").querySelector(".case")){cur=c.id;pick=null;t0=Date.now();res=S.done[c.id]!==undefined?(S.done[c.id]?"win":"lose"):(S.lockR[c.id]?"retry":null)}view(c.id)}
   else{cur=null;home()}stats()
 }
 
@@ -556,7 +569,7 @@ function mergeSave(c){   // keep the most progress from both the phone and the c
 async function cloudLoad(){
   if(!DB||!USER)return;
   try{const r=await DB.getDocument({reference:`players/${USER.uid}`});const d=r&&r.snapshot&&r.snapshot.data;
-    if(d&&d.save){const c=JSON.parse(d.save),before=solved();mergeSave(c);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+    if(d&&d.save){const c=JSON.parse(d.save),before=solved();mergeSave(c);S.lockR=S.lockR||{};migrateClosed();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
       applyLook();stats();route();if(solved()>before)toast(T("cloudLoaded"))}
     await cloudPush()}catch(e){}
 }
@@ -716,7 +729,8 @@ document.addEventListener("click",e=>{
   if("roomback" in d){roomWalk(meta(cur).room.start,null);return}
   if("roomfs" in d){roomFS();return}
   if(d.adhint!==undefined){const id=d.adhint;rewarded(()=>{S.hint[id]=1;save();view(id);toast(T("newClue"));sfx("coin")});return}
-  if(d.adretry!==undefined){const id=d.adretry;rewarded(()=>{delete S.done[id];S.tries[id]=1;S.extra[id]=1;S.streak=S.prevStreak||0;save();res=null;pick=null;t0=Date.now();view(id);stats();toast(T("retryGiven"))});return}
+  if(d.adretry!==undefined){const id=d.adretry;rewarded(()=>retryNow(id));return}
+  if(d.coinretry!==undefined){const id=d.coinretry;if(S.coins<RETRY_COINS){toast(T("lowCoins"));buzz("lose");return}S.coins-=RETRY_COINS;sfx("coin");retryNow(id);return}
   if(d.addbl!==undefined){const id=d.addbl;rewarded(()=>{S.dbl[id]=1;S.coins+=30;save();stats();view(id);toast(T("doubled"));sfx("coin")});return}
   if("pro" in d){stopVoice();showPay();return}
   if(d.plan){plan=d.plan;showPay();return}
@@ -739,7 +753,8 @@ document.addEventListener("click",e=>{
       if(S.set.timer){S.fast[id]=Math.min(S.fast[id]||1e9,secs);if(secs<120){S.coins+=10;setTimeout(()=>toast(T("speedBonus")),400)}}
       save();sfx("win");buzz("win");checkBadges(id,S.set.timer?secs:0);track("case_solved",{case_id:id});afterSolve()}
     else{S.tries[id]=(S.tries[id]||0)+1;S.coins=Math.max(0,S.coins-10);sfx("lose");buzz("lose");
-      if(S.tries[id]>=2){track("case_failed",{case_id:id});S.done[id]=0;S.prevStreak=S.streak;S.streak=0;res="lose";gateCheck()}else{res="retry";pick=null}save()}
+      if(S.tries[id]>=2){track("case_wrong_again",{case_id:id});S.lockR[id]=1;S.streak=0}
+      res="retry";pick=null;save()}
     stats();view(id);$("res").scrollIntoView({behavior:reduced?"auto":"smooth",block:"center"});return}
   if(d.say){playVoice(b,d.say);return}
   if(d.card!==undefined){shareCard(d.card);return}
