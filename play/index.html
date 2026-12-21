@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mind Cases game</title>
+<meta name="claude:search" content="A multilingual Indian detective puzzle game in the style of a noir case file, with narrated audio in ten languages. The player picks a language, reads or listens to a short mystery, studies clues and suspect statements, watches an ad (or uses Pro) to unlock a hint, accuses the culprit, then hears the explanation. Detective ranks, badges, a coin shop with themes and avatars, difficulty filters, a timer mode, reel codes for bonus cases, a paid case pack and a shareable result card. Dark ink background with painted scene pictures, paper-coloured case cards and a red stamp accent.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{color-scheme:dark;--bg:#0f1316;--band:#161c21;--paper:#ece3cf;--paper2:#e2d6bb;--pink:#1b1a17;--ink:#eef0f1;--mute:#a7b0b8;--red:#e0313f;--line:#2a333b;--gold:#f2c14e}
+body.th-sepia{--bg:#1c1712;--band:#262019;--line:#3a3026;--red:#c8792b;--mute:#b9ab97}
+body.th-blue{--bg:#0b1220;--band:#121b2e;--line:#22304a;--red:#4f8cff;--mute:#9fb0cc}
+body.th-crimson{--bg:#160b0e;--band:#211014;--line:#3a1a21;--red:#ff4d6d;--mute:#c4a3aa}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Mukta,system-ui,"Noto Sans",sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-family:"Rozha One",Mukta,serif;font-weight:400;line-height:1.15;margin:0}
+button{font:inherit;cursor:pointer;border:0;min-height:44px;border-radius:10px;color:inherit;background:none}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+header{background:var(--band);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-block:14px}
+.brand{display:flex;align-items:center;gap:12px}.brand img{width:clamp(52px,12vw,68px);height:auto;aspect-ratio:1;border-radius:50%;flex:none}
+.brand h1{font-size:clamp(32px,7vw,48px);line-height:1.05}
+.brand p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.stats{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px 12px;text-align:center}
+.stat b{display:block;font-size:20px;line-height:1.2}
+.stat span{font-size:12px;color:var(--mute)}
+.chip{background:var(--bg);border:1px solid var(--line);padding:0 14px;font-weight:600}
+main{padding-block:20px 40px}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:center;margin-bottom:18px}
+.hero img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;display:block}
+.hero h2{font-size:clamp(28px,5vw,42px)}
+.hero p{color:var(--mute);margin:8px 0 0}
+@media(max-width:640px){.hero{grid-template-columns:minmax(0,1fr)}}
+.me{display:flex;gap:14px;align-items:center;width:100%;background:var(--band);border:1px solid var(--line);border-radius:16px;padding:12px 16px;text-align:start;margin-bottom:14px}
+.ava{font-size:34px;line-height:1;width:52px;height:52px;display:grid;place-items:center;background:var(--bg);border-radius:50%;flex:none}
+.me b{font-size:19px;display:block}.me small{color:var(--mute);display:block}
+.bar{height:8px;background:var(--bg);border-radius:8px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--red)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;align-items:center}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-inline-end:auto}
+.tabs button{padding:0 14px;border:1px solid var(--line);background:var(--band);font-weight:600}
+.tabs button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:18px 16px}
+.folder{position:relative;background:var(--paper);color:var(--pink);border-radius:4px 14px 14px 14px;padding:16px;text-align:start;display:flex;gap:14px;align-items:center;min-height:116px;box-shadow:0 6px 0 var(--paper2);margin-top:12px}
+.folder::before{content:"";position:absolute;top:-12px;inset-inline-start:0;width:42%;height:14px;background:var(--paper);border-radius:8px 8px 0 0}
+.folder img{width:90px;height:90px;object-fit:cover;border-radius:10px;flex:none}
+.folder h3{font-size:22px}
+.folder small{display:block;color:#5b5548;font-size:14px}
+.folder[aria-disabled=true]{opacity:.5}
+.diff{display:inline-block;font-size:12px;font-weight:800;padding:0 8px;border-radius:6px;background:#d9ccb0;color:#3d372b;margin-top:4px}
+.diff.hard{background:#3d1a1e;color:#ffb3bc}.diff.medium{background:#4a3c15;color:#ffe08a}
+.stamp{position:absolute;inset-inline-end:12px;top:10px;border:2px solid var(--red);color:var(--red);font-weight:800;font-size:13px;padding:0 8px;border-radius:6px;transform:rotate(-8deg)}
+.sec{margin:34px 0 4px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.sec h2{font-size:28px}.sec p{margin:0;color:var(--mute);width:100%}
+.note{color:var(--mute);font-size:14px;margin-top:22px}
+.back{color:var(--mute);padding:0 4px}
+.casebar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.timer{font-variant-numeric:tabular-nums;font-weight:800;border:1px solid var(--line);border-radius:10px;padding:2px 10px}
+.case{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.scene{background:var(--paper);color:var(--pink);border-radius:16px;overflow:hidden}
+.scene img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;max-height:62vh}
+.scene>div{padding:16px 20px 20px}
+.scene h2{font-size:clamp(30px,6vw,44px)}
+.scene .no{color:var(--red);font-weight:800;font-size:15px}
+.scene .place{color:#5b5548;font-size:15px;margin-top:4px}
+.story{font-size:18px;margin:0}
+.listen{background:var(--band);border:1px solid var(--line);padding:0 16px;margin-top:10px;font-weight:600}
+.listen.on{border-color:var(--red);color:#fff;background:#2a1519}
+.result .listen{background:var(--pink);color:var(--paper);border:0;margin:0}
+section h3{font-size:24px;margin-bottom:10px}
+.clues{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.clues li{background:var(--band);border-inline-start:4px solid var(--red);padding:10px 14px;border-radius:0 10px 10px 0}
+.clues li.lock{border-inline-start-color:var(--line);color:var(--mute);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.hint{background:var(--red);color:#fff;font-weight:800;padding:0 14px}
+.adhint{border:2px solid var(--red);font-weight:800;padding:0 14px}
+.sus{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.s{background:var(--band);border:2px solid var(--line);border-radius:14px;padding:14px;text-align:start;display:block}
+.s b{font-size:19px}.s i{display:block;color:var(--mute);font-style:normal;font-size:14px}
+.s q{display:block;margin-top:6px}
+.s[aria-pressed=true]{border-color:var(--red);background:#2a1519}
+.accuse{width:100%;background:var(--red);color:#fff;font-weight:800;font-size:19px;margin-top:14px}
+.accuse:disabled{background:var(--line);color:var(--mute);cursor:not-allowed}
+.result{border-radius:16px;padding:20px;background:var(--paper);color:var(--pink)}
+.result h3{font-size:30px}
+.result.win h3{color:#1f7a4d}.result.lose h3{color:#b3202d}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.row button{padding:0 18px;font-weight:800}
+.dark{background:var(--pink);color:var(--paper)}
+.ghost{color:var(--pink);border:2px solid var(--pink)}
+.adbtn{background:#1f7a4d;color:#fff}
+.picker{position:fixed;inset:0;background:rgba(8,10,12,.92);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.picker.on{display:flex}
+.picker>div{background:var(--band);border:1px solid var(--line);border-radius:18px;padding:22px;width:min(100%,540px);max-height:100%;overflow:auto}
+.picker h2{font-size:28px;margin-bottom:4px}
+.picker p{color:var(--mute);margin:0 0 14px}
+.picker h3{font-size:20px;margin:18px 0 8px}
+.langs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.langs button{background:var(--paper);color:var(--pink);font-size:20px;font-weight:800;padding:8px}
+.langs button[aria-pressed=true]{outline:3px solid var(--red)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--paper);color:var(--pink);padding:10px 18px;border-radius:12px;font-weight:800;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;z-index:20;text-align:center}
+.toast.on{opacity:1}
+.probtn{background:var(--gold);color:#1b1a17;font-weight:800;padding:0 14px}
+.probtn.on{background:var(--bg);color:var(--gold);border:1px solid var(--gold)}
+.link{color:var(--mute);text-decoration:underline;padding:0 6px}
+.lock .link{color:var(--gold)}
+.perks{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:8px}
+.perks li{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.perks li::before{content:"✓ ";color:var(--gold);font-weight:800}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.plan{border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:12px;text-align:center;position:relative}
+.plan[aria-pressed=true]{border-color:var(--gold)}
+.plan b{display:block;font-family:"Rozha One",serif;font-size:24px;color:var(--gold);font-weight:400}
+.plan small{display:block;color:var(--mute)}
+.plan em{position:absolute;top:-10px;inset-inline-end:8px;background:var(--red);color:#fff;font-style:normal;font-size:12px;font-weight:800;border-radius:6px;padding:0 6px}
+.buy{width:100%;background:var(--gold);color:#1b1a17;font-weight:800;font-size:19px}
+.small{color:var(--mute);font-size:13px;margin:10px 0 4px}
+.ok{color:#7fd6a5;font-weight:800}
+.wide{width:100%;margin-top:8px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.item{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px;text-align:center;display:grid;gap:4px;justify-items:center}
+.item[aria-pressed=true]{border-color:var(--red)}
+.item .sw{width:100%;height:34px;border-radius:8px}
+.item .em{font-size:34px;line-height:1.2}
+.item small{color:var(--mute)}
+.packcard{background:var(--paper);color:var(--pink);border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.packcard b{font-size:19px;display:block}.packcard span{flex:1}
+.toggle{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;border-bottom:1px solid var(--line);border-radius:0;padding:6px 0;text-align:start}
+.toggle i{flex:none;width:52px;height:30px;border-radius:30px;background:var(--line);position:relative;font-style:normal}
+.toggle i::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:inset-inline-start .15s}
+.toggle[aria-checked=true] i{background:var(--red)}
+.toggle[aria-checked=true] i::after{inset-inline-start:25px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.badge{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.badge .em{font-size:30px;display:block}.badge b{display:block;font-size:15px}.badge small{color:var(--mute);font-size:12px;line-height:1.3;display:block}
+.badge.off{opacity:.35;filter:grayscale(1)}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kv div{background:var(--bg);border-radius:10px;padding:8px 12px}.kv b{display:block;font-size:20px}.kv span{color:var(--mute);font-size:13px}
+input.code{width:100%;font:inherit;font-size:22px;letter-spacing:.12em;text-transform:uppercase;text-align:center;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:10px}
+body.native{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+body.native .toast{bottom:84px}
+@media(prefers-reduced-motion:reduce){.toast,.toggle i::after{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <div class="brand"><img src="img/logo.png" alt="" width="68" height="68"><div><h1>Mind Cases</h1><p id="tag">@mindcasesdaily</p></div></div>
+  <div class="stats"><span id="stats" class="stats"></span><button class="probtn" id="probtn" data-pro>⭐ Pro</button><button class="chip" id="langbtn" data-lang-open>हिन्दी</button></div>
+</div></header>
+<main class="wrap" id="app"><p class="note">Loading…</p></main>
+<div class="picker" id="picker" role="dialog" aria-modal="true" aria-labelledby="pickh"><div>
+  <img src="img/logo.png" alt="Mind Cases" width="96" height="96" style="display:block;margin:0 auto 10px;border-radius:50%">
+  <h2 id="pickh">भाषा चुनें • Choose language</h2>
+  <p>केस, सुराग और आवाज़ इसी भाषा में होंगे। • Cases, clues and narration will use this language.</p>
+  <div class="langs" id="langs"></div>
+</div></div>
+<div class="picker" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheeth"><div id="sheetBox"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<audio id="voice" preload="none"></audio>
+<script>
+{
+/* ===== Settings you change before release ===== */
+const REMOTE="https://mindcasesdaily.github.io/mindcases/cases";                 // e.g. "https://mindcasesdaily.github.io/cases" — new cases are downloaded from here (empty = only built-in cases)
+const PRIVACY_URL="https://mindcasesdaily.github.io/mindcases/privacy.html";            // your privacy policy page
+const APP_VER="1.0.0";
+const TRIAL=true;                // true only if the Play Console base plan has a 3-day free-trial offer
+/* Google's public TEST ad units. Replace with your own AdMob ids and set testing:false before release. */
+const IDS={banner:"ca-app-pub-3940256099942544/6300978111",inter:"ca-app-pub-3940256099942544/1033173712",reward:"ca-app-pub-3940256099942544/5224354917",testing:true};
+/* Google Play products: subscription "mindcases_pro" (base plans "monthly" ₹99, "yearly" ₹499); one-time "pack_murder" ₹29. */
+const PRO={id:"mindcases_pro",plans:{monthly:"₹99",yearly:"₹499"}};
+const PACKS={murder:{id:"pack_murder",price:"₹29",emoji:"🩸"}};
+
+const LANGS=[["hi","हिन्दी"],["en","English"],["mr","मराठी"],["bn","বাংলা"],["gu","ગુજરાતી"],["ta","தமிழ்"],["te","తెలుగు"],["kn","ಕನ್ನಡ"],["ml","മലയാളം"],["ur","اردو"]];
+const RANKS=[0,3,6,10,15,20,28];                       // solved cases needed for each rank (names: r0..r6)
+const THEMES=[["noir",0,"#0f1316","#e0313f"],["sepia",150,"#1c1712","#c8792b"],["blue",200,"#0b1220","#4f8cff"],["crimson",300,"#160b0e","#ff4d6d"]];
+const AVAS=[["🕵️",0],["👮",50],["🕵️‍♀️",50],["🦉",100],["🐈‍⬛",150],["🎩",200]];
+const BADGES=[["first","🔎"],["streak3","🔥"],["streak7","⚡"],["nohint","👁️"],["speed","⏱️"],["hard","🧠"],["ten","🎖️"],["pack","🩸"],["all","🏆"]];
+
+const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const P=NATIVE?window.Capacitor.Plugins:{};
+const AD=P.AdMob,IAP=P.NativePurchases;
+const $=id=>document.getElementById(id);
+const reduced=matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+/* ===== saved progress ===== */
+const KEY="mindcases_demo_v1";
+let S={coins:100,streak:0,best:0,done:{},hint:{},tries:{},extra:{},dbl:{},fast:{},lang:null,pro:false,packs:{},codes:{},badges:{},
+  own:{t:["noir"],a:["🕵️"]},theme:"noir",ava:"🕵️",set:{sfx:true,vib:true,remind:false,timer:false},rated:false,askedRemind:false,lastInter:0};
+try{const o=JSON.parse(localStorage.getItem(KEY)||"{}");
+  for(const k of ["done","hint","tries"])if(o[k])for(const x of Object.keys(o[k]))if(/^\d+$/.test(x)){o[k]["c"+(+x+1)]=o[k][x];delete o[k][x]}  // old saves used 0,1,2…
+  Object.assign(S,o);S.set=Object.assign({sfx:true,vib:true,remind:false,timer:false},o.set||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ===== content: built-in cases + optional downloaded cases ===== */
+let CASES=[],L=null,EN=null,pick=null,res=null,cur=null,tab="all",t0=0,tick=null,lastSolveSecs=0;
+const base=c=>c&&c.remote?REMOTE.replace(/\/$/,"")+"/":"";
+const pic=id=>{const c=meta(id);return `${base(c)}img/${id}.jpg`};
+const meta=id=>CASES.find(c=>c.id===id);
+const MAIN=()=>CASES.filter(c=>!c.pack&&!c.code);
+async function getJSON(u,ms=5000){const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),ms);try{const r=await fetch(u,{signal:ctl.signal,cache:"no-cache"});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(t)}}
+async function loadContent(){
+  const local=await getJSON("content.json");CASES=local.cases.slice();
+  if(!REMOTE)return;
+  try{const rem=await getJSON(REMOTE.replace(/\/$/,"")+"/content.json");localStorage.setItem("mc_remote",JSON.stringify(rem));merge(rem)}
+  catch(e){try{merge(JSON.parse(localStorage.getItem("mc_remote")||"null"))}catch(_){}}
+}
+function merge(rem){if(!rem||!rem.cases)return;let added=0;for(const c of rem.cases)if(!meta(c.id)){CASES.push(Object.assign({remote:true},c));added++}
+  const seen=+localStorage.getItem("mc_seen")||0;if(added&&rem.v>seen){localStorage.setItem("mc_seen",rem.v);setTimeout(()=>toast(T("update")),1500)}}
+async function loadLang(code){
+  const l=await getJSON(`lang/${code}.json`);
+  if(REMOTE&&CASES.some(c=>c.remote)){try{const r=await getJSON(REMOTE.replace(/\/$/,"")+`/lang/${code}.json`);Object.assign(l.cases,r.cases||{})}catch(e){}}
+  return l;
+}
+const T=(k,v={})=>((L&&L.ui[k])||(EN&&EN.ui[k])||k).replace(/\{(\w+)\}/g,(_,x)=>v[x]??"");
+const C=id=>(L.cases[id]||(EN&&EN.cases[id]));
+const has=id=>!!C(id);
+const ownsPack=p=>S.pro||!!S.packs[p];
+function isOpen(c){
+  if(c.pack)return ownsPack(c.pack);
+  if(c.code)return !!S.codes[c.id];
+  const m=MAIN(),i=m.indexOf(c);return i<=0||S.done[m[i-1].id]!==undefined;
+}
+function label(c){
+  if(c.pack)return T("packNo",{n:CASES.filter(x=>x.pack===c.pack).indexOf(c)+1});
+  if(c.code)return T("bonus");
+  return T("caseNo",{n:MAIN().indexOf(c)+1});
+}
+
+/* ===== feedback: sound effects (synthesised, no files) + vibration ===== */
+let AC=null;
+function sfx(kind){
+  if(!S.set.sfx)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  const seq={tap:[[660,.04]],win:[[523,.09],[659,.09],[784,.16]],lose:[[220,.18],[165,.26]],coin:[[988,.05],[1319,.09]],page:[[300,.03],[200,.03]],badge:[[784,.08],[988,.08],[1175,.08],[1568,.2]]}[kind]||[];
+  let t=AC.currentTime;for(const [f,d] of seq){const o=AC.createOscillator(),g=AC.createGain();o.type=kind==="lose"?"sawtooth":"triangle";o.frequency.value=f;
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02);t+=d}}catch(e){}
+}
+function buzz(kind){
+  if(!S.set.vib)return;
+  if(P.Haptics){kind==="win"?P.Haptics.notification({type:"SUCCESS"}):kind==="lose"?P.Haptics.notification({type:"ERROR"}):P.Haptics.impact({style:"LIGHT"});return}
+  try{navigator.vibrate&&navigator.vibrate(kind==="lose"?[60,40,60]:30)}catch(e){}
+}
+
+/* ===== ads ===== */
+let interReady=false,rewardReady=false;
+async function adsInit(){
+  if(!AD)return;
+  try{await AD.initialize({initializeForTesting:IDS.testing});
+    try{const c=await AD.requestConsentInfo();if(c.isConsentFormAvailable&&c.status==="REQUIRED")await AD.showConsentForm()}catch(e){}  // EU/UK consent (Google UMP)
+    if(!S.pro)showBanner();loadInter();loadReward()}catch(e){console.log("ads init",e)}
+}
+async function showBanner(){if(!AD||S.pro)return;try{await AD.showBanner({adId:IDS.banner,adSize:"ADAPTIVE_BANNER",position:"BOTTOM_CENTER",margin:0,isTesting:IDS.testing});document.body.classList.add("native")}catch(e){}}
+async function hideBanner(){if(!AD)return;document.body.classList.remove("native");try{await AD.removeBanner()}catch(e){}}
+async function loadInter(){try{await AD.prepareInterstitial({adId:IDS.inter,isTesting:IDS.testing});interReady=true}catch(e){interReady=false}}
+async function loadReward(){try{await AD.prepareRewardVideoAd({adId:IDS.reward,isTesting:IDS.testing});rewardReady=true}catch(e){rewardReady=false}}
+async function maybeInter(){  // full-screen ad: after every 2nd finished case, never in the first 3 cases, at most once per 2 minutes
+  const n=Object.keys(S.done).length;
+  if(!AD||!interReady||S.pro||n<3||n%2||Date.now()-S.lastInter<120000)return;
+  interReady=false;stopVoice();S.lastInter=Date.now();save();try{await AD.showInterstitial()}catch(e){}loadInter()
+}
+async function rewarded(then){   // runs then() only after a fully watched rewarded ad (Pro and the web demo skip the ad)
+  if(S.pro||!AD)return then();
+  if(!rewardReady){toast(T("adLoading"));loadReward();return}
+  rewardReady=false;stopVoice();try{const r=await AD.showRewardVideoAd();if(r)then();else toast(T("adFail"))}catch(e){toast(T("adFail"))}loadReward()
+}
+
+/* ===== purchases (Google Play Billing) ===== */
+let prices={},plan="yearly";
+async function iapRefresh(){
+  if(!IAP)return;
+  try{const {purchases}=await IAP.getPurchases({productType:"subs"});const ok=p=>p.purchaseState==="PURCHASED"||p.purchaseState==="1";
+    setPro((purchases||[]).some(p=>p.productIdentifier===PRO.id&&ok(p)))}catch(e){}
+  try{const {purchases}=await IAP.getPurchases({productType:"inapp"});
+    for(const [k,p] of Object.entries(PACKS))if((purchases||[]).some(x=>x.productIdentifier===p.id&&(x.purchaseState==="PURCHASED"||x.purchaseState==="1")))S.packs[k]=1;save()}catch(e){}
+  try{const {products}=await IAP.getProducts({productIdentifiers:Object.values(PACKS).map(p=>p.id),productType:"inapp"});for(const p of products||[])prices[p.identifier]=p.priceString}catch(e){}
+}
+function setPro(on){const was=!!S.pro;S.pro=!!on;save();if(on&&!was)hideBanner();if(!on&&was)showBanner();if(L)route()}
+async function buyPro(){
+  if(!IAP)return toast(T("proAppOnly"));
+  try{await IAP.purchaseProduct({productIdentifier:PRO.id,planIdentifier:plan,productType:"subs",quantity:1});
+    await iapRefresh();if(S.pro){closeSheet();toast(T("proActive"));sfx("badge");buzz("win")}}
+  catch(e){if(!e||e.code!=="USER_CANCELED")toast(T("proFail"))}
+}
+async function buyPack(k){
+  if(!IAP)return toast(T("proAppOnly"));
+  try{await IAP.purchaseProduct({productIdentifier:PACKS[k].id,productType:"inapp",quantity:1});
+    await iapRefresh();if(S.packs[k]){closeSheet();toast(T("packOk"));sfx("badge");route()}}
+  catch(e){if(!e||e.code!=="USER_CANCELED")toast(T("proFail"))}
+}
+async function restore(){if(!IAP)return toast(T("proAppOnly"));try{await IAP.restorePurchases()}catch(e){}await iapRefresh();toast(S.pro||Object.keys(S.packs).length?T("restored"):T("proNone"));route()}
+
+/* ===== small helpers ===== */
+const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._);t._=setTimeout(()=>t.classList.remove("on"),2600)};
+const solved=()=>Object.values(S.done).filter(v=>v===1).length;
+const rankOf=n=>{let r=0;RANKS.forEach((x,i)=>{if(n>=x)r=i});return r};
+const mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function applyLook(){document.body.className=document.body.className.replace(/\bth-\w+/g,"").trim();if(S.theme!=="noir")document.body.classList.add("th-"+S.theme);
+  if(P.StatusBar){const th=THEMES.find(t=>t[0]===S.theme);P.StatusBar.setBackgroundColor({color:th?th[2]:"#0f1316"}).catch(()=>{})}}
+
+/* ===== narration ===== */
+const A=$("voice");let playing=null;
+function stopVoice(){A.pause();playing=null;document.querySelectorAll(".listen.on").forEach(b=>{b.classList.remove("on");b.textContent=b.dataset.label})}
+function playVoice(b,file){
+  if(playing===file){stopVoice();return}
+  stopVoice();A.src=`${base(meta(cur))}audio/${L.code}/${file}.mp3`;playing=file;b.classList.add("on");b.textContent=T("stop");
+  A.play().catch(()=>{stopVoice();toast(T("noAudio"))});
+}
+A.addEventListener("ended",stopVoice);
+
+/* ===== screens ===== */
+function stats(){
+  $("stats").innerHTML=[[S.coins,T("coins")],[`${solved()}/${CASES.filter(c=>has(c.id)).length}`,T("solved")],[S.streak,T("streak")]].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+  $("tag").innerHTML=`${T("tagline")} • <bdi dir="ltr">@mindcasesdaily</bdi>`;$("langbtn").textContent="🌐 "+L.name;
+  const pb=$("probtn");pb.textContent=S.pro?"⭐ Pro ✓":"⭐ "+T("pro");pb.classList.toggle("on",!!S.pro);
+}
+function card(c){
+  const o=isOpen(c),x=C(c.id),d=S.done[c.id];
+  return `<button class="folder" data-go="${c.id}" aria-disabled="${!o}">
+    ${d!==undefined?`<span class="stamp">${d?T("stampSolved"):T("stampClosed")}</span>`:""}
+    <img src="${pic(c.id)}" alt="" loading="lazy"><span><small>${label(c)}</small><h3>${x.t}</h3>
+    <small>${o?x.place:(c.pack?T("packLocked"):T("locked"))}</small><span class="diff ${c.d}">${T(c.d)}</span></span></button>`;
+}
+function home(){
+  const n=solved(),r=rankOf(n),nx=RANKS[r+1],main=MAIN().filter(c=>has(c.id)&&(tab==="all"||c.d===tab));
+  const bonus=CASES.filter(c=>c.code&&S.codes[c.id]&&has(c.id));
+  const packs=Object.keys(PACKS).filter(k=>CASES.some(c=>c.pack===k&&has(c.id)));
+  $("app").innerHTML=`<div class="hero"><img src="img/cover.jpg" alt="${T("coverAlt")}"><div><h2>${T("heroH")}</h2><p>${T("heroP")}</p></div></div>
+  <button class="me" data-profile><span class="ava" aria-hidden="true">${S.ava}</span><span style="flex:1"><b>${T("r"+r)}</b>
+    <small>${nx!==undefined?T("nextRank",{n:nx-n,rank:T("r"+(r+1))}):T("topRank")}</small>
+    <span class="bar"><i style="width:${nx!==undefined?Math.round((n-RANKS[r])/(nx-RANKS[r])*100):100}%"></i></span></span></button>
+  <div class="tools"><div class="tabs" role="group" aria-label="${T("difficulty")}">${["all","easy","medium","hard"].map(k=>`<button data-tab="${k}" aria-pressed="${tab===k}">${T(k==="all"?"tabAll":k)}</button>`).join('')}</div>
+    <button class="chip" data-code>🎬 ${T("codeBtn")}</button><button class="chip" data-shop>🛒 ${T("shop")}</button><button class="chip" data-settings aria-label="${T("settings")}">⚙️</button></div>
+  <div class="grid">${main.map(card).join('')||`<p class="note">${T("noneHere")}</p>`}</div>
+  ${bonus.length?`<div class="sec"><h2>🎬 ${T("bonusCases")}</h2></div><div class="grid">${bonus.map(card).join('')}</div>`:""}
+  ${packs.map(k=>{const cs=CASES.filter(c=>c.pack===k&&has(c.id));return `<div class="sec"><h2>${PACKS[k].emoji} ${T("pack_"+k)}</h2>
+    ${ownsPack(k)?"":`<button class="probtn" data-buypack="${k}">${T("packBuy",{price:prices[PACKS[k].id]||PACKS[k].price})}</button>`}
+    <p>${T("pack_"+k+"_sub",{n:cs.length})}${S.pro?" • "+T("packIncl"):""}</p></div><div class="grid">${cs.map(card).join('')}</div>`}).join('')}
+  <p class="note">${T("note")}</p>`;
+}
+const listenBtn=(lbl,file)=>`<button class="listen" data-label="${lbl}" data-say="${file}">${lbl}</button>`;
+function view(id){
+  const c=C(id),m=meta(id),h=S.hint[id];
+  $("app").innerHTML=`<div class="casebar"><button class="back" data-home>${T("back")}</button>${S.set.timer&&res!=="win"&&res!=="lose"?`<span class="timer" id="timer" aria-label="${T("timer")}">0:00</span>`:""}</div>
+  <div class="case">
+   <div class="scene"><img src="${pic(id)}" alt="${esc(c.t)}"><div><div class="no">${label(m)} • <span class="diff ${m.d}">${T(m.d)}</span></div><h2>${c.t}</h2><div class="place">${c.place}</div></div></div>
+   <div><p class="story">${c.story}</p>${listenBtn(T("listen"),`${id}_story`)}</div>
+   <section><h3>${T("clues")}</h3><ul class="clues">
+    ${c.clues.slice(0,2).map(x=>`<li>${x}</li>`).join('')}
+    ${h?`<li>${c.clues[2]}</li>`:`<li class="lock"><span>${T("hiddenClue")}</span><span class="row" style="margin:0">${S.pro?`<button class="hint" data-adhint="${id}">${T("hintPro")}</button>`:`<button class="adhint" data-adhint="${id}">${T("adHint")}</button><button class="link" data-pro>${T("proOr")}</button>`}</span></li>`}
+   </ul></section>
+   <section><h3>${T("suspects")}</h3><div class="sus">
+    ${c.sus.map(([n,r,q],k)=>`<button class="s" data-pick="${k}" aria-pressed="${pick===k}"><b>${n}</b><i>${r}</i><q>${q}</q></button>`).join('')}
+   </div>
+   ${res&&res!=="retry"?"":`<button class="accuse" data-accuse="${id}" ${pick===null?"disabled":""}>${pick===null?T("pickOne"):T("accuse")}</button>`}
+   </section>
+   <div id="res">${res?result(id):""}</div>
+  </div>`;
+  startTimer();
+}
+function nextOf(id){const list=CASES.filter(c=>has(c.id)&&isOpen(c)&&S.done[c.id]===undefined&&c.id!==id);return list[0]}
+function result(id){
+  const c=C(id),m=meta(id),win=res==="win";
+  if(res==="retry")return `<div class="result lose"><h3>${T("wrong")}</h3><p>${T("wrongMsg")}</p></div>`;
+  const nx=nextOf(id),canRetry=!win&&!S.extra[id],canDbl=win&&!S.dbl[id];
+  return `<div class="result ${win?"win":"lose"}"><h3>${win?T("correct"):T("closed",{name:c.sus[m.c][0]})}</h3>
+   ${win&&S.fast[id]?`<p class="ok" style="color:#1f7a4d">⏱️ ${mmss(S.fast[id])}</p>`:""}
+   ${canRetry?`<div class="row" style="margin:0 0 12px"><button class="adbtn" data-adretry="${id}">${S.pro?T("retryPro"):T("adRetry")}</button></div>`:""}
+   <p>${c.why}</p>
+   <div class="row">${listenBtn(T("listenWhy"),`${id}_why`)}
+   ${canDbl?`<button class="adbtn" data-addbl="${id}">${S.pro?T("dblPro"):T("adDouble")}</button>`:""}
+   ${nx?`<button class="dark" data-go="${nx.id}">${T("next")}</button>`:`<button class="dark" data-home>${T("allCases")}</button>`}
+   ${win?`<button class="ghost" data-card="${id}">📸 ${T("shareCard")}</button>`:`<button class="ghost" data-share="${id}">${T("challenge")}</button>`}</div></div>`;
+}
+function startTimer(){clearInterval(tick);const el=$("timer");if(!el)return;const f=()=>{el.textContent=mmss(Math.floor((Date.now()-t0)/1000))};f();tick=setInterval(f,1000)}
+function go(id){pick=null;cur=id;res=S.done[id]!==undefined?(S.done[id]?"win":"lose"):null;t0=Date.now();location.hash="case-"+id;view(id);scrollTo(0,0)}
+function route(){
+  stopVoice();clearInterval(tick);const m=/^#case-(\w+)$/.exec(location.hash),c=m&&meta(m[1]);
+  if(c&&has(c.id)&&isOpen(c)){if(cur!==c.id||!$("app").querySelector(".case")){cur=c.id;pick=null;t0=Date.now();res=S.done[c.id]!==undefined?(S.done[c.id]?"win":"lose"):null}view(c.id)}
+  else{cur=null;home()}stats()
+}
+
+/* ===== sheets: Pro, shop, settings, profile, reel code ===== */
+function sheet(html){$("sheetBox").innerHTML=html+`<button class="chip wide" data-closesheet>${T("close")}</button>`;$("sheet").classList.add("on");($("sheetBox").querySelector("input,button")).focus()}
+const closeSheet=()=>$("sheet").classList.remove("on");
+function showPay(){
+  sheet(`<h2 id="sheeth">⭐ ${T("proTitle")}</h2><p>${T("proSub")}</p>
+  <ul class="perks"><li>${T("proB1")}</li><li>${T("proB2")}</li><li>${T("proB4")}</li><li>${T("proB3")}</li></ul>
+  ${S.pro?`<p class="ok">${T("proActive")}</p><button class="chip wide" data-manage>${T("proManage")}</button>`
+   :`<div class="plans" role="radiogroup">${["yearly","monthly"].map(k=>`<button class="plan" role="radio" data-plan="${k}" aria-pressed="${plan===k}" aria-checked="${plan===k}">
+       ${k==="yearly"?`<em>${T("proSave")}</em>`:""}<small>${T(k==="yearly"?"proYearLabel":"proMonthLabel")}</small><b>${PRO.plans[k]}</b><small>${T(k==="yearly"?"proPerYear":"proPerMonth")}</small></button>`).join('')}</div>
+     ${TRIAL?`<p class="ok" style="text-align:center;margin:0 0 8px">${T("proTrial")}</p>`:""}
+     <button class="buy" data-buy>${T("proBuy")}</button>
+     <p class="small">${NATIVE?T("proNote"):T("proAppOnly")}</p><button class="link" data-restore>${T("proRestore")}</button>`}`);
+}
+function showShop(){
+  sheet(`<h2 id="sheeth">🛒 ${T("shop")}</h2><p>${T("shopSub",{n:S.coins})}</p>
+  ${Object.keys(PACKS).filter(k=>CASES.some(c=>c.pack===k)).map(k=>`<div class="packcard"><span><b>${PACKS[k].emoji} ${T("pack_"+k)}</b>${T("pack_"+k+"_sub",{n:CASES.filter(c=>c.pack===k).length})}</span>
+    ${ownsPack(k)?`<span class="ok" style="color:#1f7a4d;flex:none">✓ ${T("owned")}</span>`:`<button class="probtn" data-buypack="${k}">${prices[PACKS[k].id]||PACKS[k].price}</button>`}</div>`).join('')}
+  <h3>${T("themes")}</h3><div class="items">${THEMES.map(([k,cost,bg,ac])=>{const own=S.own.t.includes(k);return `<button class="item" data-theme="${k}" aria-pressed="${S.theme===k}">
+    <span class="sw" style="background:linear-gradient(90deg,${bg} 60%,${ac} 60%)"></span><b>${T("th_"+k)}</b><small>${S.theme===k?T("inUse"):own?T("use"):"🪙 "+cost}</small></button>`}).join('')}</div>
+  <h3>${T("avatars")}</h3><div class="items">${AVAS.map(([e,cost])=>{const own=S.own.a.includes(e);return `<button class="item" data-ava="${e}" aria-pressed="${S.ava===e}">
+    <span class="em">${e}</span><small>${S.ava===e?T("inUse"):own?T("use"):"🪙 "+cost}</small></button>`}).join('')}</div>
+  <h3>⭐ Pro</h3><button class="probtn wide" data-pro>${S.pro?T("proActive"):T("proBuy")}</button>`);
+}
+const tgl=(k,lbl)=>`<button class="toggle" role="switch" aria-checked="${!!S.set[k]}" data-set="${k}"><span>${lbl}</span><i></i></button>`;
+function showSettings(){
+  sheet(`<h2 id="sheeth">⚙️ ${T("settings")}</h2>
+  ${tgl("sfx",T("sound"))}${tgl("vib",T("vibrate"))}${tgl("remind",T("remind"))}${tgl("timer",T("timerMode"))}
+  <button class="chip wide" data-lang-open>🌐 ${L.name}</button>
+  <button class="chip wide" data-restore>${T("proRestore")}</button>
+  ${PRIVACY_URL?`<button class="chip wide" data-privacy>${T("privacy")}</button>`:""}
+  <p class="small">Mind Cases ${APP_VER} • @mindcasesdaily</p>`);
+}
+function showProfile(){
+  const n=solved(),r=rankOf(n),all=Object.keys(S.done).length,fast=Object.values(S.fast);
+  sheet(`<h2 id="sheeth"><span aria-hidden="true">${S.ava}</span> ${T("r"+r)}</h2><p>${RANKS[r+1]!==undefined?T("nextRank",{n:RANKS[r+1]-n,rank:T("r"+(r+1))}):T("topRank")}</p>
+  <div class="kv"><div><b>${n}</b><span>${T("solved")}</span></div><div><b>${all?Math.round(n/all*100):0}%</b><span>${T("accuracy")}</span></div>
+   <div><b>${S.best}</b><span>${T("bestStreak")}</span></div><div><b>${fast.length?mmss(Math.min(...fast)):"–"}</b><span>${T("fastest")}</span></div></div>
+  <h3>${T("badges")} (${Object.keys(S.badges).length}/${BADGES.length})</h3>
+  <div class="badges">${BADGES.map(([k,e])=>`<div class="badge ${S.badges[k]?"":"off"}"><span class="em" aria-hidden="true">${e}</span><b>${T("b_"+k)}</b><small>${T("b_"+k+"_d")}</small></div>`).join('')}</div>
+  <h3>${T("ranks")}</h3><ul class="perks">${RANKS.map((x,i)=>`<li style="${i>r?"opacity:.5":""}">${T("r"+i)} • ${x}</li>`).join('')}</ul>`);
+}
+function showCode(){
+  sheet(`<h2 id="sheeth">🎬 ${T("codeTitle")}</h2><p>${T("codeHint")}</p>
+  <form id="codeform"><input class="code" id="codein" maxlength="16" autocomplete="off" autocapitalize="characters" aria-label="${T("codeTitle")}"><button class="buy" type="submit">${T("codeGo")}</button></form>`);
+  $("codeform").onsubmit=e=>{e.preventDefault();const v=$("codein").value.trim().toUpperCase(),c=CASES.find(x=>x.code&&x.code===v&&has(x.id));
+    if(!c){toast(T("codeBad"));buzz("lose");return}S.codes[c.id]=1;save();closeSheet();sfx("badge");buzz("win");toast(T("codeOk"));go(c.id)};
+}
+
+/* ===== progress: badges, rating, reminder ===== */
+function award(k){if(S.badges[k])return;S.badges[k]=Date.now();save();setTimeout(()=>{toast(T("badgeNew",{b:T("b_"+k)}));sfx("badge")},900)}
+function checkBadges(id,secs){
+  const n=solved(),m=meta(id);
+  if(n>=1)award("first");if(S.streak>=3)award("streak3");if(S.streak>=7)award("streak7");if(!S.hint[id])award("nohint");
+  if(secs&&secs<120)award("speed");if(m.d==="hard")award("hard");if(n>=10)award("ten");if(m.pack)award("pack");
+  if(CASES.filter(c=>has(c.id)&&!c.code).every(c=>S.done[c.id]===1))award("all");
+}
+function afterSolve(){
+  const n=solved();
+  if(n===3&&!S.rated&&P.InAppReview){S.rated=true;save();setTimeout(()=>P.InAppReview.requestReview().catch(()=>{}),2500)}  // Google decides whether the rating popup shows
+  if(n===1&&!S.askedRemind&&P.LocalNotifications){S.askedRemind=true;save();setTimeout(()=>setRemind(true),3000)}
+}
+async function setRemind(on){
+  const LN=P.LocalNotifications;S.set.remind=on;save();
+  if(!LN){if(on)toast(T("proAppOnly"));return}
+  try{await LN.cancel({notifications:[{id:7}]});
+    if(on){const p=await LN.requestPermissions();if(p.display!=="granted"){S.set.remind=false;save();toast(T("remindOff"));return}
+      await LN.schedule({notifications:[{id:7,title:T("notifTitle"),body:T("notifBody"),schedule:{on:{hour:19,minute:0},allowWhileIdle:true},smallIcon:"ic_stat_notify"}]});toast(T("remindOn"))}}catch(e){console.log(e)}
+}
+
+/* ===== share card (image for WhatsApp / Instagram stories) ===== */
+async function shareCard(id){
+  const c=C(id),m=meta(id),W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");
+  const css=getComputedStyle(document.body),acc=css.getPropertyValue("--red").trim()||"#e0313f",bg=css.getPropertyValue("--bg").trim()||"#0f1316";
+  await document.fonts.ready.catch(()=>{});
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  const img=new Image();img.src=pic(id);try{await img.decode();const s=Math.max(W/img.width,760/img.height);g.drawImage(img,(W-img.width*s)/2,0,img.width*s,img.height*s)}catch(e){}
+  const gr=g.createLinearGradient(0,520,0,800);gr.addColorStop(0,"rgba(0,0,0,0)");gr.addColorStop(1,bg);g.fillStyle=gr;g.fillRect(0,520,W,280);
+  g.direction=document.documentElement.dir||"ltr";const x=g.direction==="rtl"?W-70:70;g.textAlign=g.direction==="rtl"?"right":"left";
+  g.fillStyle=acc;g.font="800 40px Mukta, sans-serif";g.fillText(label(m)+" • "+T(m.d),x,810);
+  g.fillStyle="#eef0f1";g.font="86px 'Rozha One', Mukta, serif";g.fillText(c.t,x,910,W-140);
+  g.font="700 50px Mukta, sans-serif";g.fillStyle="#7fd6a5";
+  const tries=S.tries[id]?T("shareTries2"):T("shareTries1");g.fillText("✔ "+T("shareSolved")+" • "+tries+(S.fast[id]?" • "+mmss(S.fast[id]):""),x,1000,W-140);
+  g.fillStyle="#a7b0b8";g.font="600 44px Mukta, sans-serif";g.fillText(S.ava+"  "+T("r"+rankOf(solved()))+" • "+T("shareStreak",{n:S.streak}),x,1075,W-140);
+  g.fillStyle=acc;g.fillRect(70,1150,W-140,6);
+  g.fillStyle="#eef0f1";g.font="800 52px Mukta, sans-serif";g.fillText(T("shareAsk"),x,1235,W-140);
+  g.textAlign="left";g.direction="ltr";const lg=new Image();lg.src="img/logo.png";try{await lg.decode();g.drawImage(lg,70,1252,76,76)}catch(e){}
+  g.font="44px 'Rozha One', serif";g.fillStyle=acc;g.fillText("Mind Cases",162,1305);
+  g.textAlign="right";g.fillStyle="#a7b0b8";g.font="700 40px Mukta, sans-serif";g.fillText("@mindcasesdaily",W-70,1305);
+  const data=cv.toDataURL("image/png"),text=T("shareText",{n:label(m),t:c.t})+" @mindcasesdaily";
+  try{
+    if(P.Share&&P.Filesystem){const f=await P.Filesystem.writeFile({path:`mindcases-${id}.png`,data:data.split(",")[1],directory:"CACHE"});await P.Share.share({title:"Mind Cases",text,files:[f.uri],dialogTitle:T("shareCard")});return}
+    const blob=await (await fetch(data)).blob(),file=new File([blob],`mindcases-${id}.png`,{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text});return}
+    const a=document.createElement("a");a.href=data;a.download=file.name;a.click();toast(T("cardSaved"))
+  }catch(e){if(e&&e.name!=="AbortError")console.log(e)}
+}
+
+/* ===== language ===== */
+function showPicker(){$("langs").innerHTML=LANGS.map(([c,n])=>`<button data-setlang="${c}" lang="${c}" aria-pressed="${S.lang===c}">${n}</button>`).join('');closeSheet();$("picker").classList.add("on");$("langs").querySelector("button").focus()}
+async function setLang(code){
+  try{L=await loadLang(code)}catch(e){toast("Language file missing: "+code);return false}
+  S.lang=code;save();document.documentElement.lang=code;document.documentElement.dir=L.dir||"ltr";
+  $("picker").classList.remove("on");route();if(S.set.remind)setRemind(true);return true;
+}
+
+/* ===== input ===== */
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.setlang){stopVoice();sfx("tap");setLang(d.setlang);return}
+  if("langOpen" in d){showPicker();return}
+  if(!L)return;
+  if("closesheet" in d){closeSheet();return}
+  if("home" in d){stopVoice();sfx("page");location.hash="";return}
+  if(d.go!==undefined){const c=meta(d.go);if(!isOpen(c)){buzz("tap");if(c.pack)showShop();else toast(T("locked"));return}
+    stopVoice();sfx("page");if(cur&&S.done[cur]!==undefined)maybeInter();go(d.go);stats();return}
+  if(d.tab){tab=d.tab;sfx("tap");home();return}
+  if(d.pick!==undefined&&res!=="win"&&res!=="lose"){pick=+d.pick;res=null;sfx("tap");buzz("tap");view(cur);return}
+  if(d.adhint!==undefined){const id=d.adhint;rewarded(()=>{S.hint[id]=1;save();view(id);toast(T("newClue"));sfx("coin")});return}
+  if(d.adretry!==undefined){const id=d.adretry;rewarded(()=>{delete S.done[id];S.tries[id]=1;S.extra[id]=1;S.streak=S.prevStreak||0;save();res=null;pick=null;t0=Date.now();view(id);stats();toast(T("retryGiven"))});return}
+  if(d.addbl!==undefined){const id=d.addbl;rewarded(()=>{S.dbl[id]=1;S.coins+=30;save();stats();view(id);toast(T("doubled"));sfx("coin")});return}
+  if("pro" in d){stopVoice();showPay();return}
+  if(d.plan){plan=d.plan;showPay();return}
+  if("buy" in d){buyPro();return}
+  if(d.buypack){buyPack(d.buypack);return}
+  if("restore" in d){restore();return}
+  if("manage" in d){IAP?IAP.manageSubscriptions().catch(()=>{}):toast(T("proAppOnly"));return}
+  if("shop" in d){showShop();return}
+  if("settings" in d){showSettings();return}
+  if("profile" in d){showProfile();return}
+  if("code" in d){showCode();return}
+  if("privacy" in d){window.open(PRIVACY_URL,"_blank");return}
+  if(d.set){const k=d.set,on=!S.set[k];if(k==="remind")setRemind(on).then(showSettings);else{S.set[k]=on;save();showSettings()}sfx("tap");return}
+  if(d.theme){const t=THEMES.find(x=>x[0]===d.theme);if(!S.own.t.includes(t[0])){if(S.coins<t[1]){toast(T("lowCoins"));buzz("lose");return}S.coins-=t[1];S.own.t.push(t[0]);toast(T("bought"));sfx("coin")}
+    S.theme=t[0];save();applyLook();stats();showShop();return}
+  if(d.ava){const a=AVAS.find(x=>x[0]===d.ava);if(!S.own.a.includes(a[0])){if(S.coins<a[1]){toast(T("lowCoins"));buzz("lose");return}S.coins-=a[1];S.own.a.push(a[0]);toast(T("bought"));sfx("coin")}
+    S.ava=a[0];save();stats();showShop();if(!cur)home();return}
+  if(d.accuse!==undefined){const id=d.accuse,m=meta(id);stopVoice();clearInterval(tick);
+    if(pick===m.c){const secs=Math.floor((Date.now()-t0)/1000);S.done[id]=1;S.coins+=30;S.streak++;S.best=Math.max(S.best,S.streak);res="win";
+      if(S.set.timer){S.fast[id]=Math.min(S.fast[id]||1e9,secs);if(secs<120){S.coins+=10;setTimeout(()=>toast(T("speedBonus")),400)}}
+      save();sfx("win");buzz("win");checkBadges(id,S.set.timer?secs:0);afterSolve()}
+    else{S.tries[id]=(S.tries[id]||0)+1;S.coins=Math.max(0,S.coins-10);sfx("lose");buzz("lose");
+      if(S.tries[id]>=2){S.done[id]=0;S.prevStreak=S.streak;S.streak=0;res="lose"}else{res="retry";pick=null}save()}
+    stats();view(id);$("res").scrollIntoView({behavior:reduced?"auto":"smooth",block:"center"});return}
+  if(d.say){playVoice(b,d.say);return}
+  if(d.card!==undefined){shareCard(d.card);return}
+  if(d.share!==undefined){const id=d.share,txt=T("shareText",{n:label(meta(id)),t:C(id).t})+" @mindcasesdaily";
+    if(P.Share){P.Share.share({text:txt}).catch(()=>{});return}
+    navigator.clipboard?.writeText(txt).then(()=>toast(T("copied")),()=>toast(txt))}
+});
+function backAction(){  // Escape on web, the phone's back button in the app
+  if($("sheet").classList.contains("on")){closeSheet();return true}
+  if($("picker").classList.contains("on")&&L){$("picker").classList.remove("on");return true}
+  if(cur){stopVoice();location.hash="";return true}
+  return false;
+}
+addEventListener("keydown",e=>{if(e.key==="Escape")backAction()});
+addEventListener("hashchange",()=>{if(L)route()});
+let backAt=0;
+if(P.App)P.App.addListener("backButton",()=>{if(backAction())return;if(Date.now()-backAt<2000)P.App.exitApp();else{backAt=Date.now();toast(T("exitAsk"))}});
+if(P.App)P.App.addListener("pause",stopVoice);
+
+(async()=>{
+  applyLook();
+  try{await loadContent()}catch(e){CASES=[]}
+  try{EN=await loadLang("en")}catch(e){}
+  const qLang=new URLSearchParams(location.search).get("lang");
+  if(qLang&&LANGS.some(([c])=>c===qLang)&&await setLang(qLang)){}
+  else if(!S.lang)showPicker();else if(!await setLang(S.lang))await setLang("hi");
+  if(P.SplashScreen)P.SplashScreen.hide().catch(()=>{});
+  await iapRefresh();adsInit();
+})();
+}
+</script>
+</body>
+</html>

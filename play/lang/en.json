@@ -1,0 +1,1004 @@
+{
+ "code": "en",
+ "name": "English",
+ "dir": "ltr",
+ "voice": "en-IN-ArjunNeural",
+ "ui": {
+  "tagline": "Detective case files",
+  "heroH": "Every case hides one lie",
+  "heroP": "Read or listen to the story, connect the clues, and catch the real culprit.",
+  "coverAlt": "A detective at a desk full of case files",
+  "coins": "Coins",
+  "solved": "Solved",
+  "streak": "Streak",
+  "caseNo": "Case #{n}",
+  "locked": "Solve the previous case",
+  "note": "New cases every week. Follow @mindcasesdaily for daily mysteries.",
+  "back": "← All cases",
+  "listen": "▶ Listen to the story",
+  "listenWhy": "▶ Listen to the answer",
+  "stop": "■ Stop",
+  "noAudio": "The audio could not play",
+  "clues": "Clues",
+  "hiddenClue": "One clue is hidden",
+  "adHint": "▶ Watch an ad, free hint",
+  "suspects": "Suspects: who did it?",
+  "pickOne": "Choose one suspect",
+  "accuse": "This is the culprit!",
+  "wrong": "Wrong!",
+  "wrongMsg": "Not this one. −10 coins. Read the clues again, you have one more try.",
+  "correct": "Caught! +30 coins",
+  "closed": "Case closed: the real culprit was {name}",
+  "next": "Next case →",
+  "allCases": "All cases",
+  "challenge": "Challenge your friends",
+  "shareText": "I solved Mind Cases {n} \"{t}\"! Can you catch the real culprit?",
+  "copied": "Message copied — paste it in WhatsApp",
+  "lowCoins": "Not enough coins. Solve cases to earn more.",
+  "newClue": "New clue unlocked!",
+  "adLoading": "The ad is loading, tap again in a moment",
+  "adFail": "The ad did not finish",
+  "stampSolved": "Solved",
+  "stampClosed": "Closed",
+  "pro": "Pro",
+  "proTitle": "Mind Cases Pro",
+  "proSub": "Play without breaks and help us make new cases.",
+  "proB1": "No ads at all",
+  "proB2": "Every hint free, no ad to watch",
+  "proB3": "Support new cases every week",
+  "proBuy": "Get Pro",
+  "proNote": "Renews automatically. Cancel any time in Google Play.",
+  "proRestore": "Restore purchase",
+  "proActive": "You're Pro. Thank you!",
+  "proManage": "Manage subscription",
+  "proAppOnly": "Pro is available in the Android app only.",
+  "proFail": "Purchase didn't complete",
+  "proNone": "No active Pro subscription found",
+  "proOr": "or get Pro",
+  "hintPro": "Show hint (Pro)",
+  "close": "Close",
+  "easy": "Easy",
+  "medium": "Medium",
+  "hard": "Hard",
+  "tabAll": "All",
+  "difficulty": "Difficulty",
+  "noneHere": "No cases here yet.",
+  "r0": "Constable",
+  "r1": "Head Constable",
+  "r2": "Sub-Inspector",
+  "r3": "Inspector",
+  "r4": "ACP",
+  "r5": "DCP",
+  "r6": "Commissioner",
+  "ranks": "Ranks",
+  "nextRank": "{n} more cases to become {rank}",
+  "topRank": "Top rank reached!",
+  "badges": "Badges",
+  "badgeNew": "New badge: {b}!",
+  "b_first": "First case",
+  "b_first_d": "Solve your first case",
+  "b_streak3": "On a roll",
+  "b_streak3_d": "3 correct in a row",
+  "b_streak7": "Unstoppable",
+  "b_streak7_d": "7 correct in a row",
+  "b_nohint": "Sharp eye",
+  "b_nohint_d": "Solve without the hidden clue",
+  "b_speed": "Lightning",
+  "b_speed_d": "Solve in under 2 minutes (timer mode)",
+  "b_hard": "Mastermind",
+  "b_hard_d": "Solve a hard case",
+  "b_ten": "Veteran",
+  "b_ten_d": "Solve 10 cases",
+  "b_pack": "Blood hound",
+  "b_pack_d": "Solve a pack case",
+  "b_all": "Case closed",
+  "b_all_d": "Solve every case",
+  "accuracy": "Accuracy",
+  "bestStreak": "Best streak",
+  "fastest": "Fastest",
+  "settings": "Settings",
+  "sound": "Sound effects",
+  "vibrate": "Vibration",
+  "remind": "Daily reminder (7 PM)",
+  "remindOn": "Reminder set for 7 PM every day",
+  "remindOff": "Notifications are off for this app",
+  "timerMode": "Timer mode",
+  "timer": "Time",
+  "speedBonus": "Fast! +10 bonus coins",
+  "notifTitle": "A new case is waiting 🔍",
+  "notifBody": "Keep your detective streak alive. Can you crack today's case?",
+  "shareCard": "Share result",
+  "shareSolved": "Case solved",
+  "shareTries1": "first try",
+  "shareTries2": "second try",
+  "shareStreak": "streak {n}",
+  "shareAsk": "Can you crack it? Play Mind Cases",
+  "cardSaved": "Picture saved",
+  "adRetry": "▶ Watch ad: one more try",
+  "retryPro": "⭐ One more try (Pro)",
+  "retryGiven": "One more try. Read the clues again!",
+  "adDouble": "▶ Watch ad: double coins",
+  "dblPro": "⭐ Double coins (Pro)",
+  "doubled": "+30 coins!",
+  "shop": "Shop",
+  "shopSub": "You have 🪙 {n}. Earn coins by solving cases.",
+  "themes": "Themes",
+  "avatars": "Detective avatar",
+  "owned": "Owned",
+  "use": "Use",
+  "inUse": "In use",
+  "bought": "Unlocked!",
+  "th_noir": "Noir",
+  "th_sepia": "Old file",
+  "th_blue": "Midnight",
+  "th_crimson": "Crimson",
+  "pack_murder": "Murder Mystery Pack",
+  "pack_murder_sub": "{n} hard murder cases",
+  "packBuy": "Unlock for {price}",
+  "packLocked": "Unlock this pack in the shop",
+  "packIncl": "included with Pro",
+  "packOk": "Pack unlocked. Happy hunting!",
+  "packNo": "Pack case {n}",
+  "bonus": "Bonus case",
+  "bonusCases": "Bonus cases from reels",
+  "codeBtn": "Reel code",
+  "codeTitle": "Enter a code from our reel",
+  "codeHint": "Secret codes appear at the end of @mindcasesdaily reels. Each one unlocks a bonus case.",
+  "codeGo": "Unlock",
+  "codeOk": "Bonus case unlocked!",
+  "codeBad": "Wrong or expired code",
+  "update": "New cases added!",
+  "privacy": "Privacy policy",
+  "exitAsk": "Press back again to exit",
+  "restored": "Purchases restored",
+  "proB4": "Murder Mystery Pack included",
+  "proSave": "Save 58%",
+  "proYearLabel": "Yearly",
+  "proMonthLabel": "Monthly",
+  "proPerYear": "per year",
+  "proPerMonth": "per month",
+  "proTrial": "First 3 days free"
+ },
+ "cases": {
+  "c1": {
+   "t": "The Missing Necklace",
+   "place": "Sharma house, the wedding night",
+   "story": "On the wedding night, the bride's gold necklace vanished from the cupboard in an upstairs room. Between 8 and 9 pm the room was empty, because everyone was downstairs at the stage. The police found that at 8:30 someone had switched off the main power switch for the upstairs section for ten minutes.",
+   "clues": [
+    "The upstairs rooms were dark from 8:30 to 8:40.",
+    "The lights on the stage and in the marquee downstairs stayed on the whole time. The wedding video shows it clearly.",
+    "The police had not told anyone yet that the power went off."
+   ],
+   "sus": [
+    [
+     "Sunny",
+     "Photographer",
+     "I was taking photos at the stage all evening. My camera has a photo from every minute."
+    ],
+    [
+     "Bhola",
+     "Sweet maker",
+     "I was frying jalebis in the kitchen. Ask the whole staff."
+    ],
+    [
+     "Kavya",
+     "Bride's cousin",
+     "When the power went off at 8:30, I got scared and stayed right by the stage."
+    ]
+   ],
+   "why": "The power never went off at the stage! Only the upstairs rooms went dark, and nobody had been told about it. Kavya could only know about the power cut if she was upstairs at that moment."
+  },
+  "c2": {
+   "t": "The Melted Ice",
+   "place": "Malhotra farmhouse, 10 pm",
+   "story": "A party was going on at businessman Vinay Malhotra's house. At 10 pm his partner Deepak suddenly fainted. The doctor said a sleeping drug had been mixed into his juice. The police arrived at 10:05, and the glass was still on the table.",
+   "clues": [
+    "The ice in the glass had melted completely, not a single piece was left.",
+    "The air conditioner was running in the room. In a room like that, big ice cubes take 30 to 40 minutes to melt completely.",
+    "After 9:15, only one person went into the kitchen, where the juice jug was kept."
+   ],
+   "sus": [
+    [
+     "Vinay",
+     "Host",
+     "At 9:55 I put ice in fresh juice with my own hands and gave it to Deepak. He collapsed within five minutes."
+    ],
+    [
+     "Riya",
+     "Vinay's wife",
+     "I was in the garden with the guests the whole time."
+    ],
+    [
+     "Karan",
+     "Old friend",
+     "I was on the phone on the balcony from 9:30."
+    ]
+   ],
+   "why": "If the juice had really been made at 9:55, the ice could never have melted completely by 10:05 in an air-conditioned room. Vinay lied about the time. The juice was made much earlier, and he was the one who went into the kitchen."
+  },
+  "c3": {
+   "t": "The Fake Will",
+   "place": "Old haveli, Sitapur",
+   "story": "After grandfather passed away, his nephew Prakash came with a handwritten will. It said the whole haveli belonged to Prakash. The family suspects the will is fake.",
+   "clues": [
+    "The will is dated: 31 June 2019.",
+    "Grandfather was a retired postmaster who wrote the date very carefully on every letter.",
+    "Open a calendar and count the days in June."
+   ],
+   "sus": [
+    [
+     "Mr. Gupta",
+     "Family lawyer",
+     "I never received a new will from grandfather. In the old will, the haveli goes to his children."
+    ],
+    [
+     "Sudha",
+     "Grandfather's daughter",
+     "Papa never told me he had changed his will."
+    ],
+    [
+     "Prakash",
+     "Nephew",
+     "I found this will in grandfather's cupboard. It's his handwriting, see for yourself."
+    ]
+   ],
+   "why": "June has only 30 days, there is no 31 June! A careful man like grandfather would never make that mistake. Prakash wrote the will himself."
+  },
+  "c4": {
+   "t": "The Sun's Testimony",
+   "place": "Pune, 7 am",
+   "story": "Cash was stolen from a shop in Pune at 7 in the morning. Suspicion fell on Rohit, a former employee. Rohit said he was at Juhu beach in Mumbai at that time, and showed a photo as proof.",
+   "clues": [
+    "In the photo Rohit stands facing the sea, and the sun is right in front of him, low over the sea.",
+    "In Mumbai, the sea lies to the west.",
+    "In which direction is the sun in the morning?"
+   ],
+   "sus": [
+    [
+     "Rohit",
+     "Former employee",
+     "Look, a photo from 7 in the morning. I was in Mumbai!"
+    ],
+    [
+     "Salma",
+     "Cashier",
+     "I came at 7:30, and by then the cash drawer was already empty."
+    ],
+    [
+     "Montu",
+     "Tea seller",
+     "At 6:50 I saw someone near the shutter, but I couldn't see the face."
+    ]
+   ],
+   "why": "In the morning the sun is in the east. In Mumbai the sea is to the west, so a sun going down over the sea can only be seen in the evening. Rohit's photo is from the previous evening, so his alibi is false."
+  },
+  "c5": {
+   "t": "The Wet Umbrella",
+   "place": "Nagpur, 6 pm",
+   "story": "At 6 pm the boss's laptop was stolen from an office. Heavy rain started at 5:45 and continued until 8 pm. At 7 pm the police visited the homes of all three employees.",
+   "clues": [
+    "Meera's umbrella by the door was dripping, and her slippers had fresh mud on them.",
+    "Aman was drying wet clothes at home.",
+    "Who said they were home before the rain started?"
+   ],
+   "sus": [
+    [
+     "Meera",
+     "Accountant",
+     "I came home at 5 itself, and I didn't go out after that."
+    ],
+    [
+     "Aman",
+     "Sales",
+     "I left the office on my bike at 6:10 and got completely soaked on the way."
+    ],
+    [
+     "Joseph",
+     "Guard",
+     "I was at the gate. I didn't see anyone go inside in the rain."
+    ]
+   ],
+   "why": "The rain started at 5:45. If Meera came home at 5 and never went out, how was her umbrella wet and her slippers muddy? She went out in the rain, straight to the office. Aman being soaked matches his story."
+  },
+  "c6": {
+   "t": "The Silent Dog",
+   "place": "Green Park Society, midnight",
+   "story": "Sheru, the society's dog, barks loudly at every stranger. At 1 am the donation box was stolen from the society office. Sheru was sleeping right outside the office, yet nobody heard any barking all night.",
+   "clues": [
+    "The watchman says Sheru barks even at the milkman who comes every day.",
+    "The office lock was opened with a key, not broken.",
+    "Whom has Sheru known since childhood?"
+   ],
+   "sus": [
+    [
+     "Rahul",
+     "New delivery boy",
+     "Today was my first time in this society. I made my last delivery at 11 pm and left."
+    ],
+    [
+     "Naresh",
+     "Mr. Mehta's guest",
+     "I only arrived from Delhi yesterday. I didn't leave my room at night."
+    ],
+    [
+     "Bunty",
+     "Secretary's son",
+     "I was asleep. Yes, the office key stays at our house, but I didn't even touch it."
+    ]
+   ],
+   "why": "The dog never barked, so the thief was no stranger. The delivery boy and the guest are new to Sheru, he would surely have barked at them. Sheru has known Bunty since childhood, and the key was kept at his house."
+  },
+  "c7": {
+   "t": "The Tea Stall",
+   "place": "Gokul Colony, 6 AM",
+   "story": "Ramu Kaka opens his tea stall at 5:45 every morning. At 5:55 he went to fetch milk and left the shutter half open. When he came back at 6:10, his steel cash box was gone from the counter. Only three people were in the lane at that time.",
+   "clues": [
+    "The sweeper cleaned the ground in front of the stall at 5:50.",
+    "At 6:10 there were fresh bicycle tyre marks in the wet mud right in front of the stall.",
+    "The newspaper van was late that day. The bundles reached the depot only at 6:20."
+   ],
+   "sus": [
+    [
+     "Guddu",
+     "Newspaper boy",
+     "I've been delivering papers on the other side of the colony since 5:30. I never came this way."
+    ],
+    [
+     "Kamla",
+     "Sweeper",
+     "I swept in front of the stall at 5:50, then moved to the next lane."
+    ],
+    [
+     "Mr Batra",
+     "Morning jogger",
+     "I ran past the stall at 6. Kaka wasn't there, so I didn't stop."
+    ]
+   ],
+   "why": "The newspaper bundles only reached the depot at 6:20! Guddu couldn't have been delivering papers since 5:30. His alibi is a lie, and the bicycle marks in front of the stall were his."
+  },
+  "c8": {
+   "t": "The Diwali Gift",
+   "place": "The Mehta home, Diwali night",
+   "story": "At the Diwali party, Mr Mehta hid ₹50,000 for his brother inside a gift box. While everyone was on the balcony watching fireworks, the box was emptied. The police only told the guests that 'money was stolen from a gift box'.",
+   "clues": [
+    "The money was hidden inside a box of kaju katli, under the sweets.",
+    "There were 12 sweet boxes on the table, all wrapped in the same colourful paper.",
+    "Nobody except Mr Mehta knew where the money was hidden."
+   ],
+   "sus": [
+    [
+     "Pinky",
+     "Mr Mehta's niece",
+     "I was lighting sparklers with the kids the whole time."
+    ],
+    [
+     "Rakesh",
+     "Neighbour",
+     "Who would think someone keeps money in a kaju katli box? I was on the balcony."
+    ],
+    [
+     "Suresh",
+     "Caterer",
+     "I was in the kitchen. I never came out."
+    ]
+   ],
+   "why": "The police only said 'a gift box', and all 12 boxes were wrapped alike. So how did Rakesh know the money was in the kaju katli box? Only the person who hid it, or the person who stole it, could know that."
+  },
+  "c9": {
+   "t": "The Tenth Floor",
+   "place": "Sky Heights Society, 4 PM",
+   "story": "At 4 PM a laptop and cash were stolen from a flat on the tenth floor. The flat's door was found open. Police questioned three people who were in the building at that time.",
+   "clues": [
+    "The lift was shut for repairs from 9 AM to 7 PM, with yellow tape across it.",
+    "Dusty shoe prints of the thief went up the stairs all the way.",
+    "The courier company's records show no delivery to this building that day."
+   ],
+   "sus": [
+    [
+     "Neha",
+     "Second-floor resident",
+     "I was teaching an online class in my flat all afternoon."
+    ],
+    [
+     "Shankar",
+     "Watchman",
+     "I was at the gate. Everyone's name is in the register."
+    ],
+    [
+     "Aman",
+     "Courier boy",
+     "At 4 I took the lift to the tenth floor to deliver a parcel. I didn't see anyone."
+    ]
+   ],
+   "why": "The lift was shut all day! Aman couldn't have taken it to the tenth floor, and there was no delivery that day either. His whole story is a lie."
+  },
+  "c10": {
+   "t": "The Cold Tea",
+   "place": "Gupta Kirana Store, evening",
+   "story": "Shopkeeper Mr Gupta called the police: 'Just two minutes ago a masked man robbed my cash drawer!' The police arrived in five minutes. The drawer was empty. The shop's insurance had recently been increased.",
+   "clues": [
+    "A glass of tea sat on the counter. It was completely cold, with a thick layer of cream on top.",
+    "The lane's CCTV shows nobody running away during that time.",
+    "Mr Gupta says he had poured the tea just before the robber came in."
+   ],
+   "sus": [
+    [
+     "Mr Gupta",
+     "Shopkeeper",
+     "I had just poured hot tea when he rushed in and ran off with the drawer!"
+    ],
+    [
+     "Chhotu",
+     "Shop helper",
+     "I was stacking sacks in the storeroom. I came out when I heard the noise."
+    ],
+    [
+     "Mrs D'Souza",
+     "Customer",
+     "When I walked in, Mr Gupta was shouting. I didn't see anyone run."
+    ]
+   ],
+   "why": "Tea doesn't go cold in seven minutes, and a thick layer of cream doesn't form that fast. That tea was poured an hour earlier. Mr Gupta made up the robbery to claim the insurance money."
+  },
+  "c11": {
+   "t": "Wet Paint",
+   "place": "Shanti Niwas Society, afternoon",
+   "story": "At 10 AM the staircase railing was painted green and a 'Wet paint, do not touch' sign was hung on it. At 11, a third-floor flat's lock was broken and the flat was robbed. The only way up to the third floor is the stairs.",
+   "clues": [
+    "Green paint fingerprints were found on the broken lock.",
+    "The painter worked till 12 and says he saw nobody go up, because he was mixing paint in a bucket downstairs.",
+    "Vikas had fresh green paint on the fingers of his right hand."
+   ],
+   "sus": [
+    [
+     "Mohan",
+     "Painter",
+     "I was mixing paint downstairs. I didn't see who went up."
+    ],
+    [
+     "Vikas",
+     "Second-floor resident",
+     "I haven't stepped out of my flat since 9 in the morning."
+    ],
+    [
+     "Reena",
+     "Fourth-floor resident",
+     "I went to the market at 11. There's no lift, so I took the stairs, but I didn't touch the railing."
+    ]
+   ],
+   "why": "The paint went on at 10. If Vikas never left his flat after 9, how did he get fresh green paint on his fingers? He held the railing while climbing up, and the same marks were on the lock."
+  },
+  "c12": {
+   "t": "The Cooker Whistle",
+   "place": "The Verma home, 4 to 5 PM",
+   "story": "Between 4 and 5 PM, gold bangles vanished from the cupboard in Mr Verma's bedroom. Three people were at home. Each of them said where they were during that hour.",
+   "clues": [
+    "The cupboard key hangs on a nail next to the kitchen.",
+    "The gas cylinder ran out at 12 noon. The new one arrived at 6 PM.",
+    "There's no induction cooker or any other stove in the house."
+   ],
+   "sus": [
+    [
+     "Dadi",
+     "Mr Verma's mother",
+     "From 4 to 5 I was on the balcony saying my prayers with my beads."
+    ],
+    [
+     "Tinku",
+     "Mr Verma's son",
+     "I was in my room playing a game with headphones on."
+    ],
+    [
+     "Savita",
+     "Cook",
+     "I was in the kitchen making dal the whole hour. I even counted three cooker whistles."
+    ]
+   ],
+   "why": "The cylinder ran out at noon and the new one came at 6! No dal could cook and no cooker could whistle between 4 and 5. Savita is lying, and the key hangs right next to her kitchen."
+  },
+  "c13": {
+   "t": "Mall Parking",
+   "place": "City Centre Mall, Sunday",
+   "story": "On Sunday an expensive bike was stolen from the mall's parking lot. On CCTV the thief's face was hidden by a helmet, but his jacket looked like Rohit's. The theft happened between 12:30 and 1:00.",
+   "clues": [
+    "The film Rohit talks about is 2 hours 50 minutes long.",
+    "That day the multiplex had only two shows of that film: 10:30 AM and 3:15 PM.",
+    "A parking ticket from that day was in Rohit's pocket, with entry time 12:10."
+   ],
+   "sus": [
+    [
+     "Salma",
+     "Parking attendant",
+     "I was issuing tickets at the booth. I didn't get up even for a minute."
+    ],
+    [
+     "Johnny",
+     "Bike owner",
+     "I was in the food court with friends. When I came back, the bike was gone."
+    ],
+    [
+     "Rohit",
+     "College student",
+     "I was watching the 12 o'clock show of the film and came out at 3."
+    ]
+   ],
+   "why": "There was no 12 o'clock show of that film! The shows were only at 10:30 and 3:15. Rohit reached the mall at 12:10 and has no alibi for the time of the theft."
+  },
+  "c14": {
+   "t": "The Locked Shop",
+   "place": "Zaveri Bazaar, Mumbai",
+   "story": "Jewellery vanished from a shop overnight. The lock wasn't broken. It was opened with a key. Only three people have keys to the shop.",
+   "clues": [
+    "The gate CCTV shows the watchman sitting at the gate all night.",
+    "The manager's wife and his neighbour both say he was at home all night.",
+    "That night all overnight trains from Pune to Mumbai were cancelled for track repairs."
+   ],
+   "sus": [
+    [
+     "Karan",
+     "Owner's son",
+     "I was in Pune all night. I reached Mumbai by the 7 AM train."
+    ],
+    [
+     "Mr Joshi",
+     "Manager",
+     "I was asleep at home. Ask my wife."
+    ],
+    [
+     "Bahadur",
+     "Watchman",
+     "I was at the gate all night. I didn't sleep for a second."
+    ]
+   ],
+   "why": "All overnight trains from Pune to Mumbai were cancelled that night, so Karan couldn't have arrived by train at 7 AM. He was never in Pune. He had a key and he was in Mumbai that night."
+  },
+  "c15": {
+   "t": "The Henna Mark",
+   "place": "A wedding house, mehendi ceremony",
+   "story": "During the mehendi ceremony, a pouch of jewellery vanished from the white cupboard in the bride's room. A fresh orange henna mark was found on the cupboard handle. The henna artist told the police whose hands she decorated, and when.",
+   "clues": [
+    "Only wet henna leaves an orange mark like this. Dry henna leaves no mark.",
+    "Today the henna artist applied henna only between 4 and 6 PM. The theft happened at 6:30.",
+    "Pooja's name was on the artist's list for today. Shalu's and Meenakshi Aunty's were not."
+   ],
+   "sus": [
+    [
+     "Shalu",
+     "Bride's friend",
+     "I didn't get henna this time. I'm allergic."
+    ],
+    [
+     "Pooja",
+     "Bride's cousin",
+     "My henna was done last night, it's completely dry. I never went near the cupboard."
+    ],
+    [
+     "Meenakshi Aunty",
+     "Relative",
+     "I was playing the dholak the whole time. Everyone saw me."
+    ]
+   ],
+   "why": "The mark was fresh, wet henna, and today's henna was applied between 4 and 6. Pooja was on today's list, so her henna was done today, not last night. At 6:30 it was still wet. Pooja lied."
+  },
+  "c16": {
+   "t": "The Temple Donation",
+   "place": "Shri Ganesh Temple Trust",
+   "story": "₹2 lakh of the temple trust's donations is missing. The trust register says the money was deposited in the bank on the 14th, but it never reached the bank account.",
+   "clues": [
+    "The 14th of that month was the second Saturday.",
+    "Banks are closed on the second Saturday.",
+    "The deposit entry in the register is in the treasurer's handwriting."
+   ],
+   "sus": [
+    [
+     "Pandit ji",
+     "Temple priest",
+     "I count the money and always hand it to the treasurer. I never go to the bank."
+    ],
+    [
+     "Deepak",
+     "Volunteer",
+     "I only hand out prasad. I have nothing to do with money."
+    ],
+    [
+     "Mr Agarwal",
+     "Treasurer",
+     "On Saturday the 14th I went to the bank myself and deposited all of it."
+    ]
+   ],
+   "why": "The 14th was the second Saturday, and banks are closed that day. Mr Agarwal couldn't have deposited anything. He wrote the false entry in the register himself."
+  },
+  "c17": {
+   "t": "The Rain-Hit Match",
+   "place": "Green Park Colony, night",
+   "story": "Between 7 and 10 PM a laptop was stolen from a house in the colony. That evening India played Australia in a big cricket match, and most of the colony was in front of the TV.",
+   "clues": [
+    "It rained heavily at the stadium that evening.",
+    "The match was abandoned without a single ball bowled.",
+    "Shoe prints were found in the mud under the window of the robbed house."
+   ],
+   "sus": [
+    [
+     "Sharma Uncle",
+     "Neighbour",
+     "I went to sleep early. I'm not into cricket."
+    ],
+    [
+     "Bunty",
+     "College student",
+     "From 7 to 10 I was watching the match at my neighbour's. What a six in the last over!"
+    ],
+    [
+     "Lata",
+     "House help",
+     "I finished work at 6 and went home."
+    ]
+   ],
+   "why": "The match was washed out without a ball bowled! There was no last over and no six. Bunty wasn't watching any match. He is lying."
+  },
+  "c18": {
+   "t": "The Video Call",
+   "place": "Kamla Nagar, 8 to 9 PM",
+   "story": "Between 8 and 9 PM goods disappeared from the storeroom behind a shop. Three people have a key to the storeroom. Each of them told their story.",
+   "clues": [
+    "The storeroom lock was opened with a key.",
+    "Receipt from a mobile repair shop: Raju's phone was handed in at 7 PM for a new screen and collected at 10 the next morning.",
+    "The repairman says the phone was switched off all night."
+   ],
+   "sus": [
+    [
+     "Raju",
+     "Shop employee",
+     "From 8 to 9 I was on a video call on my phone with my mother in Lucknow."
+    ],
+    [
+     "Seth ji",
+     "Shop owner",
+     "I was at my daughter's school function. There are photos."
+    ],
+    [
+     "Ali",
+     "Delivery driver",
+     "At 8 I left for another city in the tempo. I have the toll receipt."
+    ]
+   ],
+   "why": "Raju's phone was switched off at the repair shop from 7 PM until the next morning! He couldn't have made a video call on it. His alibi is a lie."
+  },
+  "c19": {
+   "t": "Diwali Moonlight",
+   "place": "A lane in Old Delhi, Diwali night",
+   "story": "At 11 PM on Diwali night, a shop's glass was smashed and it was robbed. A man came to the police on his own, said he saw the thief, and named a boy from the neighbourhood.",
+   "clues": [
+    "The lane's streetlight had been broken for two days.",
+    "Diwali is celebrated on amavasya, the new moon night.",
+    "On amavasya there is no moon in the sky at all."
+   ],
+   "sus": [
+    [
+     "Manoj",
+     "Man who came as a witness",
+     "The moonlight was so bright I saw him clearly. It was Pappu who smashed the glass and ran."
+    ],
+    [
+     "Pappu",
+     "Neighbourhood boy",
+     "I was on the terrace bursting crackers with friends."
+    ],
+    [
+     "Ramlal",
+     "Sweet shop opposite",
+     "I closed my shop and went home at 10."
+    ]
+   ],
+   "why": "Diwali falls on amavasya, and there is no moon that night! Manoj couldn't have seen anything in 'bright moonlight'. He named Pappu to mislead the police. He is the real thief."
+  },
+  "c20": {
+   "t": "The Smartwatch",
+   "place": "Malhotra Bungalow, night",
+   "story": "Between 1 and 2 AM the safe in Mr Malhotra's bungalow was found open. Three people were at home. One of them handed his own smartwatch to the police to prove his story.",
+   "clues": [
+    "The safe is in the hall downstairs. The bedrooms are upstairs.",
+    "Vicky's smartwatch data: 3,200 steps walked between 1:05 and 1:50 AM.",
+    "The watch was on his wrist all night. The app shows it was never taken off."
+   ],
+   "sus": [
+    [
+     "Mrs Malhotra",
+     "Mr Malhotra's wife",
+     "I took a sleeping pill and slept at 11."
+    ],
+    [
+     "Vicky",
+     "Mr Malhotra's nephew",
+     "I was fast asleep from 12 till morning. Check my watch. It tracks my sleep too."
+    ],
+    [
+     "Ganesh",
+     "Gardener",
+     "I was in my quarters outside. I don't have a key to the bungalow."
+    ]
+   ],
+   "why": "Vicky's own watch gave him away! A man in deep sleep doesn't walk 3,200 steps between 1:05 and 1:50. That's when he went down to the safe."
+  },
+  "c21": {
+   "t": "The Fake Receipt",
+   "place": "An antique shop, Jaipur",
+   "story": "An old brass idol vanished from a shop. Three people claimed the idol was theirs or that they had bought it. One of them even had a handwritten sale receipt.",
+   "clues": [
+    "The date on the receipt says: 31 June.",
+    "The owner's real receipts carry the shop's stamp.",
+    "This receipt has the stamp, but the ink is completely fresh."
+   ],
+   "sus": [
+    [
+     "Abdul Chacha",
+     "Shop owner",
+     "I never sold the idol to anyone. It was in the showcase."
+    ],
+    [
+     "Mr Kapoor",
+     "Collector",
+     "I only came to look at it. The price was too high."
+    ],
+    [
+     "Sonu",
+     "Former shop employee",
+     "Chacha sold me the idol himself. Look, here's the receipt."
+    ]
+   ],
+   "why": "June has only 30 days. There's no such date as 31 June! The receipt is fake. Sonu used to work at the shop and knew where the stamp was, and he made the fake receipt."
+  },
+  "c22": {
+   "t": "The Sea Fort",
+   "place": "Konkan coast, Alibaug",
+   "story": "The coast guard found a smuggled package hidden in the rocks of the small island with the fort. The rocky path to the island only appears at low tide. The package was hidden between 3:30 and 4:30 PM.",
+   "clues": [
+    "High tide that day was at 4 PM. The path was completely under water then.",
+    "No boat went to the island. Coast guard surveillance confirms it.",
+    "Wet sand stuck to the package matches only the sand on the island's edge."
+   ],
+   "sus": [
+    [
+     "David",
+     "Tourist guide",
+     "At 4 I walked a group of tourists along the path to the fort."
+    ],
+    [
+     "Fatima",
+     "Coconut seller",
+     "I was at my stall on the beach all afternoon."
+    ],
+    [
+     "Sagar",
+     "Fisherman",
+     "I was repairing my boat from 3. The boat stayed on the beach."
+    ]
+   ],
+   "why": "High tide was at 4 and the path was under water. David couldn't have walked tourists to the fort then. He lied to explain why he was near the fort. He had gone earlier, at low tide, and hidden the package."
+  },
+  "m1": {
+   "t": "The Houseboat Secret",
+   "place": "Backwaters, Kerala",
+   "story": "At 11 PM houseboat owner George was found dead in his cabin. He died between 9 and 10. The houseboat was moored in the middle of the water, and the only way to the shore was the small rowing boat tied alongside.",
+   "clues": [
+    "The market on the shore closes completely at 8 PM.",
+    "It drizzled non-stop from 7 to 11 PM.",
+    "The small boat's oars were lying completely dry on its seat."
+   ],
+   "sus": [
+    [
+     "Rose",
+     "Cook",
+     "I was cooking in the kitchen boat. With the clatter of pots I heard nothing."
+    ],
+    [
+     "Arjun",
+     "Guest",
+     "I sat on the deck all evening looking at the lake."
+    ],
+    [
+     "Thomas",
+     "Boatman",
+     "At 9 I rowed the small boat to the market for vegetables and came back at 11:30."
+    ]
+   ],
+   "why": "The market closes at 8, and oars used in the rain would be wet. The oars were dry, so the small boat never went anywhere. Thomas was on the houseboat all along and made up the story."
+  },
+  "m2": {
+   "t": "Sugar-Free Kheer",
+   "place": "Agarwal Haveli, after the puja",
+   "story": "After the puja the whole family ate kheer. Everyone was fine, but Dadaji fell ill and died in hospital. Tests showed the poison was only in his kheer.",
+   "clues": [
+    "Dadaji was diabetic. His kheer was made without sugar in a separate steel bowl with his name tag on it.",
+    "As always, the elder daughter-in-law kept that bowl covered in the fridge.",
+    "Deepu's phone had an online order receipt from that morning: 'sugar-free sweetener for Dadaji's kheer'."
+   ],
+   "sus": [
+    [
+     "Elder daughter-in-law",
+     "Dadaji's daughter-in-law",
+     "I made Papaji's kheer separately as always and kept it covered in the fridge."
+    ],
+    [
+     "Deepu",
+     "Dadaji's grandson",
+     "I didn't even know Dadaji's kheer was made separately."
+    ],
+    [
+     "Kavita",
+     "Cousin",
+     "I just served the bowls from the tray to everyone."
+    ]
+   ],
+   "why": "That very morning Deepu himself ordered sugar-free sweetener for Dadaji's kheer. So he knew perfectly well that Dadaji's kheer was in a separate bowl. His 'I didn't even know' is the lie that gives him away."
+  },
+  "m3": {
+   "t": "The Foggy Cliff",
+   "place": "Hill station viewpoint",
+   "story": "At 7 AM a businessman's body was found below the viewpoint cliff. A man said he saw him walk to the edge and slip. The police suspect he was pushed.",
+   "clues": [
+    "Weather office: dense fog until 8 AM that morning. Visibility was only 10 metres.",
+    "Shoe prints of two people were found near the railing at the edge.",
+    "A note was found in the dead man's pocket: 'Meet at the viewpoint at 6 AM, we need to settle accounts. — S'"
+   ],
+   "sus": [
+    [
+     "Sunil",
+     "Victim's business partner",
+     "I clearly saw him from 200 metres away. He walked to the edge alone and slipped."
+    ],
+    [
+     "Tina",
+     "Hotel receptionist",
+     "I was at the reception from 5. Sir went out at 5:45."
+    ],
+    [
+     "Gopal",
+     "Tea seller",
+     "My stall is up on the road. I couldn't see anything in the fog."
+    ]
+   ],
+   "why": "In fog with 10-metre visibility, Sunil couldn't have 'clearly' seen anything from 200 metres. He was right there at the edge, and 'S' on the note is Sunil. He invented the slipping story to protect himself."
+  },
+  "m4": {
+   "t": "The Broken Watch",
+   "place": "Singhania Villa, night",
+   "story": "Seth Singhania was found dead in his study. His wristwatch lay broken on the floor, its hands stopped at 10:10. Everyone assumed he died at 10:10.",
+   "clues": [
+    "Seth ji's fitness band recorded his heartbeat stopping at 8:40 PM.",
+    "At 10:10 Vikram was cutting a cake at a birthday party and kept telling everyone the time.",
+    "The party started at 9:30, and friends say Vikram arrived at 9:45."
+   ],
+   "sus": [
+    [
+     "Vikram",
+     "Seth ji's nephew",
+     "At 10:10 I was cutting the cake at my friend's party. Fifty people saw me."
+    ],
+    [
+     "Raghu",
+     "Driver",
+     "I dropped Sir home at 8:15 and went to my room behind the garage."
+    ],
+    [
+     "Kamla Bai",
+     "Cook",
+     "Sir asked for dinner at 9:30 but didn't open the door when I knocked."
+    ]
+   ],
+   "why": "He actually died at 8:40. The watch hands were turned to 10:10 and smashed later. That only helps someone with a perfect alibi for exactly 10:10. At 8:40 Vikram was not at the party. He arrived at 9:45."
+  },
+  "m5": {
+   "t": "Dry Ground",
+   "place": "A bungalow in Lonavala, midnight",
+   "story": "On a monsoon night a retired judge was found dead in his bungalow. Heavy rain fell from 9 to 11 PM. A guest's car was parked in the driveway.",
+   "clues": [
+    "Death happened between 8:30 and 9 PM.",
+    "The ground right under the car was completely dry, while water had collected all around it.",
+    "The rain stopped completely at 11."
+   ],
+   "sus": [
+    [
+     "Maya",
+     "Judge's daughter",
+     "I was in Mumbai. I reached at 2 AM as soon as I heard."
+    ],
+    [
+     "Baburao",
+     "Caretaker",
+     "I served dinner at 8 and went to the outhouse."
+    ],
+    [
+     "Prakash",
+     "Guest with the car",
+     "I arrived at 11:30, after the rain stopped, and found him dead."
+    ]
+   ],
+   "why": "If Prakash's car had arrived at 11:30, after the rain, the ground under it would be wet too. Dry ground under the car means it was parked there before the rain started at 9, so Prakash was there at the time of death."
+  },
+  "m6": {
+   "t": "The Dead TV",
+   "place": "Shukla home, 9 to 10 PM",
+   "story": "Between 9 and 10 PM Mr Shukla was found dead in his room. The whole colony had a power cut that night. Three people were in the house.",
+   "clues": [
+    "The power was out in the whole area from 9 to 10 PM.",
+    "The house inverter had been broken for a week. The repairman's slip was on the table.",
+    "Candles were burning in the house, and there is no generator."
+   ],
+   "sus": [
+    [
+     "Rekha",
+     "Mr Shukla's wife",
+     "I lit a candle and was chatting with the neighbour on the terrace."
+    ],
+    [
+     "Nitin",
+     "Mr Shukla's son",
+     "From 9 to 10 I was in the hall watching election news on TV."
+    ],
+    [
+     "Seema",
+     "Tenant",
+     "I was reading in my room by my phone torch."
+    ]
+   ],
+   "why": "There was no power from 9 to 10 and the inverter was broken, so the TV couldn't have worked! Nitin wasn't watching any news. His alibi is a lie."
+  },
+  "b1": {
+   "t": "The Parrot Witness",
+   "place": "An old house, Lucknow",
+   "story": "Nani's jewellery tin was found empty. Three family members were suspected. Then the parrot in the cage started repeating one line again and again: 'Okay boss, it'll be done!'",
+   "clues": [
+    "The parrot was bought only two months ago.",
+    "Parrots repeat what they hear many times.",
+    "'Okay boss, it'll be done' is Bablu's catchphrase. He says it on every phone call."
+   ],
+   "sus": [
+    [
+     "Bablu",
+     "Nani's nephew",
+     "I haven't come to this house in a year."
+    ],
+    [
+     "Mini",
+     "Nani's granddaughter",
+     "I live with Nani every day. I even feed the parrot."
+    ],
+    [
+     "Rehman",
+     "Old servant",
+     "I've worked here for 20 years. I never touched the jewellery."
+    ]
+   ],
+   "why": "The parrot came only two months ago, yet it repeats Bablu's catchphrase. So Bablu has been coming to this house again and again in the last two months, talking on the phone. His 'haven't come in a year' is a lie."
+  },
+  "b2": {
+   "t": "The Toll Receipt",
+   "place": "Mumbai–Pune Expressway",
+   "story": "At 11 AM important files and a laptop were stolen from an office in Mumbai. Three office staff are suspected. One of them says he was in Pune all day.",
+   "clues": [
+    "The thief entered with an office access card. All three have one.",
+    "FASTag record: Naresh's car crossed the toll towards Mumbai at 9:40 AM and back towards Pune at 1:20 PM.",
+    "Naresh himself says nobody else drives his car."
+   ],
+   "sus": [
+    [
+     "Pooja",
+     "Accountant",
+     "I was at the bank from 10 to 12. I have the token slip."
+    ],
+    [
+     "Imran",
+     "Office boy",
+     "I went to Andheri to deliver papers to a client."
+    ],
+    [
+     "Naresh",
+     "Sales manager",
+     "I was in client meetings in Pune all day. Nobody else drives my car."
+    ]
+   ],
+   "why": "Naresh's car came into Mumbai at 9:40 and went back to Pune at 1:20, after the theft. And he himself said nobody else drives it. So he wasn't 'in Pune all day'. He was in Mumbai at the time of the theft."
+  }
+ }
+}

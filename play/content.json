@@ -1,0 +1,163 @@
+{
+ "v": 2,
+ "cases": [
+  {
+   "id": "c1",
+   "c": 2,
+   "d": "easy"
+  },
+  {
+   "id": "c2",
+   "c": 0,
+   "d": "easy"
+  },
+  {
+   "id": "c3",
+   "c": 2,
+   "d": "medium"
+  },
+  {
+   "id": "c4",
+   "c": 0,
+   "d": "medium"
+  },
+  {
+   "id": "c5",
+   "c": 0,
+   "d": "easy"
+  },
+  {
+   "id": "c6",
+   "c": 2,
+   "d": "hard"
+  },
+  {
+   "id": "c7",
+   "c": 0,
+   "d": "easy"
+  },
+  {
+   "id": "c8",
+   "c": 1,
+   "d": "easy"
+  },
+  {
+   "id": "c9",
+   "c": 2,
+   "d": "easy"
+  },
+  {
+   "id": "c10",
+   "c": 0,
+   "d": "easy"
+  },
+  {
+   "id": "c11",
+   "c": 1,
+   "d": "easy"
+  },
+  {
+   "id": "c12",
+   "c": 2,
+   "d": "easy"
+  },
+  {
+   "id": "c13",
+   "c": 2,
+   "d": "medium"
+  },
+  {
+   "id": "c14",
+   "c": 0,
+   "d": "medium"
+  },
+  {
+   "id": "c15",
+   "c": 1,
+   "d": "medium"
+  },
+  {
+   "id": "c16",
+   "c": 2,
+   "d": "medium"
+  },
+  {
+   "id": "c17",
+   "c": 1,
+   "d": "medium"
+  },
+  {
+   "id": "c18",
+   "c": 0,
+   "d": "medium"
+  },
+  {
+   "id": "c19",
+   "c": 0,
+   "d": "hard"
+  },
+  {
+   "id": "c20",
+   "c": 1,
+   "d": "hard"
+  },
+  {
+   "id": "c21",
+   "c": 2,
+   "d": "hard"
+  },
+  {
+   "id": "c22",
+   "c": 0,
+   "d": "hard"
+  },
+  {
+   "id": "m1",
+   "c": 2,
+   "d": "hard",
+   "pack": "murder"
+  },
+  {
+   "id": "m2",
+   "c": 1,
+   "d": "hard",
+   "pack": "murder"
+  },
+  {
+   "id": "m3",
+   "c": 0,
+   "d": "hard",
+   "pack": "murder"
+  },
+  {
+   "id": "m4",
+   "c": 0,
+   "d": "hard",
+   "pack": "murder"
+  },
+  {
+   "id": "m5",
+   "c": 2,
+   "d": "hard",
+   "pack": "murder"
+  },
+  {
+   "id": "m6",
+   "c": 1,
+   "d": "hard",
+   "pack": "murder"
+  },
+  {
+   "id": "b1",
+   "c": 0,
+   "d": "medium",
+   "code": "TOTA7"
+  },
+  {
+   "id": "b2",
+   "c": 2,
+   "d": "medium",
+   "code": "TOLL9"
+  }
+ ]
+}
