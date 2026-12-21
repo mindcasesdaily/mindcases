@@ -211,7 +211,7 @@ const BADGES=[["first","🔎"],["streak3","🔥"],["streak7","⚡"],["nohint","�
 
 const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 const P=NATIVE?window.Capacitor.Plugins:{};
-const AD=P.AdMob,IAP=P.NativePurchases;
+const AD=P.AdMob,IAP=P.NativePurchases,AUTH=P.FirebaseAuthentication,DB=P.FirebaseFirestore,FA=P.FirebaseAnalytics;
 const $=id=>document.getElementById(id);
 const reduced=matchMedia("(prefers-reduced-motion:reduce)").matches;
 
@@ -222,7 +222,7 @@ let S={coins:100,streak:0,best:0,done:{},hint:{},tries:{},extra:{},dbl:{},fast:{
 try{const o=JSON.parse(localStorage.getItem(KEY)||"{}");
   for(const k of ["done","hint","tries"])if(o[k])for(const x of Object.keys(o[k]))if(/^\d+$/.test(x)){o[k]["c"+(+x+1)]=o[k][x];delete o[k][x]}  // old saves used 0,1,2…
   Object.assign(S,o);S.set=Object.assign({sfx:true,vib:true,remind:false,timer:false},o.set||{})}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof cloudSoon==="function")cloudSoon()};
 
 /* ===== content: built-in cases + optional downloaded cases ===== */
 let CASES=[],L=null,EN=null,pick=null,res=null,cur=null,tab="all",t0=0,tick=null,lastSolveSecs=0;
@@ -517,6 +517,68 @@ function roomInput(rv){
 }
 addEventListener("resize",()=>{if($("rv")&&RS.w)roomFit(true)});
 
+
+/* ===== optional Google sign-in + cloud save (Firebase); the web version has none of this ===== */
+let USER=null,cloudT=0,cloudBusy=false;
+const track=(name,params={})=>{try{FA&&FA.logEvent({name,params})}catch(e){}};
+function cloudBlock(){
+  if(!AUTH)return "";
+  return USER?`<div class="sec" style="margin:8px 0 0"><h2 style="font-size:18px">${T("cloudSection")}</h2><p>${T("signedAs",{e:esc(USER.email||USER.displayName||"Google")})}</p></div>
+    <button class="chip wide" data-signout>${T("signOut")}</button><button class="chip wide" data-delacc>🗑️ ${T("delAcc")}</button>`
+   :`<button class="chip wide" data-syncopen>💾 ${T("syncTitle")}</button>`;
+}
+function showSync(){
+  if(!AUTH)return;
+  sheet(`<h2 id="sheeth">💾 ${T("syncTitle")}</h2><p>${T("syncText")}</p>
+   <label class="small" style="display:flex;gap:10px;align-items:center;margin:12px 0"><input type="checkbox" id="alertsOpt"> ${T("alertsOpt")}</label>
+   <button class="probtn" data-signin>G&nbsp; ${T("signIn")}</button>
+   ${PRIVACY_URL?`<button class="link" data-privacy>${T("privacy")}</button>`:""}`);
+}
+function showDelete(){sheet(`<h2 id="sheeth">🗑️ ${T("delAcc")}</h2><p>${T("delAsk")}</p><button class="probtn" data-delyes style="background:var(--red)">${T("delYes")}</button>`)}
+const plain=o=>JSON.parse(JSON.stringify(o));
+function mergeSave(c){   // keep the most progress from both the phone and the cloud
+  const n=Object.values(S.done).filter(v=>v===1).length;
+  if(!n&&!Object.keys(S.done).length){const keep={lang:S.lang,set:S.set,pro:S.pro,packs:S.packs};Object.assign(S,c,keep);return}
+  for(const k of ["done","hint","tries","extra","dbl","codes","badges"])S[k]=Object.assign({},c[k]||{},S[k]||{});
+  S.fast=Object.assign({},c.fast||{},S.fast||{});
+  S.found=S.found||{};for(const [id,f] of Object.entries(c.found||{}))S.found[id]=Object.assign({},f,S.found[id]||{});
+  for(const k of ["coins","best","streak"])S[k]=Math.max(S[k]||0,c[k]||0);
+  S.own={t:[...new Set([...(S.own&&S.own.t||[]),...(c.own&&c.own.t||[])])],a:[...new Set([...(S.own&&S.own.a||[]),...(c.own&&c.own.a||[])])]};
+}
+async function cloudLoad(){
+  if(!DB||!USER)return;
+  try{const r=await DB.getDocument({reference:`players/${USER.uid}`});const d=r&&r.snapshot&&r.snapshot.data;
+    if(d&&d.save){const c=JSON.parse(d.save),before=solved();mergeSave(c);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+      applyLook();stats();route();if(solved()>before)toast(T("cloudLoaded"))}
+    await cloudPush()}catch(e){}
+}
+function cloudSoon(){if(!USER||!DB)return;clearTimeout(cloudT);cloudT=setTimeout(cloudPush,4000)}
+async function cloudPush(){
+  if(!USER||!DB||cloudBusy)return;cloudBusy=true;
+  try{const keep=plain(S);delete keep.lang;delete keep.set;delete keep.pro;delete keep.packs;   // purchases come back from Google Play, not from here
+    await DB.setDocument({reference:`players/${USER.uid}`,data:{save:JSON.stringify(keep),updated:Date.now(),name:USER.displayName||"",email:USER.email||"",alerts:!!S.alerts},merge:false})}catch(e){}
+  cloudBusy=false;
+}
+async function signIn(alerts){
+  if(!AUTH)return toast(T("proAppOnly"));
+  try{const r=await AUTH.signInWithGoogle();USER=r&&r.user;if(!USER)throw 0;S.alerts=alerts;save();closeSheet();track("login",{method:"google"});
+    await cloudLoad();toast(T("synced"));}
+  catch(e){toast(T("signFail"))}
+}
+async function signOut(){try{await cloudPush();await AUTH.signOut()}catch(e){}USER=null;showSettings();toast(T("signOut")+" ✓")}
+async function deleteAccount(){
+  if(!USER)return;const uid=USER.uid;
+  try{await DB.deleteDocument({reference:`players/${uid}`})}catch(e){}
+  try{await AUTH.deleteUser()}catch(e){   // Google asks for a fresh sign-in before deleting an older session
+    try{await AUTH.signInWithGoogle();await DB.deleteDocument({reference:`players/${uid}`}).catch(()=>{});await AUTH.deleteUser()}catch(_){toast(T("signFail"));return}}
+  try{await AUTH.signOut()}catch(e){}USER=null;S.alerts=false;save();closeSheet();toast(T("delDone"));
+}
+async function cloudInit(){
+  if(!AUTH)return;
+  try{const r=await AUTH.getCurrentUser();USER=r&&r.user;if(USER)cloudLoad()}catch(e){}
+  try{AUTH.addListener("authStateChange",ch=>{USER=ch&&ch.user||null})}catch(e){}
+}
+
 /* ===== sheets: Pro, shop, settings, profile, reel code ===== */
 function sheet(html){$("sheetBox").innerHTML=html+`<button class="chip wide" data-closesheet>${T("close")}</button>`;$("sheet").classList.add("on");($("sheetBox").querySelector("input,button")).focus()}
 const closeSheet=()=>$("sheet").classList.remove("on");
@@ -546,6 +608,7 @@ function showSettings(){
   ${tgl("sfx",T("sound"))}${tgl("vib",T("vibrate"))}${tgl("remind",T("remind"))}${tgl("timer",T("timerMode"))}
   <button class="chip wide" data-lang-open>🌐 ${L.name}</button>
   <button class="chip wide" data-restore>${T("proRestore")}</button>
+  ${cloudBlock()}
   ${PRIVACY_URL?`<button class="chip wide" data-privacy>${T("privacy")}</button>`:""}
   <p class="small">Mind Cases ${APP_VER} • @mindcasesdaily</p>`);
 }
@@ -576,6 +639,7 @@ function checkBadges(id,secs){
 function afterSolve(){
   const n=solved();
   if(n===3&&!S.rated&&P.InAppReview){S.rated=true;save();setTimeout(()=>P.InAppReview.requestReview().catch(()=>{}),2500)}  // Google decides whether the rating popup shows
+  if(n===2&&AUTH&&!USER&&!S.askedSync){S.askedSync=true;save();setTimeout(showSync,2200)}
   if(n===1&&!S.askedRemind&&P.LocalNotifications){S.askedRemind=true;save();setTimeout(()=>setRemind(true),3000)}
 }
 async function setRemind(on){
@@ -629,6 +693,11 @@ document.addEventListener("click",e=>{
   if("langOpen" in d){showPicker();return}
   if(!L)return;
   if("closesheet" in d){closeSheet();return}
+  if("signin" in d){const al=$("alertsOpt");signIn(!!(al&&al.checked));return}
+  if("syncopen" in d){showSync();return}
+  if("signout" in d){signOut();return}
+  if("delacc" in d){showDelete();return}
+  if("delyes" in d){deleteAccount();return}
   if("home" in d){stopVoice();sfx("page");location.hash="";return}
   if(d.go!==undefined){const c=meta(d.go);if(!isOpen(c)){buzz("tap");if(c.pack)showShop();else toast(T("locked"));return}
     stopVoice();sfx("page");if(cur&&S.done[cur]!==undefined)maybeInter();go(d.go);stats();return}
@@ -659,9 +728,9 @@ document.addEventListener("click",e=>{
   if(d.accuse!==undefined){const id=d.accuse,m=meta(id);if(!roomReady(id)){toast(T("roomNeed",{n:m.room.need}));return}stopVoice();clearInterval(tick);
     if(pick===m.c){const secs=Math.floor((Date.now()-t0)/1000);S.done[id]=1;S.coins+=30;S.streak++;S.best=Math.max(S.best,S.streak);res="win";
       if(S.set.timer){S.fast[id]=Math.min(S.fast[id]||1e9,secs);if(secs<120){S.coins+=10;setTimeout(()=>toast(T("speedBonus")),400)}}
-      save();sfx("win");buzz("win");checkBadges(id,S.set.timer?secs:0);afterSolve()}
+      save();sfx("win");buzz("win");checkBadges(id,S.set.timer?secs:0);track("case_solved",{case_id:id});afterSolve()}
     else{S.tries[id]=(S.tries[id]||0)+1;S.coins=Math.max(0,S.coins-10);sfx("lose");buzz("lose");
-      if(S.tries[id]>=2){S.done[id]=0;S.prevStreak=S.streak;S.streak=0;res="lose"}else{res="retry";pick=null}save()}
+      if(S.tries[id]>=2){track("case_failed",{case_id:id});S.done[id]=0;S.prevStreak=S.streak;S.streak=0;res="lose"}else{res="retry";pick=null}save()}
     stats();view(id);$("res").scrollIntoView({behavior:reduced?"auto":"smooth",block:"center"});return}
   if(d.say){playVoice(b,d.say);return}
   if(d.card!==undefined){shareCard(d.card);return}
@@ -690,7 +759,7 @@ if(P.App)P.App.addListener("pause",stopVoice);
   if(qLang&&LANGS.some(([c])=>c===qLang)&&await setLang(qLang)){}
   else if(!S.lang)showPicker();else if(!await setLang(S.lang))await setLang("hi");
   if(P.SplashScreen)P.SplashScreen.hide().catch(()=>{});
-  await iapRefresh();adsInit();
+  await iapRefresh();adsInit();cloudInit();track("app_open",{lang:S.lang||""});
 })();
 }
 </script>

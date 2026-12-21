@@ -171,7 +171,21 @@
   "walkTo": "To the {v}",
   "newFind": "New clue: {n}",
   "roomBack": "↩ {v}",
-  "roomSub": "Walk through the room, check every corner, find the clues yourself."
+  "roomSub": "Walk through the room, check every corner, find the clues yourself.",
+  "cloudSection": "☁️ Saved progress",
+  "signedAs": "Signed in: {e}",
+  "signOut": "Sign out",
+  "delAcc": "Delete my account and data",
+  "syncTitle": "Keep your progress safe",
+  "syncText": "Sign in with Google so your coins, rank and solved cases are never lost, even if you delete the app or get a new phone.",
+  "alertsOpt": "Email me when new cases arrive",
+  "signIn": "Continue with Google",
+  "delAsk": "Are you sure? Your account and online saved progress will be deleted forever. Progress on this phone stays.",
+  "delYes": "Yes, delete everything",
+  "cloudLoaded": "Your earlier progress is back!",
+  "synced": "Progress saved ☁️",
+  "signFail": "Couldn't sign in. Check your internet and try again.",
+  "delDone": "Account and online data deleted."
  },
  "cases": {
   "c1": {
