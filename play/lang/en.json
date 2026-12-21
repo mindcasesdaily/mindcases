@@ -157,7 +157,21 @@
   "proMonthLabel": "Monthly",
   "proPerYear": "per year",
   "proPerMonth": "per month",
-  "proTrial": "First 3 days free"
+  "proTrial": "First 3 days free",
+  "roomTag": "🔦 Crime scene",
+  "roomHow": "Drag the screen to look around the room, pinch to zoom. Tap anything that looks odd. Tap the 👣 marks to walk ahead.",
+  "roomFound": "Clues found: {n}/{t}",
+  "notebook": "📒 Notebook",
+  "notebookEmpty": "No clues yet. Walk around the room and search.",
+  "roomNothing": "Nothing special here…",
+  "roomNeed": "Find at least {n} clues before you accuse",
+  "adFind": "▶ Watch an ad, highlight a clue",
+  "findPro": "🔦 Highlight a clue",
+  "allHere": "Everything here is found — walk on 👣",
+  "walkTo": "To the {v}",
+  "newFind": "New clue: {n}",
+  "roomBack": "↩ {v}",
+  "roomSub": "Walk through the room, check every corner, find the clues yourself."
  },
  "cases": {
   "c1": {
@@ -999,6 +1013,75 @@
     ]
    ],
    "why": "Naresh's car came into Mumbai at 9:40 and went back to Pune at 1:20, after the theft. And he himself said nobody else drives it. So he wasn't 'in Pune all day'. He was in Mumbai at the time of the theft."
+  },
+  "r1": {
+   "t": "The Midnight Study",
+   "place": "Civil Lines, Lucknow",
+   "story": "Retired judge Mr Saxena woke at 2 a.m. for a glass of water and found his study drawer open and his grandfather's 12 gold coins gone. The study window is open. There was heavy rain at midnight. Go into the study, look into every corner and find the clues.",
+   "clues": [
+    "",
+    "",
+    ""
+   ],
+   "sus": [
+    [
+     "Rohan",
+     "Nephew",
+     "I was asleep in my room from 11. I never even went into the study."
+    ],
+    [
+     "Ramesh",
+     "Cook",
+     "I finished work at 9 p.m. and went home."
+    ],
+    [
+     "Neha",
+     "Secretary",
+     "I wasn't here after 6 p.m. I was at my sister's place."
+    ]
+   ],
+   "why": "The thief is Rohan. The window was opened from inside after the rain, because the frame is completely dry, so the thief was someone inside the house. The drawer was opened with its key, and the key was hidden in the hollow book that only the family knew about. And Rohan's night-time inhaler was lying under the study armchair, though he says he never went into the study.",
+   "room": {
+    "views": {
+     "door": "doorway",
+     "desk": "desk",
+     "shelf": "armchair corner"
+    },
+    "items": {
+     "window": [
+      "Open window",
+      "The window is wide open, but the frame and the floor below are completely dry. So it was opened after the midnight rain, from inside. The thief didn't come in from outside."
+     ],
+     "apron": [
+      "Ramesh's apron",
+      "Ramesh hangs his apron on this chair every day after work. Nothing odd here."
+     ],
+     "clock": [
+      "Wall clock",
+      "The clock is working fine. It tells us nothing."
+     ],
+     "box": [
+      "Empty coin box",
+      "The drawer lock isn't broken; it was opened with its key. The thief knew where the key was kept."
+     ],
+     "chai": [
+      "Cold chai",
+      "The judge's 10 p.m. tea. It has nothing to do with the theft."
+     ],
+     "file": [
+      "Neha's file",
+      "Papers from a 5 p.m. meeting. Neha works here in the day; nothing odd."
+     ],
+     "book": [
+      "Hollow book",
+      "The drawer key was kept hidden inside this thick book. Only the family knew this secret. Now the book is empty."
+     ],
+     "inhaler": [
+      "Blue inhaler",
+      "An asthma inhaler lies under the armchair. Only Rohan has asthma in this house, and he always keeps it by his side at night."
+     ]
+    }
+   }
   }
  }
 }

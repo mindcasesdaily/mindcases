@@ -140,6 +140,39 @@ input.code{width:100%;font:inherit;font-size:22px;letter-spacing:.12em;text-tran
 body.native{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 body.native .toast{bottom:84px}
 @media(prefers-reduced-motion:reduce){.toast,.toggle i::after{transition:none}}
+
+/* crime-scene room */
+.rv{position:relative;height:min(64vh,560px);border-radius:16px;overflow:hidden;background:#05070a;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.rv.drag{cursor:grabbing}
+.rv.fs{position:fixed;inset:0;height:100%;border-radius:0;z-index:60}
+.rvin{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.rvin.walk{transition:transform .5s cubic-bezier(.5,0,.8,.4),opacity .5s}
+.rvin.arrive{transition:transform .55s cubic-bezier(.2,.6,.3,1),opacity .35s}
+.rvin img{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
+.rvm{position:absolute;transform:translate(-50%,-50%);pointer-events:none}
+.rvm.got{width:var(--d);height:var(--d);border:3px solid var(--gold);border-radius:50%;box-shadow:0 0 0 3px #0008,0 0 18px #f2c14e88}
+.rvm.got::after{content:"✓";position:absolute;right:-8px;top:-8px;background:var(--gold);color:#111;font-weight:900;font-size:13px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center}
+.rvm.glow{width:var(--d);height:var(--d);border-radius:50%;border:3px dashed #fff;animation:glow 1s ease-in-out infinite}
+@keyframes glow{50%{transform:translate(-50%,-50%) scale(1.25);opacity:.5}}
+.rvm.walk{background:#000b;color:#fff;border:2px solid #fff8;border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px;white-space:nowrap;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translate(-50%,-62%)}}
+.rvm.miss{width:34px;height:34px;border:2px solid #fff;border-radius:50%;animation:miss .6s forwards}
+@keyframes miss{to{transform:translate(-50%,-50%) scale(1.8);opacity:0}}
+.rvtop{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:8px;align-items:center;pointer-events:none}
+.rvtop>*{pointer-events:auto}
+.rvtop .nm{margin-inline-start:auto;background:#000a;color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
+.rvbtn{background:#000b;color:#fff;border:1px solid #fff5;border-radius:999px;min-height:38px;padding:0 14px;font-weight:800}
+.rvcard{position:absolute;left:10px;right:10px;bottom:10px;background:var(--paper);color:var(--pink);border-radius:14px;padding:12px 14px;box-shadow:0 8px 30px #000a;display:none}
+.rvcard.on{display:block;animation:up .25s}
+@keyframes up{from{transform:translateY(20px);opacity:0}}
+.rvcard b{display:block;font-size:17px;margin-bottom:4px}
+.rvcard p{margin:0;font-size:15px;line-height:1.45}
+.roomhow{color:var(--mute);font-size:14px;margin:0 0 10px}
+.roombar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:12px 0}
+.roombar b{font-size:16px}
+.clues li.nb b{display:block}
+.clues li.nb span{color:var(--mute);font-size:14px}
+@media (prefers-reduced-motion:reduce){.rvm.walk,.rvm.glow{animation:none}.rvin.walk,.rvin.arrive{transition:opacity .2s}}
 </style>
 </head>
 <body>
@@ -196,7 +229,8 @@ let CASES=[],L=null,EN=null,pick=null,res=null,cur=null,tab="all",t0=0,tick=null
 const base=c=>c&&c.remote?REMOTE.replace(/\/$/,"")+"/":"";
 const pic=id=>{const c=meta(id);return `${base(c)}img/${id}.jpg`};
 const meta=id=>CASES.find(c=>c.id===id);
-const MAIN=()=>CASES.filter(c=>!c.pack&&!c.code);
+const MAIN=()=>CASES.filter(c=>!c.pack&&!c.code&&!c.room);
+const ROOMS=()=>CASES.filter(c=>c.room&&!c.pack&&!c.code);
 async function getJSON(u,ms=5000){const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),ms);try{const r=await fetch(u,{signal:ctl.signal,cache:"no-cache"});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(t)}}
 async function loadContent(){
   const local=await getJSON("content.json");CASES=local.cases.slice();
@@ -218,11 +252,12 @@ const ownsPack=p=>S.pro||!!S.packs[p];
 function isOpen(c){
   if(c.pack)return ownsPack(c.pack);
   if(c.code)return !!S.codes[c.id];
-  const m=MAIN(),i=m.indexOf(c);return i<=0||S.done[m[i-1].id]!==undefined;
+  const m=c.room?ROOMS():MAIN(),i=m.indexOf(c);return i<=0||S.done[m[i-1].id]!==undefined;
 }
 function label(c){
   if(c.pack)return T("packNo",{n:CASES.filter(x=>x.pack===c.pack).indexOf(c)+1});
   if(c.code)return T("bonus");
+  if(c.room)return T("roomTag")+" #"+(ROOMS().indexOf(c)+1);
   return T("caseNo",{n:MAIN().indexOf(c)+1});
 }
 
@@ -330,6 +365,7 @@ function home(){
     <span class="bar"><i style="width:${nx!==undefined?Math.round((n-RANKS[r])/(nx-RANKS[r])*100):100}%"></i></span></span></button>
   <div class="tools"><div class="tabs" role="group" aria-label="${T("difficulty")}">${["all","easy","medium","hard"].map(k=>`<button data-tab="${k}" aria-pressed="${tab===k}">${T(k==="all"?"tabAll":k)}</button>`).join('')}</div>
     <button class="chip" data-code>🎬 ${T("codeBtn")}</button><button class="chip" data-shop>🛒 ${T("shop")}</button><button class="chip" data-settings aria-label="${T("settings")}">⚙️</button></div>
+  ${ROOMS().some(c=>has(c.id))?`<div class="sec"><h2>${T("roomTag")}</h2><p>${T("roomSub")}</p></div><div class="grid">${ROOMS().filter(c=>has(c.id)).map(card).join('')}</div><div class="sec"><h2>🗂️ ${T("tabAll")}</h2></div>`:""}
   <div class="grid">${main.map(card).join('')||`<p class="note">${T("noneHere")}</p>`}</div>
   ${bonus.length?`<div class="sec"><h2>🎬 ${T("bonusCases")}</h2></div><div class="grid">${bonus.map(card).join('')}</div>`:""}
   ${packs.map(k=>{const cs=CASES.filter(c=>c.pack===k&&has(c.id));return `<div class="sec"><h2>${PACKS[k].emoji} ${T("pack_"+k)}</h2>
@@ -344,18 +380,18 @@ function view(id){
   <div class="case">
    <div class="scene"><img src="${pic(id)}" alt="${esc(c.t)}"><div><div class="no">${label(m)} • <span class="diff ${m.d}">${T(m.d)}</span></div><h2>${c.t}</h2><div class="place">${c.place}</div></div></div>
    <div><p class="story">${c.story}</p>${listenBtn(T("listen"),`${id}_story`)}</div>
-   <section><h3>${T("clues")}</h3><ul class="clues">
+   ${m.room?roomHTML(id):`<section><h3>${T("clues")}</h3><ul class="clues">
     ${c.clues.slice(0,2).map(x=>`<li>${x}</li>`).join('')}
     ${h?`<li>${c.clues[2]}</li>`:`<li class="lock"><span>${T("hiddenClue")}</span><span class="row" style="margin:0">${S.pro?`<button class="hint" data-adhint="${id}">${T("hintPro")}</button>`:`<button class="adhint" data-adhint="${id}">${T("adHint")}</button><button class="link" data-pro>${T("proOr")}</button>`}</span></li>`}
-   </ul></section>
+   </ul></section>`}
    <section><h3>${T("suspects")}</h3><div class="sus">
     ${c.sus.map(([n,r,q],k)=>`<button class="s" data-pick="${k}" aria-pressed="${pick===k}"><b>${n}</b><i>${r}</i><q>${q}</q></button>`).join('')}
    </div>
-   ${res&&res!=="retry"?"":`<button class="accuse" data-accuse="${id}" ${pick===null?"disabled":""}>${pick===null?T("pickOne"):T("accuse")}</button>`}
+   ${res&&res!=="retry"?"":`<button class="accuse" data-accuse="${id}" ${pick===null||!roomReady(id)?"disabled":""}>${!roomReady(id)?T("roomNeed",{n:m.room.need}):pick===null?T("pickOne"):T("accuse")}</button>`}
    </section>
    <div id="res">${res?result(id):""}</div>
   </div>`;
-  startTimer();
+  startTimer();if(m.room)roomInit(id);
 }
 function nextOf(id){const list=CASES.filter(c=>has(c.id)&&isOpen(c)&&S.done[c.id]===undefined&&c.id!==id);return list[0]}
 function result(id){
@@ -378,6 +414,108 @@ function route(){
   if(c&&has(c.id)&&isOpen(c)){if(cur!==c.id||!$("app").querySelector(".case")){cur=c.id;pick=null;t0=Date.now();res=S.done[c.id]!==undefined?(S.done[c.id]?"win":"lose"):null}view(c.id)}
   else{cur=null;home()}stats()
 }
+
+
+/* ===== crime-scene rooms: look around, zoom, walk between viewpoints, tap to find clues ===== */
+let RS={};  // {id,v,tx,ty,z,w,h,cw,ch}
+const found=id=>(S.found&&S.found[id])||{};
+const nFound=id=>Object.keys(found(id)).length;
+const nItems=m=>Object.values(m.room.views).reduce((a,v)=>a+v.items.length,0);
+const roomReady=id=>{const m=meta(id);return !m.room||nFound(id)>=m.room.need};
+function roomHTML(id){
+  const c=C(id),m=meta(id),f=found(id),names=c.room.items;
+  const order=Object.values(m.room.views).flatMap(v=>v.items.map(i=>i.k)).filter(k=>f[k]);
+  return `<section><h3>${T("roomTag")}</h3><p class="roomhow">${T("roomHow")}</p>
+   <div class="rv" id="rv" role="application" aria-label="${esc(c.t)}"><div class="rvin" id="rvin"><img id="rvimg" alt=""><div id="rvmk"></div></div>
+    <div class="rvtop"><button class="rvbtn" data-roomback id="rvback" hidden></button><span class="nm" id="rvnm"></span><button class="rvbtn" data-roomfs aria-label="Full screen">⛶</button></div>
+    <div class="rvcard" id="rvcard" aria-live="polite"></div></div>
+   <div class="roombar"><b id="rvcount">${T("roomFound",{n:nFound(id),t:nItems(m)})}</b>
+    ${S.pro?`<button class="hint" data-roomhint="${id}">${T("findPro")}</button>`:`<button class="adhint" data-roomhint="${id}">${T("adFind")}</button>`}</div>
+   <h3>${T("notebook")}</h3><ul class="clues" id="nb">${order.length?order.map(k=>`<li class="nb"><b>${names[k][0]}</b><span>${names[k][1]}</span></li>`).join(""):`<li class="lock">${T("notebookEmpty")}</li>`}</ul></section>`;
+}
+function roomInit(id){
+  const m=meta(id),rv=$("rv");if(!rv)return;
+  const v=RS.id===id&&m.room.views[RS.v]?RS.v:m.room.start;
+  if(RS.id!==id)RS={id,v};
+  roomShow(v,RS.v===v&&RS.z?{keep:true}:{});
+  roomInput(rv);
+}
+function roomFit(keep){
+  const rv=$("rv"),cw=rv.clientWidth,ch=rv.clientHeight,w=Math.max(cw,ch*1.5),h=w/1.5;
+  Object.assign(RS,{cw,ch,w,h});const inn=$("rvin");inn.style.width=w+"px";inn.style.height=h+"px";
+  if(!keep){RS.z=1;RS.tx=(cw-w)/2;RS.ty=(ch-h)/2}
+  roomClamp();roomApply();
+}
+function roomClamp(){RS.z=Math.min(3,Math.max(1,RS.z));const W=RS.w*RS.z,H=RS.h*RS.z;
+  RS.tx=Math.min(0,Math.max(RS.cw-W,RS.tx));RS.ty=Math.min(0,Math.max(RS.ch-H,RS.ty));if(W<RS.cw)RS.tx=(RS.cw-W)/2;if(H<RS.ch)RS.ty=(RS.ch-H)/2}
+function roomApply(){$("rvin").style.transform=`translate(${RS.tx}px,${RS.ty}px) scale(${RS.z})`}
+function roomShow(v,o={}){
+  const m=meta(RS.id),c=C(RS.id),V=m.room.views[v];RS.v=v;
+  $("rvimg").src=`${base(m)}img/${V.img}.jpg`;
+  $("rvnm").textContent=c.room.views[v];
+  const back=$("rvback");back.hidden=v===m.room.start;back.textContent=T("roomBack",{v:c.room.views[m.room.start]});
+  $("rvcard").classList.remove("on");
+  roomMarks();roomFit(o.keep);
+}
+function roomMarks(glowK){
+  const m=meta(RS.id),c=C(RS.id),V=m.room.views[RS.v],f=found(RS.id);
+  $("rvmk").innerHTML=V.items.filter(i=>f[i.k]||i.k===glowK).map(i=>`<span class="rvm ${f[i.k]?"got":"glow"}" style="left:${i.x}%;top:${i.y}%;--d:${i.r*2.2}%"></span>`).join("")
+    +V.links.map(l=>`<span class="rvm walk" style="left:${l.x}%;top:${l.y}%">👣 ${T("walkTo",{v:c.room.views[l.to]})}</span>`).join("");
+  $("rvmk").querySelectorAll(".rvm.got,.rvm.glow").forEach(e=>{e.style.width=e.style.height=(RS.w||1)*parseFloat(e.style.getPropertyValue("--d"))/100+"px"});
+}
+function roomUI(){
+  const id=RS.id,m=meta(id),c=C(id),f=found(id),names=c.room.items;
+  $("rvcount").textContent=T("roomFound",{n:nFound(id),t:nItems(m)});
+  const order=Object.values(m.room.views).flatMap(v=>v.items.map(i=>i.k)).filter(k=>f[k]);
+  $("nb").innerHTML=order.map(k=>`<li class="nb"><b>${names[k][0]}</b><span>${names[k][1]}</span></li>`).join("");
+  const a=document.querySelector("[data-accuse]");if(a){const ok=roomReady(id);a.disabled=pick===null||!ok;a.textContent=!ok?T("roomNeed",{n:m.room.need}):pick===null?T("pickOne"):T("accuse")}
+}
+function roomCard(k){const n=C(RS.id).room.items[k],el=$("rvcard");el.innerHTML=`<b>🔎 ${n[0]}</b><p>${n[1]}</p>`;el.classList.add("on")}
+function roomTap(cx,cy){
+  const r=$("rv").getBoundingClientRect(),px=(cx-r.left-RS.tx)/(RS.w*RS.z)*100,py=(cy-r.top-RS.ty)/(RS.h*RS.z)*100;
+  const m=meta(RS.id),V=m.room.views[RS.v],d=(a,b,rad)=>Math.hypot(px-a,(py-b)/1.5)<=rad;
+  const l=V.links.find(l=>d(l.x,l.y,8));if(l){roomWalk(l.to,l);return}
+  const it=V.items.find(i=>d(i.x,i.y,i.r));
+  if(it){if(!found(RS.id)[it.k]){S.found=S.found||{};S.found[RS.id]=Object.assign({},found(RS.id),{[it.k]:1});save();sfx("coin");buzz("win");toast(T("newFind",{n:C(RS.id).room.items[it.k][0]}));roomMarks();roomUI()}
+    else sfx("tap");roomCard(it.k);return}
+  $("rvcard").classList.remove("on");buzz("tap");
+  const mk=document.createElement("span");mk.className="rvm miss";mk.style.left=px+"%";mk.style.top=py+"%";$("rvmk").appendChild(mk);setTimeout(()=>mk.remove(),650);
+  RS.miss=(RS.miss||0)+1;if(RS.miss%4===0)toast(T("roomNothing"));
+}
+function roomWalk(to,l){
+  if(RS.busy)return;RS.busy=true;sfx("page");buzz("tap");
+  const inn=$("rvin"),x=l?l.x/100*RS.w:RS.w/2,y=l?l.y/100*RS.h:RS.h/2,z=l?2.4:.8;
+  inn.classList.add("walk");RS.tx=RS.cw/2-x*z;RS.ty=RS.ch/2-y*z;RS.z=z;roomApply();inn.style.opacity=0;
+  setTimeout(()=>{inn.classList.remove("walk");roomShow(to);RS.z=l?1.35:1;RS.tx=(RS.cw-RS.w*RS.z)/2;RS.ty=(RS.ch-RS.h*RS.z)/2;roomApply();
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{inn.classList.add("arrive");inn.style.opacity=1;RS.z=1;RS.tx=(RS.cw-RS.w)/2;RS.ty=(RS.ch-RS.h)/2;roomClamp();roomApply();
+      setTimeout(()=>{inn.classList.remove("arrive");RS.busy=false},600)}))},reduced?150:500);
+}
+function roomGlow(id){
+  const m=meta(id),f=found(id),V=m.room.views[RS.v],it=V.items.find(i=>!f[i.k]);
+  if(!it){toast(Object.values(m.room.views).some(v=>v.items.some(i=>!f[i.k]))?T("allHere"):T("roomFound",{n:nFound(id),t:nItems(m)}));return}
+  RS.z=Math.max(RS.z,1.4);RS.tx=RS.cw/2-it.x/100*RS.w*RS.z;RS.ty=RS.ch/2-it.y/100*RS.h*RS.z;roomClamp();
+  const inn=$("rvin");inn.classList.add("arrive");roomApply();setTimeout(()=>inn.classList.remove("arrive"),600);
+  roomMarks(it.k);sfx("badge");setTimeout(()=>{if(RS.id===id)roomMarks()},6000);
+}
+function roomFS(){const rv=$("rv");rv.classList.toggle("fs");document.body.style.overflow=rv.classList.contains("fs")?"hidden":"";roomFit(false)}
+function roomInput(rv){
+  const pts=new Map();let start=null,moved=0,pinch=null,vx=0,vy=0,lt=0,lx=0,ly=0,raf=0;
+  rv.addEventListener("pointerdown",e=>{if(e.target.closest("button,.rvcard"))return;rv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});cancelAnimationFrame(raf);
+    if(pts.size===1){start={x:e.clientX,y:e.clientY};moved=0;lx=e.clientX;ly=e.clientY;lt=performance.now();vx=vy=0;rv.classList.add("drag")}
+    if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:RS.z};moved=99}});
+  rv.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId)||RS.busy)return;const p=pts.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+    if(pts.size===2&&pinch){const [a,b]=[...pts.values()],r=rv.getBoundingClientRect(),mx=(a.x+b.x)/2-r.left,my=(a.y+b.y)/2-r.top,nz=Math.min(3,Math.max(1,pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d)),k=nz/RS.z;
+      RS.tx=mx-(mx-RS.tx)*k;RS.ty=my-(my-RS.ty)*k;RS.z=nz;roomClamp();roomApply();return}
+    moved+=Math.abs(dx)+Math.abs(dy);RS.tx+=dx;RS.ty+=dy;roomClamp();roomApply();
+    const t=performance.now(),dt=Math.max(1,t-lt);vx=(e.clientX-lx)/dt;vy=(e.clientY-ly)/dt;lx=e.clientX;ly=e.clientY;lt=t});
+  const end=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(pts.size)return;rv.classList.remove("drag");
+    if(moved<10&&start&&!RS.busy){roomTap(e.clientX,e.clientY);return}
+    if(reduced||performance.now()-lt>80)return;let v1=vx*16,v2=vy*16;const glide=()=>{v1*=.92;v2*=.92;RS.tx+=v1;RS.ty+=v2;roomClamp();roomApply();if(Math.abs(v1)+Math.abs(v2)>.5)raf=requestAnimationFrame(glide)};raf=requestAnimationFrame(glide)};
+  rv.addEventListener("pointerup",end);rv.addEventListener("pointercancel",end);
+  rv.addEventListener("wheel",e=>{e.preventDefault();const r=rv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,nz=Math.min(3,Math.max(1,RS.z*(e.deltaY<0?1.15:1/1.15))),k=nz/RS.z;
+    RS.tx=mx-(mx-RS.tx)*k;RS.ty=my-(my-RS.ty)*k;RS.z=nz;roomClamp();roomApply()},{passive:false});
+}
+addEventListener("resize",()=>{if($("rv")&&RS.w)roomFit(true)});
 
 /* ===== sheets: Pro, shop, settings, profile, reel code ===== */
 function sheet(html){$("sheetBox").innerHTML=html+`<button class="chip wide" data-closesheet>${T("close")}</button>`;$("sheet").classList.add("on");($("sheetBox").querySelector("input,button")).focus()}
@@ -496,6 +634,9 @@ document.addEventListener("click",e=>{
     stopVoice();sfx("page");if(cur&&S.done[cur]!==undefined)maybeInter();go(d.go);stats();return}
   if(d.tab){tab=d.tab;sfx("tap");home();return}
   if(d.pick!==undefined&&res!=="win"&&res!=="lose"){pick=+d.pick;res=null;sfx("tap");buzz("tap");view(cur);return}
+  if(d.roomhint!==undefined){const id=d.roomhint;rewarded(()=>roomGlow(id));return}
+  if("roomback" in d){roomWalk(meta(cur).room.start,null);return}
+  if("roomfs" in d){roomFS();return}
   if(d.adhint!==undefined){const id=d.adhint;rewarded(()=>{S.hint[id]=1;save();view(id);toast(T("newClue"));sfx("coin")});return}
   if(d.adretry!==undefined){const id=d.adretry;rewarded(()=>{delete S.done[id];S.tries[id]=1;S.extra[id]=1;S.streak=S.prevStreak||0;save();res=null;pick=null;t0=Date.now();view(id);stats();toast(T("retryGiven"))});return}
   if(d.addbl!==undefined){const id=d.addbl;rewarded(()=>{S.dbl[id]=1;S.coins+=30;save();stats();view(id);toast(T("doubled"));sfx("coin")});return}
@@ -515,7 +656,7 @@ document.addEventListener("click",e=>{
     S.theme=t[0];save();applyLook();stats();showShop();return}
   if(d.ava){const a=AVAS.find(x=>x[0]===d.ava);if(!S.own.a.includes(a[0])){if(S.coins<a[1]){toast(T("lowCoins"));buzz("lose");return}S.coins-=a[1];S.own.a.push(a[0]);toast(T("bought"));sfx("coin")}
     S.ava=a[0];save();stats();showShop();if(!cur)home();return}
-  if(d.accuse!==undefined){const id=d.accuse,m=meta(id);stopVoice();clearInterval(tick);
+  if(d.accuse!==undefined){const id=d.accuse,m=meta(id);if(!roomReady(id)){toast(T("roomNeed",{n:m.room.need}));return}stopVoice();clearInterval(tick);
     if(pick===m.c){const secs=Math.floor((Date.now()-t0)/1000);S.done[id]=1;S.coins+=30;S.streak++;S.best=Math.max(S.best,S.streak);res="win";
       if(S.set.timer){S.fast[id]=Math.min(S.fast[id]||1e9,secs);if(secs<120){S.coins+=10;setTimeout(()=>toast(T("speedBonus")),400)}}
       save();sfx("win");buzz("win");checkBadges(id,S.set.timer?secs:0);afterSolve()}
@@ -531,6 +672,7 @@ document.addEventListener("click",e=>{
 function backAction(){  // Escape on web, the phone's back button in the app
   if($("sheet").classList.contains("on")){closeSheet();return true}
   if($("picker").classList.contains("on")&&L){$("picker").classList.remove("on");return true}
+  if($("rv")&&$("rv").classList.contains("fs")){roomFS();return true}
   if(cur){stopVoice();location.hash="";return true}
   return false;
 }
