@@ -44,7 +44,7 @@
   "proTitle": "Mind Cases Pro",
   "proSub": "Play without breaks and help us make new cases.",
   "proB1": "No ads at all",
-  "proB2": "Every hint free, no ad to watch",
+  "proB2": "Every hint and every retry free",
   "proB3": "Support new cases every week",
   "proBuy": "Get Pro",
   "proNote": "Renews automatically. Cancel any time in Google Play.",
@@ -194,7 +194,41 @@
   "coinHow": "🪙 How you earn them: +30 for a right answer, −10 for a wrong one, and watch an ad to double them. 🛒 What they're for: another try for 50 coins after two wrong answers, plus the colour themes and detective avatars below.",
   "wrongLocked": "Wrong again! The case is still open. Read the clues carefully, unlock the hidden clue, and try again. The next case opens only when you solve this one.",
   "coinRetry": "🪙 Try again for {n} coins",
-  "retryNeed": "Get another try"
+  "retryNeed": "Get another try",
+  "dailyTag": "Case of the day",
+  "dailyTitle": "Case of the day",
+  "dailySub": "A new case every evening at 7",
+  "dailyNext": "Next case in:",
+  "dailyEarly": "⭐ See it 24 hours early with Pro",
+  "dailyPast": "Earlier daily cases ({n})",
+  "earlyTag": "Early access",
+  "dailySoonT": "This case opens at 7 pm",
+  "proCase": "Pro case",
+  "proCases": "Pro exclusive cases",
+  "proCasesSub": "A special case every week, only for Pro detectives",
+  "proOnly": "⭐ Pro only",
+  "proB5": "An exclusive Pro case every week",
+  "proB6": "Case of the day 24 hours early",
+  "proB7": "500 bonus coins and a gold PRO badge",
+  "proBonus": "⭐ Pro bonus: +500 coins!",
+  "calTitle": "Daily reward",
+  "calSub": "Open the app every day and the reward grows",
+  "calDay": "Day {n}",
+  "calClaim": "Claim: +{n} coins",
+  "calGot": "+{n} coins!",
+  "calHintTok": "Today's reward also has a free hint ticket 🎟️.",
+  "freezeTitle": "Save your {n}-day run!",
+  "freezeText": "You missed yesterday, so your run is about to break. You can save it.",
+  "freezeAd": "▶ Watch an ad to save it",
+  "freezePro": "⭐ Pro: save it free",
+  "freezeCoins": "🪙 Save it for {n} coins",
+  "freezeSkip": "No thanks, start again from day 1",
+  "freezeDone": "🔥 Run saved!",
+  "hintTok": "🎟️ Free hint ticket ({n})",
+  "pctRight": "{p}% of players got this right on the first try",
+  "notifDailyT": "🔍 Today's new case is here!",
+  "notifDaily": "{t} — can you solve it?",
+  "runDays": "{n} days in a row"
  },
  "cases": {
   "c1": {
@@ -1105,6 +1139,34 @@
      ]
     }
    }
+  },
+  "p1": {
+   "t": "The Truth Under the Snow",
+   "place": "Shimla, 7 am",
+   "story": "At 7 am, businessman Mr Malhotra was found dead in the study of his farmhouse near Shimla. His whisky had been poisoned. Heavy snow fell all night. Three other people were in the house that night.",
+   "clues": [
+    "Half a foot of snow covered the courtyard, but where Vikram's car was usually parked the ground was dry, and fresh tyre tracks led out.",
+    "The ice tray in Bahadur's room was empty, and the ice in Sir's glass had melted.",
+    "The snowfall started at 11 pm and stopped at 5 am."
+   ],
+   "sus": [
+    [
+     "Bahadur",
+     "Cook",
+     "Sir asked me for ice at 11 pm. I gave it to him and went to sleep."
+    ],
+    [
+     "Vikram",
+     "Nephew",
+     "I left for Delhi at 10 pm itself and drove all night."
+    ],
+    [
+     "Ananya",
+     "Secretary",
+     "I went to my room at 9. In the morning I was the one who found Sir."
+    ]
+   ],
+   "why": "Snow fell from 11 pm to 5 am. If Vikram had left at 10, the spot where his car stood would also be covered in snow. But the ground there was dry, so the car stood there through the whole snowfall and left after 5. Vikram was in the house all night and is lying. Bahadur's ice story matches the glass and the empty tray."
   }
  }
 }

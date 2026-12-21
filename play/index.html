@@ -173,6 +173,13 @@ body.native .toast{bottom:84px}
 .clues li.nb b{display:block}
 .clues li.nb span{color:var(--mute);font-size:14px}
 @media (prefers-reduced-motion:reduce){.rvm.walk,.rvm.glow{animation:none}.rvin.walk,.rvin.arrive{transition:opacity .2s}}
+.me.pro{border-color:#d4a24c;box-shadow:0 0 0 2px #d4a24c55}
+.probadge{display:inline-block;background:#d4a24c;color:#1a1200;font-size:12px;line-height:1.5;padding:0 7px;border-radius:6px;font-weight:800;vertical-align:middle}
+.cd{margin:-4px 0 16px;color:var(--muted,#a7b0b8);font-size:15px}.cd b{color:var(--gold,#d4a24c);font-variant-numeric:tabular-nums}
+details.past{margin:0 0 18px}details.past summary{cursor:pointer;color:var(--gold,#d4a24c);font-weight:700;margin:0 0 10px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:12px 0}
+.cal div{border:1px solid var(--line);border-radius:10px;padding:8px 2px;text-align:center;font-size:12px;opacity:.55}
+.cal div b{display:block;font-size:15px}.cal div.got{opacity:1;background:#1f7a4d33;border-color:#1f7a4d}.cal div.now{opacity:1;border:2px solid #d4a24c;background:#d4a24c22}
 </style>
 </head>
 <body>
@@ -223,7 +230,7 @@ try{const o=JSON.parse(localStorage.getItem(KEY)||"{}");
   for(const k of ["done","hint","tries"])if(o[k])for(const x of Object.keys(o[k]))if(/^\d+$/.test(x)){o[k]["c"+(+x+1)]=o[k][x];delete o[k][x]}  // old saves used 0,1,2…
   Object.assign(S,o);S.set=Object.assign({sfx:true,vib:true,remind:false,timer:false},o.set||{})}catch(e){}
 S.lockR=S.lockR||{};
-function migrateClosed(){for(const k of Object.keys(S.done))if(S.done[k]===0){delete S.done[k];S.tries[k]=1;delete S.lockR[k]}}  // old "case closed" → can be solved again
+function migrateClosed(){for(const k of Object.keys(S.done))if(S.done[k]===0){delete S.done[k];S.tries[k]=1;delete S.lockR[k]}if(S.pro)S.lockR={}}  // old "case closed" → can be solved again
 migrateClosed();
 const RETRY_COINS=50;
 const save=()=>{S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof cloudSoon==="function")cloudSoon()};
@@ -233,8 +240,19 @@ let CASES=[],L=null,EN=null,pick=null,res=null,cur=null,tab="all",t0=0,tick=null
 const base=c=>c&&c.remote?REMOTE.replace(/\/$/,"")+"/":"";
 const pic=id=>{const c=meta(id);return `${base(c)}img/${id}.jpg`};
 const meta=id=>CASES.find(c=>c.id===id);
-const MAIN=()=>CASES.filter(c=>!c.pack&&!c.code&&!c.room);
-const ROOMS=()=>CASES.filter(c=>c.room&&!c.pack&&!c.code);
+const MAIN=()=>CASES.filter(c=>!c.pack&&!c.code&&!c.room&&!c.daily&&!c.pro);
+const ROOMS=()=>CASES.filter(c=>c.room&&!c.pack&&!c.code&&!c.daily&&!c.pro);
+/* case of the day: released at 7 pm India time on its date; Pro sees it 24 h early */
+const IST=5.5*3600e3,DAY=864e5;
+const istDay=(t=Date.now())=>new Date(t+IST).toISOString().slice(0,10);
+const dayDiff=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/DAY);
+const relAt=c=>Date.parse(c.daily+"T13:30:00Z");
+const released=c=>Date.now()>=relAt(c);
+const early=c=>!released(c)&&!!S.pro&&Date.now()>=relAt(c)-DAY;
+const DAILY=()=>CASES.filter(c=>c.daily&&has(c.id)).sort((a,b)=>a.daily<b.daily?-1:1);
+const PROC=()=>CASES.filter(c=>c.pro&&has(c.id));
+const nextRelease=()=>{let t=Date.parse(istDay()+"T13:30:00Z");if(Date.now()>=t)t+=DAY;return t};
+const fmtDay=d=>{try{return new Date(d+"T12:00:00Z").toLocaleDateString((L&&L.code||"hi")+"-IN",{day:"numeric",month:"short"})}catch(e){return d}};
 async function getJSON(u,ms=5000){const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),ms);try{const r=await fetch(u,{signal:ctl.signal,cache:"no-cache"});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(t)}}
 async function loadContent(){
   const local=await getJSON("content.json");CASES=local.cases.slice();
@@ -254,6 +272,8 @@ const C=id=>(L.cases[id]||(EN&&EN.cases[id]));
 const has=id=>!!C(id);
 const ownsPack=p=>S.pro||!!S.packs[p];
 function isOpen(c){
+  if(c.daily)return released(c)||early(c);
+  if(c.pro)return !!S.pro;
   if(c.pack)return ownsPack(c.pack);
   if(c.code)return !!S.codes[c.id];
   const m=c.room?ROOMS():MAIN(),i=m.indexOf(c);return i<=0||S.done[c.id]!==undefined||S.done[m[i-1].id]===1;
@@ -261,6 +281,8 @@ function isOpen(c){
 function label(c){
   if(c.pack)return T("packNo",{n:CASES.filter(x=>x.pack===c.pack).indexOf(c)+1});
   if(c.code)return T("bonus");
+  if(c.daily)return "📅 "+T("dailyTag")+" • "+fmtDay(c.daily);
+  if(c.pro)return "⭐ "+T("proCase");
   if(c.room)return T("roomTag")+" #"+(ROOMS().indexOf(c)+1);
   return T("caseNo",{n:MAIN().indexOf(c)+1});
 }
@@ -312,11 +334,11 @@ async function iapRefresh(){
     for(const [k,p] of Object.entries(PACKS))if((purchases||[]).some(x=>x.productIdentifier===p.id&&(x.purchaseState==="PURCHASED"||x.purchaseState==="1")))S.packs[k]=1;save()}catch(e){}
   try{const {products}=await IAP.getProducts({productIdentifiers:Object.values(PACKS).map(p=>p.id),productType:"inapp"});for(const p of products||[])prices[p.identifier]=p.priceString}catch(e){}
 }
-function setPro(on){const was=!!S.pro;S.pro=!!on;save();if(on&&!was)hideBanner();if(!on&&was)showBanner();if(L)route()}
+function setPro(on){const was=!!S.pro;S.pro=!!on;if(on)S.lockR={};if(on&&!S.proBonus){S.proBonus=1;S.coins+=500;setTimeout(()=>{toast(T("proBonus"));sfx("coin")},900)}save();if(on&&!was)hideBanner();if(!on&&was)showBanner();if(L)route()}
 async function buyPro(){
   if(!IAP)return toast(T("proAppOnly"));
   try{await IAP.purchaseProduct({productIdentifier:PRO.id,planIdentifier:plan,productType:"subs",quantity:1});
-    await iapRefresh();if(S.pro){closeSheet();toast(T("proActive"));sfx("badge");buzz("win")}}
+    await iapRefresh();if(S.pro){closeSheet();toast(T("proActive"));sfx("badge");buzz("win");if(AUTH&&!USER)setTimeout(()=>showSync(),2500)}}
   catch(e){if(!e||e.code!=="USER_CANCELED")toast(T("proFail"))}
 }
 async function buyPack(k){
@@ -356,21 +378,33 @@ function stats(){
 function card(c){
   const o=isOpen(c),x=C(c.id),d=S.done[c.id];
   return `<button class="folder" data-go="${c.id}" aria-disabled="${!o}">
-    ${d!==undefined?`<span class="stamp">${d?T("stampSolved"):T("stampClosed")}</span>`:""}
+    ${d!==undefined?`<span class="stamp">${d?T("stampSolved"):T("stampClosed")}</span>`:(c.daily&&early(c)?`<span class="stamp">⭐ ${T("earlyTag")}</span>`:"")}
     <img src="${pic(c.id)}" alt="" loading="lazy"><span><small>${label(c)}</small><h3>${x.t}</h3>
-    <small>${o?x.place:(c.pack?T("packLocked"):T("locked"))}</small><span class="diff ${c.d}">${T(c.d)}</span></span></button>`;
+    <small>${o?x.place:(c.pack?T("packLocked"):c.pro?T("proOnly"):T("locked"))}</small><span class="diff ${c.d}">${T(c.d)}</span></span></button>`;
 }
-function home(){
+function dailyHTML(){
+  const ds=DAILY();if(!ds.length)return "";
+  const rel=ds.filter(released),today=rel[rel.length-1],nx=ds.find(c=>!released(c)),ea=nx&&early(nx),run=(S.cal&&S.cal.run)||0;
+  return `<div class="sec"><h2>📅 ${T("dailyTitle")}</h2><p>${T("dailySub")}${run>1?" • 🔥 "+T("runDays",{n:run}):""}</p></div>
+  <div class="grid">${today?card(today):""}${ea?card(nx):""}</div>
+  <p class="cd">${T("dailyNext")} <b data-cd="${nextRelease()}">--:--:--</b>${nx&&!S.pro?` • <button class="link" data-pro>${T("dailyEarly")}</button>`:""}</p>
+  ${rel.length>1?`<details class="past"><summary>${T("dailyPast",{n:rel.length-1})}</summary><div class="grid">${rel.slice(0,-1).reverse().map(card).join('')}</div></details>`:""}`;
+}
+setInterval(()=>{for(const b of document.querySelectorAll("[data-cd]")){const ms=+b.dataset.cd-Date.now();
+  if(ms<=0){if(!cur&&L)home();return}const s=Math.floor(ms/1000);b.textContent=[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(x=>String(x).padStart(2,"0")).join(":")}},1000);
+function home(){if(!L)return;
   const n=solved(),r=rankOf(n),nx=RANKS[r+1],main=MAIN().filter(c=>has(c.id)&&(tab==="all"||c.d===tab));
   const bonus=CASES.filter(c=>c.code&&S.codes[c.id]&&has(c.id));
   const packs=Object.keys(PACKS).filter(k=>CASES.some(c=>c.pack===k&&has(c.id)));
   $("app").innerHTML=`<div class="hero"><img src="img/cover.jpg" alt="${T("coverAlt")}"><div><h2>${T("heroH")}</h2><p>${T("heroP")}</p></div></div>
-  ${AUTH&&AUTH_OK&&!USER&&!S.pro&&played()>=FREE_CASES?`<button class="me" data-syncopen style="border-color:var(--gold)"><span class="ava" aria-hidden="true">🔒</span><span style="flex:1"><b>${T("gateTitle")}</b><small>${T("gateShort")}</small></span></button>`:""}
-  <button class="me" data-profile><span class="ava" aria-hidden="true">${S.ava}</span><span style="flex:1"><b>${T("r"+r)}</b>
+  ${AUTH&&AUTH_OK&&!USER&&played()>=FREE_CASES?`<button class="me" data-syncopen style="border-color:var(--gold)"><span class="ava" aria-hidden="true">🔒</span><span style="flex:1"><b>${T("gateTitle")}</b><small>${T("gateShort")}</small></span></button>`:""}
+  <button class="me${S.pro?" pro":""}" data-profile><span class="ava" aria-hidden="true">${S.ava}</span><span style="flex:1"><b>${S.pro?'<span class="probadge">⭐ PRO</span> ':""}${T("r"+r)}</b>
     <small>${nx!==undefined?T("nextRank",{n:nx-n,rank:T("r"+(r+1))}):T("topRank")}</small>
     <span class="bar"><i style="width:${nx!==undefined?Math.round((n-RANKS[r])/(nx-RANKS[r])*100):100}%"></i></span></span></button>
   <div class="tools"><div class="tabs" role="group" aria-label="${T("difficulty")}">${["all","easy","medium","hard"].map(k=>`<button data-tab="${k}" aria-pressed="${tab===k}">${T(k==="all"?"tabAll":k)}</button>`).join('')}</div>
     <button class="chip" data-code>🎬 ${T("codeBtn")}</button><button class="chip" data-shop>🛒 ${T("shop")}</button><button class="chip" data-settings aria-label="${T("settings")}">⚙️</button></div>
+  ${dailyHTML()}
+  ${PROC().length?`<div class="sec"><h2>⭐ ${T("proCases")}</h2><p>${T("proCasesSub")}</p></div><div class="grid">${PROC().map(card).join('')}</div>`:""}
   ${ROOMS().some(c=>has(c.id))?`<div class="sec"><h2>${T("roomTag")}</h2><p>${T("roomSub")}</p></div><div class="grid">${ROOMS().filter(c=>has(c.id)).map(card).join('')}</div><div class="sec"><h2>🗂️ ${T("tabAll")}</h2></div>`:""}
   <div class="grid">${main.map(card).join('')||`<p class="note">${T("noneHere")}</p>`}</div>
   ${bonus.length?`<div class="sec"><h2>🎬 ${T("bonusCases")}</h2></div><div class="grid">${bonus.map(card).join('')}</div>`:""}
@@ -388,17 +422,17 @@ function view(id){
    <div><p class="story">${c.story}</p>${listenBtn(T("listen"),`${id}_story`)}</div>
    ${m.room?roomHTML(id):`<section><h3>${T("clues")}</h3><ul class="clues">
     ${c.clues.slice(0,2).map(x=>`<li>${x}</li>`).join('')}
-    ${h?`<li>${c.clues[2]}</li>`:`<li class="lock"><span>${T("hiddenClue")}</span><span class="row" style="margin:0">${S.pro?`<button class="hint" data-adhint="${id}">${T("hintPro")}</button>`:`<button class="adhint" data-adhint="${id}">${T("adHint")}</button><button class="link" data-pro>${T("proOr")}</button>`}</span></li>`}
+    ${h?`<li>${c.clues[2]}</li>`:`<li class="lock"><span>${T("hiddenClue")}</span><span class="row" style="margin:0">${S.pro?`<button class="hint" data-adhint="${id}">${T("hintPro")}</button>`:`<button class="adhint" data-adhint="${id}">${hintLbl()}</button><button class="link" data-pro>${T("proOr")}</button>`}</span></li>`}
    </ul></section>`}
    <section><h3>${T("suspects")}</h3><div class="sus">
     ${c.sus.map(([n,r,q],k)=>`<button class="s" data-pick="${k}" aria-pressed="${pick===k}"><b>${n}</b><i>${r}</i><q>${q}</q></button>`).join('')}
    </div>
-   ${S.lockR[id]&&res==="retry"?`<button class="accuse" data-retryopen="${id}">🔒 ${T("retryNeed")}</button>`:""}
+   ${S.lockR[id]&&res!=="win"?`<button class="accuse" data-retryopen="${id}">🔒 ${T("retryNeed")}</button>`:""}
    ${(res&&res!=="retry")||S.lockR[id]?"":`<button class="accuse" data-accuse="${id}" ${pick===null||!roomReady(id)?"disabled":""}>${!roomReady(id)?T("roomNeed",{n:m.room.need}):pick===null?T("pickOne"):T("accuse")}</button>`}
    </section>
    <div id="res">${res?result(id):""}</div>
   </div>`;
-  startTimer();if(m.room)roomInit(id);
+  startTimer();if(m.room)roomInit(id);if(res==="win")fillPct(id);
 }
 function retryNow(id){if($("sheet").classList.contains("on"))closeSheet();delete S.lockR[id];save();res=null;pick=null;t0=Date.now();view(id);stats();toast(T("retryGiven"));
   const r=$("res");if(r)r.innerHTML="";const a=document.querySelector("[data-accuse]");if(a)a.scrollIntoView({behavior:"smooth",block:"center"})}
@@ -409,12 +443,13 @@ function result(id){
     if(!S.lockR[id])return `<div class="result lose"><h3>${T("wrong")}</h3><p>${T("wrongMsg")}</p></div>`;
     return `<div class="result lose"><h3>${T("wrong")}</h3><p>${T("wrongLocked")}</p>
      <div class="row" style="margin:0">
-      ${S.hint[id]?"":`<button class="adbtn" data-adhint="${id}">${S.pro?T("hintPro"):T("adHint")}</button>`}
+      ${S.hint[id]?"":`<button class="adbtn" data-adhint="${id}">${S.pro?T("hintPro"):hintLbl()}</button>`}
       <button class="adbtn" data-adretry="${id}">${S.pro?T("retryPro"):T("adRetry")}</button>
       ${S.pro?"":`<button class="ghost" data-coinretry="${id}">${T("coinRetry",{n:RETRY_COINS})}</button>`}
      </div></div>`}
   const nx=nextOf(id),canRetry=!win&&!S.extra[id],canDbl=win&&!S.dbl[id];
   return `<div class="result ${win?"win":"lose"}"><h3>${win?T("correct"):T("closed",{name:c.sus[m.c][0]})}</h3>
+   ${win?`<p class="small" data-pct="${id}"></p>`:""}
    ${win&&S.fast[id]?`<p class="ok" style="color:#1f7a4d">⏱️ ${mmss(S.fast[id])}</p>`:""}
    ${canRetry?`<div class="row" style="margin:0 0 12px"><button class="adbtn" data-adretry="${id}">${S.pro?T("retryPro"):T("adRetry")}</button></div>`:""}
    <p>${c.why}</p>
@@ -538,7 +573,7 @@ addEventListener("resize",()=>{if($("rv")&&RS.w)roomFit(true)});
 /* ===== optional Google sign-in + cloud save (Firebase); the web version has none of this ===== */
 let USER=null,cloudT=0,cloudBusy=false,AUTH_OK=false,GATE_ID=null;
 const FREE_CASES=3;   // after this many solved cases the app asks for Google sign-in (or Pro) to continue
-const gated=id=>!!(AUTH&&AUTH_OK&&!USER&&!S.pro&&played()>=FREE_CASES&&S.done[id]===undefined);
+const gated=id=>!!(AUTH&&AUTH_OK&&!USER&&played()>=FREE_CASES&&S.done[id]===undefined);
 const track=(name,params={})=>{try{FA&&FA.logEvent({name,params})}catch(e){}};
 function cloudBlock(){
   if(!AUTH)return "";
@@ -549,11 +584,10 @@ function cloudBlock(){
 function showGate(id){GATE_ID=id;showSync(true)}
 function showSync(gate){
   if(!AUTH)return;
-  const locked=gate===true||(AUTH_OK&&!USER&&!S.pro&&played()>=FREE_CASES);
+  const locked=gate===true||(AUTH_OK&&!USER&&played()>=FREE_CASES);
   sheet(`<h2 id="sheeth">${locked?"🔒 "+T("gateTitle"):"💾 "+T("syncTitle")}</h2><p>${locked?T("gateText",{n:FREE_CASES}):T("syncText")}</p>
    <label class="small" style="display:flex;gap:10px;align-items:center;margin:12px 0"><input type="checkbox" id="alertsOpt"> ${T("alertsOpt")}</label>
    <button class="probtn" data-signin>G&nbsp; ${T("signIn")}</button>
-   ${locked?`<button class="link" data-pro>${T("gateBuy")}</button>`:""}
    ${PRIVACY_URL?`<button class="link" data-privacy>${T("privacy")}</button>`:""}`);
 }
 function showDelete(){sheet(`<h2 id="sheeth">🗑️ ${T("delAcc")}</h2><p>${T("delAsk")}</p><button class="probtn" data-delyes style="background:var(--red)">${T("delYes")}</button>`)}
@@ -564,7 +598,9 @@ function mergeSave(c){   // keep the most progress from both the phone and the c
   for(const k of ["done","hint","tries","extra","dbl","codes","badges"])S[k]=Object.assign({},c[k]||{},S[k]||{});
   S.fast=Object.assign({},c.fast||{},S.fast||{});
   S.found=S.found||{};for(const [id,f] of Object.entries(c.found||{}))S.found[id]=Object.assign({},f,S.found[id]||{});
-  for(const k of ["coins","best","streak"])S[k]=Math.max(S[k]||0,c[k]||0);
+  for(const k of ["coins","best","streak","hintTok","proBonus"])S[k]=Math.max(S[k]||0,c[k]||0);
+  S.statSent=Object.assign({},c.statSent||{},S.statSent||{});
+  if(c.cal&&(!S.cal||(c.cal.run||0)>(S.cal.run||0)))S.cal=c.cal;   // keep the longer daily-reward run
   S.own={t:[...new Set([...(S.own&&S.own.t||[]),...(c.own&&c.own.t||[])])],a:[...new Set([...(S.own&&S.own.a||[]),...(c.own&&c.own.a||[])])]};
 }
 async function cloudLoad(){
@@ -602,12 +638,74 @@ async function cloudInit(){
   try{AUTH.addListener("authStateChange",ch=>{USER=ch&&ch.user||null})}catch(e){}
 }
 
+/* ===== daily reward calendar + streak freeze ===== */
+const REWARDS=[20,30,40,50,60,80,150],FREEZE_COINS=100;
+const hintLbl=()=>S.pro?T("hintPro"):(S.hintTok||0)>0?T("hintTok",{n:S.hintTok}):T("adHint");
+function calState(){S.cal=S.cal||{day:0,last:null,run:0};return S.cal}
+function calCheck(){   // once per India day, on opening the app
+  const c=calState(),today=istDay();if(c.last===today)return;
+  const gap=c.last?dayDiff(c.last,today):1;
+  if(gap===2&&c.run>=2){showFreeze();return}          // missed exactly one day: offer to save the run
+  if(gap>1){c.day=0;c.run=0;save()}
+  showCal();
+}
+function showCal(){
+  const c=calState(),i=c.day%7,r=REWARDS[i];
+  sheet(`<h2 id="sheeth">🎁 ${T("calTitle")}</h2><p>${T("calSub")}${c.run?" • 🔥 "+T("runDays",{n:c.run}):""}</p>
+   <div class="cal">${REWARDS.map((x,k)=>`<div class="${k<i?"got":k===i?"now":""}">${T("calDay",{n:k+1})}<b>${k===6?"🎟️":"🪙"}${x}</b></div>`).join('')}</div>
+   ${i===6?`<p class="small">${T("calHintTok")}</p>`:""}
+   <button class="probtn wide" data-claim>${T("calClaim",{n:r})}</button>`);
+}
+function claimCal(){
+  const c=calState(),today=istDay();if(c.last===today){closeSheet();return}
+  const i=c.day%7,r=REWARDS[i];c.day=i+1;c.run=(c.run||0)+1;c.last=today;S.coins+=r;
+  if(i===6)S.hintTok=(S.hintTok||0)+1;
+  save();stats();closeSheet();sfx("coin");buzz("win");toast(T("calGot",{n:r})+(i===6?" + 🎟️":""));if(!cur)home();
+}
+function showFreeze(){
+  const c=calState();
+  sheet(`<h2 id="sheeth">🔥 ${T("freezeTitle",{n:c.run})}</h2><p>${T("freezeText")}</p>
+   <button class="probtn wide" data-freeze="ad">${S.pro?T("freezePro"):T("freezeAd")}</button>
+   ${S.pro?"":`<button class="chip wide" data-freeze="coins">${T("freezeCoins",{n:FREEZE_COINS})} (🪙 ${S.coins})</button>`}
+   <button class="link" data-freeze="skip">${T("freezeSkip")}</button>`);
+}
+function doFreeze(how){
+  const c=calState(),yest=istDay(Date.now()-DAY);
+  const keep=()=>{c.last=yest;save();toast(T("freezeDone"));sfx("badge");showCal()};
+  if(how==="skip"){c.day=0;c.run=0;c.last=yest;save();showCal();return}   // start again from day 1
+  if(how==="coins"){if(S.coins<FREEZE_COINS){toast(T("lowCoins"));buzz("lose");return}S.coins-=FREEZE_COINS;stats();keep();return}
+  rewarded(keep);
+}
+
+/* ===== "X% got it right" (public counts in Firestore; only signed-in app players add to them) ===== */
+const SROOT="https://firestore.googleapis.com/v1/projects/mind-cases/databases/(default)/documents/stats/";
+const num=f=>f?+(f.integerValue??f.doubleValue??0):0;
+async function pctGet(id){try{const r=await getJSON(SROOT+id,4000),f=r.fields||{},t=num(f.tries);return t>=5?Math.round(num(f.right)/t*100):null}catch(e){return null}}
+async function pctSend(id,right){
+  S.statSent=S.statSent||{};if(!DB||!USER||S.statSent[id])return;S.statSent[id]=1;save();
+  try{const r=await DB.getDocument({reference:`stats/${id}`}),d=r&&r.snapshot&&r.snapshot.data;
+    await DB.setDocument({reference:`stats/${id}`,data:{tries:((d&&d.tries)||0)+1,right:((d&&d.right)||0)+(right?1:0)},merge:false})}catch(e){}
+}
+async function fillPct(id){const el=document.querySelector(`[data-pct="${id}"]`);if(!el)return;const p=await pctGet(id);if(p!==null&&el.isConnected)el.textContent="🧠 "+T("pctRight",{p})}
+
+/* ===== reminders that name the next case of the day ===== */
+async function scheduleNotifs(){
+  const LN=P.LocalNotifications;if(!LN)return;
+  const ids=[7,...Array.from({length:14},(_,i)=>100+i)];
+  try{await LN.cancel({notifications:ids.map(id=>({id}))})}catch(e){}
+  if(!S.set.remind)return;
+  const t0=nextRelease(),list=[];
+  for(let i=0;i<14;i++){const at=t0+i*DAY,day=istDay(at),dc=CASES.find(c=>c.daily===day&&has(c.id));
+    list.push({id:100+i,title:dc?T("notifDailyT"):T("notifTitle"),body:dc?T("notifDaily",{t:C(dc.id).t}):T("notifBody"),schedule:{at:new Date(at),allowWhileIdle:true},smallIcon:"ic_stat_notify"})}
+  try{await LN.schedule({notifications:list})}catch(e){console.log(e)}
+}
+
 /* ===== sheets: Pro, shop, settings, profile, reel code ===== */
 function sheet(html){$("sheetBox").innerHTML=html+`<button class="chip wide" data-closesheet>${T("close")}</button>`;$("sheet").classList.add("on");($("sheetBox").querySelector("input,button")).focus()}
 const closeSheet=()=>$("sheet").classList.remove("on");
 function showPay(){
   sheet(`<h2 id="sheeth">⭐ ${T("proTitle")}</h2><p>${T("proSub")}</p>
-  <ul class="perks"><li>${T("proB1")}</li><li>${T("proB2")}</li><li>${T("proB4")}</li><li>${T("proB3")}</li></ul>
+  <ul class="perks"><li>${T("proB1")}</li><li>${T("proB2")}</li><li>${T("proB5")}</li><li>${T("proB6")}</li><li>${T("proB4")}</li><li>${T("proB7")}</li></ul>
   ${S.pro?`<p class="ok">${T("proActive")}</p><button class="chip wide" data-manage>${T("proManage")}</button>`
    :`<div class="plans" role="radiogroup">${["yearly","monthly"].map(k=>`<button class="plan" role="radio" data-plan="${k}" aria-pressed="${plan===k}" aria-checked="${plan===k}">
        ${k==="yearly"?`<em>${T("proSave")}</em>`:""}<small>${T(k==="yearly"?"proYearLabel":"proMonthLabel")}</small><b>${PRO.plans[k]}</b><small>${T(k==="yearly"?"proPerYear":"proPerMonth")}</small></button>`).join('')}</div>
@@ -637,7 +735,7 @@ function showSettings(){
 }
 function showProfile(){
   const n=solved(),r=rankOf(n),all=Object.keys(S.done).length,fast=Object.values(S.fast);
-  sheet(`<h2 id="sheeth"><span aria-hidden="true">${S.ava}</span> ${T("r"+r)}</h2><p>${RANKS[r+1]!==undefined?T("nextRank",{n:RANKS[r+1]-n,rank:T("r"+(r+1))}):T("topRank")}</p>
+  sheet(`<h2 id="sheeth"><span aria-hidden="true">${S.ava}</span> ${S.pro?'<span class="probadge">⭐ PRO</span> ':""}${T("r"+r)}</h2><p>${RANKS[r+1]!==undefined?T("nextRank",{n:RANKS[r+1]-n,rank:T("r"+(r+1))}):T("topRank")}</p>
   <div class="kv"><div><b>${n}</b><span>${T("solved")}</span></div><div><b>${all?Math.round(n/all*100):0}%</b><span>${T("accuracy")}</span></div>
    <div><b>${S.best}</b><span>${T("bestStreak")}</span></div><div><b>${fast.length?mmss(Math.min(...fast)):"–"}</b><span>${T("fastest")}</span></div></div>
   <h3>${T("badges")} (${Object.keys(S.badges).length}/${BADGES.length})</h3>
@@ -657,9 +755,9 @@ function checkBadges(id,secs){
   const n=solved(),m=meta(id);
   if(n>=1)award("first");if(S.streak>=3)award("streak3");if(S.streak>=7)award("streak7");if(!S.hint[id])award("nohint");
   if(secs&&secs<120)award("speed");if(m.d==="hard")award("hard");if(n>=10)award("ten");if(m.pack)award("pack");
-  if(CASES.filter(c=>has(c.id)&&!c.code).every(c=>S.done[c.id]===1))award("all");
+  if(CASES.filter(c=>has(c.id)&&!c.code&&!c.daily&&!c.pro).every(c=>S.done[c.id]===1))award("all");
 }
-function gateCheck(){if(played()===FREE_CASES&&AUTH&&AUTH_OK&&!USER&&!S.pro)setTimeout(()=>showGate(null),2600)}
+function gateCheck(){if(played()===FREE_CASES&&AUTH&&AUTH_OK&&!USER)setTimeout(()=>showGate(null),2600)}
 function afterSolve(){gateCheck();
   const n=solved();
   if(n===3&&!S.rated&&P.InAppReview){S.rated=true;save();setTimeout(()=>P.InAppReview.requestReview().catch(()=>{}),2500)}  // Google decides whether the rating popup shows
@@ -670,7 +768,7 @@ async function setRemind(on){
   if(!LN){if(on)toast(T("proAppOnly"));return}
   try{await LN.cancel({notifications:[{id:7}]});
     if(on){const p=await LN.requestPermissions();if(p.display!=="granted"){S.set.remind=false;save();toast(T("remindOff"));return}
-      await LN.schedule({notifications:[{id:7,title:T("notifTitle"),body:T("notifBody"),schedule:{on:{hour:19,minute:0},allowWhileIdle:true},smallIcon:"ic_stat_notify"}]});toast(T("remindOn"))}}catch(e){console.log(e)}
+      await scheduleNotifs();toast(T("remindOn"))}}catch(e){console.log(e)}
 }
 
 /* ===== share card (image for WhatsApp / Instagram stories) ===== */
@@ -687,6 +785,7 @@ async function shareCard(id){
   g.font="700 50px Mukta, sans-serif";g.fillStyle="#7fd6a5";
   const tries=S.tries[id]?T("shareTries2"):T("shareTries1");g.fillText("✔ "+T("shareSolved")+" • "+tries+(S.fast[id]?" • "+mmss(S.fast[id]):""),x,1000,W-140);
   g.fillStyle="#a7b0b8";g.font="600 44px Mukta, sans-serif";g.fillText(S.ava+"  "+T("r"+rankOf(solved()))+" • "+T("shareStreak",{n:S.streak}),x,1075,W-140);
+  if(S.pro){g.strokeStyle="#d4a24c";g.lineWidth=16;g.strokeRect(8,8,W-16,H-16);g.fillStyle="#d4a24c";g.fillRect(W-330,40,290,70);g.fillStyle="#1a1200";g.font="800 40px Mukta, sans-serif";g.textAlign="center";g.direction="ltr";g.fillText("⭐ PRO DETECTIVE",W-185,90);g.textAlign=document.documentElement.dir==="rtl"?"right":"left";g.direction=document.documentElement.dir||"ltr"}
   g.fillStyle=acc;g.fillRect(70,1150,W-140,6);
   g.fillStyle="#eef0f1";g.font="800 52px Mukta, sans-serif";g.fillText(T("shareAsk"),x,1235,W-140);
   g.textAlign="left";g.direction="ltr";const lg=new Image();lg.src="img/logo.png";try{await lg.decode();g.drawImage(lg,70,1252,76,76)}catch(e){}
@@ -712,27 +811,30 @@ async function setLang(code){
 /* ===== input ===== */
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;
-  if(d.setlang){stopVoice();sfx("tap");setLang(d.setlang);return}
+  if(d.setlang){const first=!S.lang;stopVoice();sfx("tap");setLang(d.setlang).then?.(()=>{});if(first)setTimeout(()=>{if(!$("sheet").classList.contains("on"))calCheck()},2000);return}
   if("langOpen" in d){showPicker();return}
   if(!L)return;
   if("closesheet" in d){closeSheet();return}
+  if("claim" in d){claimCal();return}
+  if(d.freeze){doFreeze(d.freeze);return}
   if("signin" in d){const al=$("alertsOpt");signIn(!!(al&&al.checked));return}
   if("syncopen" in d){showSync();return}
   if("signout" in d){signOut();return}
   if("delacc" in d){showDelete();return}
   if("delyes" in d){deleteAccount();return}
   if("home" in d){stopVoice();sfx("page");location.hash="";return}
-  if(d.go!==undefined){const c=meta(d.go);if(!isOpen(c)){buzz("tap");if(c.pack)showShop();else toast(T("locked"));return}
+  if(d.go!==undefined){const c=meta(d.go);if(!isOpen(c)){buzz("tap");if(c.pack)showShop();else if(c.pro)showPay();else toast(c.daily?T("dailySoonT"):T("locked"));return}
     stopVoice();sfx("page");if(cur&&S.done[cur]!==undefined)maybeInter();go(d.go);stats();return}
   if(d.tab){tab=d.tab;sfx("tap");home();return}
   if(d.pick!==undefined&&res!=="win"&&res!=="lose"){pick=+d.pick;res=null;sfx("tap");buzz("tap");view(cur);return}
   if(d.roomhint!==undefined){const id=d.roomhint;rewarded(()=>roomGlow(id));return}
   if("roomback" in d){roomWalk(meta(cur).room.start,null);return}
   if("roomfs" in d){roomFS();return}
+  if(d.adhint!==undefined&&!S.pro&&(S.hintTok||0)>0){const id=d.adhint;S.hintTok--;S.hint[id]=1;save();if($("sheet").classList.contains("on"))closeSheet();view(id);toast(T("newClue"));sfx("coin");return}
   if(d.adhint!==undefined){const id=d.adhint;rewarded(()=>{if($("sheet").classList.contains("on"))closeSheet();S.hint[id]=1;save();view(id);toast(T("newClue"));sfx("coin")});return}
   if(d.adretry!==undefined){const id=d.adretry;rewarded(()=>retryNow(id));return}
   if(d.retryopen!==undefined){const id=d.retryopen;sheet(`<h2 id="sheeth">🔒 ${T("retryNeed")}</h2><p>${T("wrongLocked")}</p>
-     ${S.hint[id]?"":`<button class="adbtn wide" data-adhint="${id}">${S.pro?T("hintPro"):T("adHint")}</button>`}
+     ${S.hint[id]?"":`<button class="adbtn wide" data-adhint="${id}">${S.pro?T("hintPro"):hintLbl()}</button>`}
      <button class="probtn wide" data-adretry="${id}">${S.pro?T("retryPro"):T("adRetry")}</button>
      ${S.pro?"":`<button class="chip wide" data-coinretry="${id}">${T("coinRetry",{n:RETRY_COINS})} (🪙 ${S.coins})</button>`}`);return}
   if(d.coinretry!==undefined){const id=d.coinretry;if(S.coins<RETRY_COINS){toast(T("lowCoins"));buzz("lose");return}S.coins-=RETRY_COINS;sfx("coin");retryNow(id);return}
@@ -753,12 +855,12 @@ document.addEventListener("click",e=>{
     S.theme=t[0];save();applyLook();stats();showShop();return}
   if(d.ava){const a=AVAS.find(x=>x[0]===d.ava);if(!S.own.a.includes(a[0])){if(S.coins<a[1]){toast(T("lowCoins"));buzz("lose");return}S.coins-=a[1];S.own.a.push(a[0]);toast(T("bought"));sfx("coin")}
     S.ava=a[0];save();stats();showShop();if(!cur)home();return}
-  if(d.accuse!==undefined){const id=d.accuse,m=meta(id);if(!roomReady(id)){toast(T("roomNeed",{n:m.room.need}));return}stopVoice();clearInterval(tick);
-    if(pick===m.c){const secs=Math.floor((Date.now()-t0)/1000);S.done[id]=1;S.coins+=30;S.streak++;S.best=Math.max(S.best,S.streak);res="win";
+  if(d.accuse!==undefined){const id=d.accuse,m=meta(id),first=!S.tries[id]&&S.done[id]===undefined;if(!roomReady(id)){toast(T("roomNeed",{n:m.room.need}));return}stopVoice();clearInterval(tick);
+    if(pick===m.c){const secs=Math.floor((Date.now()-t0)/1000);if(first)pctSend(id,true);S.done[id]=1;S.coins+=30;S.streak++;S.best=Math.max(S.best,S.streak);res="win";
       if(S.set.timer){S.fast[id]=Math.min(S.fast[id]||1e9,secs);if(secs<120){S.coins+=10;setTimeout(()=>toast(T("speedBonus")),400)}}
       save();sfx("win");buzz("win");checkBadges(id,S.set.timer?secs:0);track("case_solved",{case_id:id});afterSolve()}
-    else{S.tries[id]=(S.tries[id]||0)+1;S.coins=Math.max(0,S.coins-10);sfx("lose");buzz("lose");
-      if(S.tries[id]>=2){track("case_wrong_again",{case_id:id});S.lockR[id]=1;S.streak=0}
+    else{if(first)pctSend(id,false);S.tries[id]=(S.tries[id]||0)+1;S.coins=Math.max(0,S.coins-10);sfx("lose");buzz("lose");
+      if(S.tries[id]>=2){track("case_wrong_again",{case_id:id});S.streak=0;if(!S.pro)S.lockR[id]=1}
       res="retry";pick=null;save()}
     stats();view(id);$("res").scrollIntoView({behavior:reduced?"auto":"smooth",block:"center"});return}
   if(d.say){playVoice(b,d.say);return}
@@ -789,6 +891,8 @@ if(P.App)P.App.addListener("pause",stopVoice);
   else if(!S.lang)showPicker();else if(!await setLang(S.lang))await setLang("hi");
   if(P.SplashScreen)P.SplashScreen.hide().catch(()=>{});
   await iapRefresh();adsInit();cloudInit();track("app_open",{lang:S.lang||""});
+  if(S.set.remind)scheduleNotifs();
+  setTimeout(()=>{if(S.lang&&!$("sheet").classList.contains("on"))calCheck()},1500);
 })();
 }
 </script>
