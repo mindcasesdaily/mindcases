@@ -195,7 +195,7 @@ function drawPlayers(){
   const q=$("q").value.trim().toLowerCase();
   const rows=PLAYERS.filter(p=>!q||p.name.toLowerCase().includes(q)||p.email.toLowerCase().includes(q)).sort((a,b)=>b.updated-a.updated);
   $("players").innerHTML=rows.length?table(["Name","Email","Solved","Rank","Coins","Reward run","Alerts","Last played"],
-    rows.map(p=>[esc(p.name),esc(p.email),p.solved,rankOf(p.solved),p.coins,p.run?p.run+" days":"—",p.alerts?"✓":"",fmtDate(p.updated)]),[2,4],true)
+    rows.map(p=>[esc(p.name),esc(p.email),p.solved,rankOf(p.solved),p.coins,p.run?p.run+(p.run===1?" day":" days"):"—",p.alerts?"✓":"",fmtDate(p.updated)]),[2,4],true)
     :'<p class="empty">No signed-in players yet. They appear here after signing in inside the Android app.</p>';
 }
 $("q").oninput=drawPlayers;
@@ -224,7 +224,7 @@ function colChart(el,data,fmt){
     s+=`<g class="row" data-tip="<b>${d.label}</b><br>${fmt(d.v)}"><rect class="hit" x="${L+i*step}" y="${T}" width="${step}" height="${H-T-B}"/>`;
     if(d.v>0)s+=`<path class="bar" d="M${x},${H-B} v${-(h-r)} q0,${-r} ${r},${-r} h${bw-2*r} q${r},0 ${r},${r} v${h-r} z"/>`;
     s+=`</g>`;
-    if(i%2===data.length%2||i===data.length-1)s+=`<text class="ax" x="${L+i*step+step/2}" y="${H-6}" text-anchor="middle">${d.label}</text>`});
+    if((data.length-1-i)%2===0)s+=`<text class="ax" x="${L+i*step+step/2}" y="${H-6}" text-anchor="middle">${d.label}</text>`});
   el.innerHTML=s+"</svg>"+(data.every(d=>!d.v)?'<p class="empty">No signed-in players in the last 14 days yet.</p>':"");
 }
 /* horizontal bar chart 0–100%: rounded ends anchored at 0 */
