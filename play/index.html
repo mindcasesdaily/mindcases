@@ -393,13 +393,14 @@ function view(id){
    <section><h3>${T("suspects")}</h3><div class="sus">
     ${c.sus.map(([n,r,q],k)=>`<button class="s" data-pick="${k}" aria-pressed="${pick===k}"><b>${n}</b><i>${r}</i><q>${q}</q></button>`).join('')}
    </div>
+   ${S.lockR[id]&&res==="retry"?`<button class="accuse" data-retryopen="${id}">🔒 ${T("retryNeed")}</button>`:""}
    ${(res&&res!=="retry")||S.lockR[id]?"":`<button class="accuse" data-accuse="${id}" ${pick===null||!roomReady(id)?"disabled":""}>${!roomReady(id)?T("roomNeed",{n:m.room.need}):pick===null?T("pickOne"):T("accuse")}</button>`}
    </section>
    <div id="res">${res?result(id):""}</div>
   </div>`;
   startTimer();if(m.room)roomInit(id);
 }
-function retryNow(id){delete S.lockR[id];save();res=null;pick=null;t0=Date.now();view(id);stats();toast(T("retryGiven"));
+function retryNow(id){if($("sheet").classList.contains("on"))closeSheet();delete S.lockR[id];save();res=null;pick=null;t0=Date.now();view(id);stats();toast(T("retryGiven"));
   const r=$("res");if(r)r.innerHTML="";const a=document.querySelector("[data-accuse]");if(a)a.scrollIntoView({behavior:"smooth",block:"center"})}
 function nextOf(id){const list=CASES.filter(c=>has(c.id)&&isOpen(c)&&S.done[c.id]===undefined&&c.id!==id);return list[0]}
 function result(id){
@@ -728,8 +729,12 @@ document.addEventListener("click",e=>{
   if(d.roomhint!==undefined){const id=d.roomhint;rewarded(()=>roomGlow(id));return}
   if("roomback" in d){roomWalk(meta(cur).room.start,null);return}
   if("roomfs" in d){roomFS();return}
-  if(d.adhint!==undefined){const id=d.adhint;rewarded(()=>{S.hint[id]=1;save();view(id);toast(T("newClue"));sfx("coin")});return}
+  if(d.adhint!==undefined){const id=d.adhint;rewarded(()=>{if($("sheet").classList.contains("on"))closeSheet();S.hint[id]=1;save();view(id);toast(T("newClue"));sfx("coin")});return}
   if(d.adretry!==undefined){const id=d.adretry;rewarded(()=>retryNow(id));return}
+  if(d.retryopen!==undefined){const id=d.retryopen;sheet(`<h2 id="sheeth">🔒 ${T("retryNeed")}</h2><p>${T("wrongLocked")}</p>
+     ${S.hint[id]?"":`<button class="adbtn wide" data-adhint="${id}">${S.pro?T("hintPro"):T("adHint")}</button>`}
+     <button class="probtn wide" data-adretry="${id}">${S.pro?T("retryPro"):T("adRetry")}</button>
+     ${S.pro?"":`<button class="chip wide" data-coinretry="${id}">${T("coinRetry",{n:RETRY_COINS})} (🪙 ${S.coins})</button>`}`);return}
   if(d.coinretry!==undefined){const id=d.coinretry;if(S.coins<RETRY_COINS){toast(T("lowCoins"));buzz("lose");return}S.coins-=RETRY_COINS;sfx("coin");retryNow(id);return}
   if(d.addbl!==undefined){const id=d.addbl;rewarded(()=>{S.dbl[id]=1;S.coins+=30;save();stats();view(id);toast(T("doubled"));sfx("coin")});return}
   if("pro" in d){stopVoice();showPay();return}
