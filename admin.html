@@ -107,7 +107,7 @@ details summary{cursor:pointer;color:var(--text-secondary);font-size:13px;margin
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,collection,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const ADMIN="mindcasesofficial@gmail.com";
@@ -122,7 +122,14 @@ const IST=5.5*3600e3,DAY=864e5,istDay=t=>new Date(t+IST).toISOString().slice(0,1
 const fmtDate=t=>t?new Date(t).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"—";
 const fmtDay=d=>new Date(d+"T12:00:00Z").toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
 
-$("in").onclick=async()=>{$("gateMsg").textContent="";try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){$("gateMsg").textContent="Sign-in failed: "+(e.code||e.message)}};
+const prov=new GoogleAuthProvider();prov.setCustomParameters({prompt:"select_account"});
+getRedirectResult(auth).catch(e=>{$("gateMsg").textContent="Sign-in failed: "+(e.code||e.message)});
+$("in").onclick=async()=>{const m=$("gateMsg");m.style.color="var(--text-secondary)";m.textContent="Opening Google sign-in… pick the Mind Case account in the window that opens.";
+  try{await signInWithPopup(auth,prov);m.textContent=""}
+  catch(e){const c=e.code||"";m.style.color="";
+    if(/popup-blocked|operation-not-supported|cancelled-popup/.test(c)){m.textContent="Pop-up blocked, opening sign-in in this tab…";await signInWithRedirect(auth,prov)}
+    else if(/popup-closed/.test(c))m.textContent="The sign-in window was closed. Click the button again.";
+    else m.textContent="Sign-in failed: "+(c||e.message)}};
 $("out").onclick=()=>signOut(auth);
 $("refresh").onclick=()=>load();
 onAuthStateChanged(auth,u=>{
