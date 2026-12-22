@@ -80,6 +80,9 @@ input{width:100%;font-family:inherit;font-size:16px;padding:10px 12px;border-rad
   <div class="pill">🪙 <span id="coins">0</span></div>
 </div>
 <div id="walking"></div>
+<div id="mis" style="display:none;position:fixed;left:50%;transform:translateX(-50%);top:calc(140px + env(safe-area-inset-top));z-index:6;width:min(92vw,400px);background:rgba(120,10,20,.93);border:1px solid #ffb3b3;border-radius:14px;padding:8px 10px;color:#fff;font:600 14px Mukta,sans-serif;text-align:center">
+ <div><span id="misT"></span> <b id="misC" style="color:#ffd678"></b></div>
+ <div style="display:flex;gap:6px;margin-top:6px"><button class="go" id="misGo" style="flex:1;padding:6px"></button><button class="go" id="misSend" style="flex:1;padding:6px"></button></div></div>
 <button id="funX" style="display:none;position:fixed;left:50%;transform:translateX(-50%);top:calc(104px + env(safe-area-inset-top));z-index:6;background:#ffd678;color:#2a1a00;border:0;border-radius:999px;padding:8px 18px;font:700 15px Mukta,sans-serif"></button>
 <div id="roomT"></div>
 
@@ -121,6 +124,9 @@ input{width:100%;font-family:inherit;font-size:16px;padding:10px 12px;border-rad
   <p class="small" id="iDemo"></p>
 </div></div>
 
+<div class="ov" id="ovMis"><div class="box">
+  <h2 id="mqT"></h2><p id="mqClue" style="background:#1d2450;border-radius:10px;padding:8px"></p><p id="mqQ" style="font-weight:700"></p><div id="mqO"></div>
+</div></div>
 <div class="ov" id="ovOpen"><div class="box">
   <h2 id="oT"></h2><p id="oP"></p>
   <button class="go" id="oY" style="width:100%;margin-top:10px"></button>
@@ -209,7 +215,7 @@ hi:{title:'डिटेक्टिव सिटी',all:'पूरा शहर
  getHouse:'घर कैसे मिलेगा? @mindcasesdaily को फ़ॉलो करो और रील पर "मेरा घर" कमेंट करो। अगले अपडेट में आपका घर यहाँ होगा।',
  insta:'📸 Instagram खोलो',
  yourHouse:'🏠 @{n} का घर',yourHouseP:'🔓 मालिक ने घर सबके लिए खुला रखा है। अंदर जाकर देखो, सोफ़े पर बैठो!',goIn:'🚪 अंदर जाओ',closedP:'🔒 मालिक ने घर बंद रखा है। बाहर से देखो!',notAppP:'🔒 @{n} अभी ऐप पर नहीं है, इसलिए घर बंद है।',
- openQT:'🏡 आपका अपना घर तैयार है!',neighbours:'🏘️ पड़ोसी: {n}',funLook:'👆 स्क्रीन खींचकर चारों तरफ़ और ऊपर-नीचे देखो!',hospT:'🏥 सिटी अस्पताल',hospP:'यहाँ से एम्बुलेंस निकलती है। सायरन बजते ही सड़क की सारी गाड़ियाँ किनारे होकर रुक जाती हैं और रास्ता देती हैं!',ambBtn:'🚑 एम्बुलेंस भेजो',emBusy:'🚨 गाड़ी अभी रास्ते में है, {n} सेकंड बाद फिर भेज सकते हो।',ambGo:'🚑 एम्बुलेंस निकल पड़ी! देखो सब गाड़ियाँ कैसे रास्ता देती हैं',fireT:'🚒 फ़ायर स्टेशन',fireP:'दमकल की गाड़ी यहीं रहती है। सायरन के साथ निकलती है तो सब गाड़ियाँ किनारे हो जाती हैं!',fireBtn:'🚒 दमकल भेजो',fireGo:'🚒 दमकल निकल पड़ी! सब गाड़ियाँ रास्ता दे रही हैं',d_flag:'Mind Cases झंडा',d_flagS:'छत पर बैंगनी झंडा, सबको दिखेगा',d_statue:'सुनहरी जासूस मूर्ति',d_statueS:'छत पर चमकती सुनहरी जासूस मूर्ति',d_beam:'आसमानी रोशनी',d_beamS:'छत से आसमान तक बैंगनी रोशनी, दूर से दिखेगी',codeT:'🎟️ Shorts कोड',codeS:'Mind Cases के YouTube Shorts में कोड छुपे होते हैं। कोड डालो और घर का खास सामान पाओ। हर कोड कुछ दिनों बाद खत्म हो जाता है!',codeIn:'कोड लिखो',codeGo:'कोड डालो',codeOnly:'🎟️ सिर्फ़ कोड से',codeBad:'❌ यह कोड सही नहीं है',codeUsed:'✅ यह कोड आप पहले ही ले चुके हो',codeSoon:'⏳ यह कोड अभी शुरू नहीं हुआ',codeOld:'⌛ यह कोड खत्म हो गया। नया कोड अगले Short में!',codeOk:'🎉 मिल गया: {e} {n}! घर पर लग गया',codeCoins:'🎉 {n} 🪙 मिल गए!',codeNet:'📶 इंटरनेट चालू करके फिर कोशिश करो',fairL:'🎪 मेला',towerT:'🗼 ऊँचा टावर',towerP:'लिफ़्ट से 45 मीटर ऊपर जाओ और पूरा शहर चारों तरफ़ से देखो! टिकट: {c} 🪙',wheelT:'🎡 बड़ा झूला',wheelP:'मेले के बड़े झूले में बैठो और ऊपर से नदी और कॉलोनी देखो! टिकट: {c} 🪙',boatT:'🚣 नाव की सैर',boatP:'नदी में नाव की सैर करो, दोनों पुलों के बीच! टिकट: {c} 🪙',funGo:'🎟️ {c} 🪙 देकर चलो',funX:'✕ उतरो',funEnd:'🎉 मज़ा आया? फिर आना!',openQP:'क्या दूसरे खिलाड़ी आपके घर के अंदर आ सकते हैं? बाद में बाज़ार → घर सजाओ में बदल सकते हो।',openYes:'🔓 हाँ, सबके लिए खुला',openNo:'🔒 नहीं, बंद रखो',
+ openQT:'🏡 आपका अपना घर तैयार है!',neighbours:'🏘️ पड़ोसी: {n}',misHurt:"घायल",misNew:"🚨 इमरजेंसी! जल्दी पहुँचो",misFire:"🔥 {p} के पास आग!",misAmb:"🚑 {p} के पास कोई घायल!",misGo:"📍 रास्ता दिखाओ",misSendF:"🚒 दमकल भेजो",misSendA:"🚑 एम्बुलेंस भेजो",misLate:"⌛ देर हो गई! अगली इमरजेंसी में जल्दी पहुँचना",misOkMe:"🦸 आप समय पर पहुँचे! +15 🪙",misOkF:"🚒 दमकल ने आग बुझा दी! +15 🪙",misOkA:"🚑 एम्बुलेंस समय पर पहुँची! +15 🪙",mqFire:"🔍 जासूस, बताओ: आग कहाँ से लगी? (सही जवाब पर +10 🪙)",mqAmb:"🔍 जासूस, बताओ: यह आदमी कैसे गिरा? (सही जवाब पर +10 🪙)",moFire:["⚡ बिजली के तार से","🍳 रसोई के चूल्हे से","🚬 फेंकी हुई सिगरेट से"],moAmb:["🍌 फिसलकर","🚲 टक्कर से","😵 चक्कर आकर"],mc_fire0:"सुराग: काले निशान स्विच-बोर्ड से ऊपर की तरफ़ फैले हैं, और तार पिघले हुए हैं।",mc_fire1:"सुराग: सबसे ज़्यादा रसोई जली है, और चूल्हे का नॉब खुला मिला।",mc_fire2:"सुराग: आग बाहर कूड़ेदान से शुरू हुई, और पास में एक जली हुई सिगरेट पड़ी है।",mc_amb0:"सुराग: पास में केले का छिलका पड़ा है, और जूते पर फिसलने का निशान है।",mc_amb1:"सुराग: उसकी साइकिल टूटी पड़ी है, और सड़क पर टायर के ताज़ा निशान हैं।",mc_amb2:"सुराग: वह कहता है सुबह से कुछ नहीं खाया, और धूप बहुत तेज़ थी।",mqRight:"✅ बिल्कुल सही! +10 🪙",mqWrong:"❌ सही जवाब था: {a}",misCount:"🚨 पूरे किए मिशन: {n}",misHero:"🏅 10 मिशन! आपको \"हीरो जासूस\" बैज मिला!",misMe:"🚨 मिशन: {n}",funLook:'👆 स्क्रीन खींचकर चारों तरफ़ और ऊपर-नीचे देखो!',hospT:'🏥 सिटी अस्पताल',hospP:'यहाँ से एम्बुलेंस निकलती है। सायरन बजते ही सड़क की सारी गाड़ियाँ किनारे होकर रुक जाती हैं और रास्ता देती हैं!',ambBtn:'🚑 एम्बुलेंस भेजो',emBusy:'🚨 गाड़ी अभी रास्ते में है, {n} सेकंड बाद फिर भेज सकते हो।',ambGo:'🚑 एम्बुलेंस निकल पड़ी! देखो सब गाड़ियाँ कैसे रास्ता देती हैं',fireT:'🚒 फ़ायर स्टेशन',fireP:'दमकल की गाड़ी यहीं रहती है। सायरन के साथ निकलती है तो सब गाड़ियाँ किनारे हो जाती हैं!',fireBtn:'🚒 दमकल भेजो',fireGo:'🚒 दमकल निकल पड़ी! सब गाड़ियाँ रास्ता दे रही हैं',d_flag:'Mind Cases झंडा',d_flagS:'छत पर बैंगनी झंडा, सबको दिखेगा',d_statue:'सुनहरी जासूस मूर्ति',d_statueS:'छत पर चमकती सुनहरी जासूस मूर्ति',d_beam:'आसमानी रोशनी',d_beamS:'छत से आसमान तक बैंगनी रोशनी, दूर से दिखेगी',codeT:'🎟️ Shorts कोड',codeS:'Mind Cases के YouTube Shorts में कोड छुपे होते हैं। कोड डालो और घर का खास सामान पाओ। हर कोड कुछ दिनों बाद खत्म हो जाता है!',codeIn:'कोड लिखो',codeGo:'कोड डालो',codeOnly:'🎟️ सिर्फ़ कोड से',codeBad:'❌ यह कोड सही नहीं है',codeUsed:'✅ यह कोड आप पहले ही ले चुके हो',codeSoon:'⏳ यह कोड अभी शुरू नहीं हुआ',codeOld:'⌛ यह कोड खत्म हो गया। नया कोड अगले Short में!',codeOk:'🎉 मिल गया: {e} {n}! घर पर लग गया',codeCoins:'🎉 {n} 🪙 मिल गए!',codeNet:'📶 इंटरनेट चालू करके फिर कोशिश करो',fairL:'🎪 मेला',towerT:'🗼 ऊँचा टावर',towerP:'लिफ़्ट से 45 मीटर ऊपर जाओ और पूरा शहर चारों तरफ़ से देखो! टिकट: {c} 🪙',wheelT:'🎡 बड़ा झूला',wheelP:'मेले के बड़े झूले में बैठो और ऊपर से नदी और कॉलोनी देखो! टिकट: {c} 🪙',boatT:'🚣 नाव की सैर',boatP:'नदी में नाव की सैर करो, दोनों पुलों के बीच! टिकट: {c} 🪙',funGo:'🎟️ {c} 🪙 देकर चलो',funX:'✕ उतरो',funEnd:'🎉 मज़ा आया? फिर आना!',openQP:'क्या दूसरे खिलाड़ी आपके घर के अंदर आ सकते हैं? बाद में बाज़ार → घर सजाओ में बदल सकते हो।',openYes:'🔓 हाँ, सबके लिए खुला',openNo:'🔒 नहीं, बंद रखो',
  guestsT:'मेहमान',guestsS:'दूसरे खिलाड़ी आपके घर के अंदर आ सकते हैं या नहीं',openNow:'🔓 खुला · बदलो',closedNow:'🔒 बंद · बदलो',openSet:'🔓 अब कोई भी आपके घर के अंदर आ सकता है',closedSet:'🔒 आपका घर अब मेहमानों के लिए बंद है',
  guestHouse:'🏠 अपना घर पाने के लिए साइन इन करो। हर खिलाड़ी को अपना एक घर मिलता है।',houseWait:'🏠 आपका घर बन रहा है… इंटरनेट चालू रखो',
  sit:'🛋️ बैठो',stand:'🧍 खड़े हो',out:'🚪 बाहर',roomOf:'@{n} का घर',
@@ -263,7 +269,7 @@ en:{title:'Detective City',all:'Whole city',street:'Go down',map:'Where to',hous
  getHouse:'How to get a house? Follow @mindcasesdaily and comment "my house" on the reel. Your house appears in the next update.',
  insta:'📸 Open Instagram',
  yourHouse:'🏠 @{n}\'s house',yourHouseP:'🔓 The owner keeps this house open. Go inside and sit on the sofa!',goIn:'🚪 Go inside',closedP:'🔒 The owner keeps this house closed. Look from outside!',notAppP:'🔒 @{n} is not on the app yet, so the house is closed.',
- openQT:'🏡 Your own house is ready!',neighbours:'🏘️ Neighbours: {n}',funLook:'👆 Drag the screen to look around, up and down!',hospT:'🏥 City Hospital',hospP:'The ambulance leaves from here. When the siren sounds, every vehicle pulls to the side and stops to make way!',ambBtn:'🚑 Send ambulance',emBusy:'🚨 It is already out. You can send it again in {n} seconds.',ambGo:'🚑 The ambulance is out! Watch every vehicle make way',fireT:'🚒 Fire Station',fireP:'The fire engine lives here. When it goes out with its siren, every vehicle pulls aside!',fireBtn:'🚒 Send fire engine',fireGo:'🚒 The fire engine is out! Everyone is making way',d_flag:'Mind Cases flag',d_flagS:'A purple flag on your roof, everyone sees it',d_statue:'Golden detective statue',d_statueS:'A shining golden detective on your roof',d_beam:'Sky beam',d_beamS:'A purple light from your roof to the sky, seen from far away',codeT:'🎟️ Shorts code',codeS:'Codes are hidden in Mind Cases YouTube Shorts. Enter one to get a special item for your house. Every code expires after a few days!',codeIn:'Type the code',codeGo:'Use code',codeOnly:'🎟️ Code only',codeBad:'❌ That code is not right',codeUsed:'✅ You already used this code',codeSoon:'⏳ This code has not started yet',codeOld:'⌛ This code has expired. A new one comes in the next Short!',codeOk:'🎉 You got: {e} {n}! It is on your house',codeCoins:'🎉 You got {n} 🪙!',codeNet:'📶 Turn on the internet and try again',fairL:'🎪 Fair',towerT:'🗼 Lookout tower',towerP:'Take the lift 45 m up and see the whole city all around! Ticket: {c} 🪙',wheelT:'🎡 Giant wheel',wheelP:'Ride the giant wheel and see the river and the colony from the top! Ticket: {c} 🪙',boatT:'🚣 Boat ride',boatP:'A boat ride on the river, between the two bridges! Ticket: {c} 🪙',funGo:'🎟️ Go for {c} 🪙',funX:'✕ Get off',funEnd:'🎉 Fun? Come again!',openQP:'Can other players come inside your house? You can change this later in Market → Decorate.',openYes:'🔓 Yes, open to all',openNo:'🔒 No, keep it closed',
+ openQT:'🏡 Your own house is ready!',neighbours:'🏘️ Neighbours: {n}',misHurt:"Hurt",misNew:"🚨 Emergency! Hurry",misFire:"🔥 Fire near {p}!",misAmb:"🚑 Someone hurt near {p}!",misGo:"📍 Show the way",misSendF:"🚒 Send fire engine",misSendA:"🚑 Send ambulance",misLate:"⌛ Too late! Be quicker next time",misOkMe:"🦸 You got there in time! +15 🪙",misOkF:"🚒 The fire engine put it out! +15 🪙",misOkA:"🚑 The ambulance got there in time! +15 🪙",mqFire:"🔍 Detective, where did the fire start? (+10 🪙 if right)",mqAmb:"🔍 Detective, how did this man fall? (+10 🪙 if right)",moFire:["⚡ Electric wires","🍳 Kitchen stove","🚬 A thrown cigarette"],moAmb:["🍌 He slipped","🚲 A crash","😵 He fainted"],mc_fire0:"Clue: black marks spread up from the switchboard, and the wires have melted.",mc_fire1:"Clue: the kitchen burned the most, and the stove knob was left on.",mc_fire2:"Clue: the fire began in the dustbin outside, and a burnt cigarette lies nearby.",mc_amb0:"Clue: a banana peel lies nearby, and his shoe has a slip mark.",mc_amb1:"Clue: his cycle is broken, and there are fresh tyre marks on the road.",mc_amb2:"Clue: he says he ate nothing since morning, and the sun was very hot.",mqRight:"✅ Exactly right! +10 🪙",mqWrong:"❌ The answer was: {a}",misCount:"🚨 Missions done: {n}",misHero:"🏅 10 missions! You earned the \"Hero Detective\" badge!",misMe:"🚨 Missions: {n}",funLook:'👆 Drag the screen to look around, up and down!',hospT:'🏥 City Hospital',hospP:'The ambulance leaves from here. When the siren sounds, every vehicle pulls to the side and stops to make way!',ambBtn:'🚑 Send ambulance',emBusy:'🚨 It is already out. You can send it again in {n} seconds.',ambGo:'🚑 The ambulance is out! Watch every vehicle make way',fireT:'🚒 Fire Station',fireP:'The fire engine lives here. When it goes out with its siren, every vehicle pulls aside!',fireBtn:'🚒 Send fire engine',fireGo:'🚒 The fire engine is out! Everyone is making way',d_flag:'Mind Cases flag',d_flagS:'A purple flag on your roof, everyone sees it',d_statue:'Golden detective statue',d_statueS:'A shining golden detective on your roof',d_beam:'Sky beam',d_beamS:'A purple light from your roof to the sky, seen from far away',codeT:'🎟️ Shorts code',codeS:'Codes are hidden in Mind Cases YouTube Shorts. Enter one to get a special item for your house. Every code expires after a few days!',codeIn:'Type the code',codeGo:'Use code',codeOnly:'🎟️ Code only',codeBad:'❌ That code is not right',codeUsed:'✅ You already used this code',codeSoon:'⏳ This code has not started yet',codeOld:'⌛ This code has expired. A new one comes in the next Short!',codeOk:'🎉 You got: {e} {n}! It is on your house',codeCoins:'🎉 You got {n} 🪙!',codeNet:'📶 Turn on the internet and try again',fairL:'🎪 Fair',towerT:'🗼 Lookout tower',towerP:'Take the lift 45 m up and see the whole city all around! Ticket: {c} 🪙',wheelT:'🎡 Giant wheel',wheelP:'Ride the giant wheel and see the river and the colony from the top! Ticket: {c} 🪙',boatT:'🚣 Boat ride',boatP:'A boat ride on the river, between the two bridges! Ticket: {c} 🪙',funGo:'🎟️ Go for {c} 🪙',funX:'✕ Get off',funEnd:'🎉 Fun? Come again!',openQP:'Can other players come inside your house? You can change this later in Market → Decorate.',openYes:'🔓 Yes, open to all',openNo:'🔒 No, keep it closed',
  guestsT:'Visitors',guestsS:'Whether other players can come inside your house',openNow:'🔓 Open · change',closedNow:'🔒 Closed · change',openSet:'🔓 Anyone can now come inside your house',closedSet:'🔒 Your house is now closed to visitors',
  guestHouse:'🏠 Sign in to get your house. Every player gets one house of their own.',houseWait:'🏠 Your house is being built… keep the internet on',
  sit:'🛋️ Sit',stand:'🧍 Stand up',out:'🚪 Exit',roomOf:'@{n}\'s house',
@@ -721,7 +727,8 @@ function bike(col){const g=new THREE.Group();box(1.5,.35,.3,M(col),0,.65,0,g);
 function addVehicle(kind,col,xs,zs){const g=kind==='bike'?bike(col):car(col);const i=Math.floor(rnd()*xs.length),j=Math.floor(rnd()*zs.length);
   const v={g,kind,xs,zs,from:[i,j],to:null,f:0,sp:kind==='bike'?8:6.5,v:0,wait:0,dir:[1,0],pos:[xs[i],zs[j]]};nextLeg(v,null);VEH.push(v)}
 function nextLeg(v,back){const [i,j]=v.from;const o=[[i+1,j],[i-1,j],[i,j+1],[i,j-1]].filter(([a,b])=>a>=0&&b>=0&&a<v.xs.length&&b<v.zs.length);
-  let c=o.filter(p=>!back||p[0]!==back[0]||p[1]!==back[1]);if(!c.length)c=o;v.to=c[Math.floor(rnd()*c.length)];v.f=0;
+  let c=o.filter(p=>!back||p[0]!==back[0]||p[1]!==back[1]);if(!c.length)c=o;
+  if(v.tgt&&v.on>0){if(i===v.tgt[0]&&j===v.tgt[1]){v.park=10;v.tgt=null}else{const md=p=>Math.abs(p[0]-v.tgt[0])+Math.abs(p[1]-v.tgt[1]);c=[o.reduce((a,b)=>md(b)<md(a)?b:a)]}}v.to=c[Math.floor(rnd()*c.length)];v.f=0;
   const ax=v.xs[v.from[0]],az=v.zs[v.from[1]],bx=v.xs[v.to[0]],bz=v.zs[v.to[1]];v.len=Math.hypot(bx-ax,bz-az);v.dir=[(bx-ax)/v.len,(bz-az)/v.len]}
 /* emergency vehicles: lights + siren; every other vehicle near them pulls to the side and stops */
 function emergVeh(kind){const g=new THREE.Group(),amb=kind==='amb';
@@ -735,6 +742,43 @@ function addEmerg(kind,hx,hz){const g=emergVeh(kind),i=ROADS.indexOf(near(ROADS,
   const v={g,kind:'car',xs:ROADS,zs:ROADS,from:[i,j],to:null,f:0,sp:6.5,v:0,wait:0,dir:[1,0],emerg:kind,on:0,next:25+rnd()*30,lat:1.5};nextLeg(v,null);VEH.push(v)}
 function callEmerg(k){const v=VEH.find(o=>o.emerg===k);if(!v)return;if(v.on>0){toast(t('emBusy',{n:Math.ceil(v.on)}));return}v.on=35;v.next=90;hideCard();toast(t(k==='amb'?'ambGo':'fireGo'),4500)}
 const SIREN={t:0,hi:0};
+/* ================= 🚨 EMERGENCY MISSIONS: up to 3 a day; reach the spot (or send the right vehicle) in time, then answer a clue ================= */
+const MIS_TIME=60,MIS_DAY=3;let MIS=null,MISNEXT=40;
+const MIS_Q={fire:[0,1,2],amb:[0,1,2]};
+function misSpots(){const out=[];for(let i=0;i<N;i++)for(let j=0;j<N;j++)for(const a of [-1,1])for(const b of [-1,1]){const x=bc(i)+a*9.4,z=bc(j)+b*9.4;if(freeAt(x,z))out.push([x,z])}return out}
+function misPlace(x,z){const L=[['station',t('station')],['market',t('marketT')],['park',t('park')],['hosp',t('hospT')],['firest',t('fireT')],['chai','☕']];let best='',bd=1e9;
+  for(const [id,n] of L){const sp=SPOTS.find(q=>q.id===id);if(!sp)continue;const d=Math.hypot(sp.x-x,sp.z-z);if(d<bd){bd=d;best=n}}return best.replace(/^[^\p{L}]+/u,'')||best}
+function misStart(){const all=misSpots().filter(([x,z])=>{const d=Math.hypot(x-P.x,z-P.z);return d>22&&d<85});if(!all.length){MISNEXT=30;return}
+  const [x,z]=all[Math.floor(rnd()*all.length)],type=rnd()<.5?'fire':'amb',q=Math.floor(rnd()*3),g=new THREE.Group();g.position.set(x,.3,z);
+  if(type==='fire'){for(let k=0;k<5;k++){const f=new THREE.Mesh(new THREE.ConeGeometry(.45+k%2*.2,1.4+k*.25,7),new THREE.MeshBasicMaterial({color:k%2?0xffb020:0xff4a10,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));f.position.set(Math.cos(k*1.3)*.5,.7,Math.sin(k*1.3)*.5);g.add(f)}
+    box(1.2,.5,.8,M(0x2a2a2a),0,.25,0,g);for(let k=0;k<6;k++){const sm=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:0x666666,transparent:true,opacity:.5,depthWrite:false}));sm.userData.k=k;g.add(sm)}
+    const pl=new THREE.PointLight(0xff7a2a,25,14,2);pl.position.y=2;g.add(pl);g.userData.pl=pl}
+  else{const v=person({coat:0x3b6fb6,noHat:true,skin:0xc68a5a});scene.remove(v);v.rotation.z=Math.PI/2;v.position.set(.9,.35,0);g.add(v);
+    const cr=labelSprite('🚑 '+t('misHurt'),{w:3.6,fg:'#fff',bg:'rgba(200,30,30,.92)',border:'#fff'});cr.position.set(0,3,0);g.add(cr)}
+  const bm=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,70,12,1,true),new THREE.MeshBasicMaterial({color:0xff3040,transparent:true,opacity:.28,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));bm.position.y=35;g.add(bm);
+  scene.add(g);MIS={type,q,x,z,g,t:MIS_TIME,sent:0,place:misPlace(x,z)};C.misN=(C.misD===DAY?C.misN||0:0)+1;C.misD=DAY;saveC();
+  $('misT').textContent=t(type==='fire'?'misFire':'misAmb',{p:MIS.place});$('misSend').textContent=t(type==='fire'?'misSendF':'misSendA');$('misSend').disabled=false;$('mis').style.display='block';
+  sfx(660);setTimeout(()=>sfx(880),180);toast(t('misNew'),3000)}
+function misClear(){if(!MIS)return;scene.remove(MIS.g);MIS=null;$('mis').style.display='none';MISNEXT=90+rnd()*90}
+function misSend(){if(!MIS||MIS.sent)return;const v=VEH.find(o=>o.emerg===MIS.type);if(!v)return;v.on=MIS.t+5;v.next=120;v.tgt=[ROADS.indexOf(near(ROADS,MIS.x)),ROADS.indexOf(near(ROADS,MIS.z))];MIS.sent=1;$('misSend').disabled=true;toast(t(MIS.type==='amb'?'ambGo':'fireGo'),3500)}
+function misDone(by){const m=MIS;scene.remove(m.g);MIS=null;$('mis').style.display='none';MISNEXT=90+rnd()*90;C.misTot=(C.misTot||0)+1;saveC();addCoins(15);sfx(1100);
+  const k=m.type+m.q;$('mqT').textContent=t(by==='veh'?(m.type==='fire'?'misOkF':'misOkA'):'misOkMe');$('mqClue').textContent=t('mc_'+k);$('mqQ').textContent=t(m.type==='fire'?'mqFire':'mqAmb');
+  const opts=t(m.type==='fire'?'moFire':'moAmb'),ans=m.q;$('mqO').innerHTML='';
+  opts.forEach((o,i)=>{const b=document.createElement('button');b.className='go';b.style.cssText='width:100%;margin-top:8px';b.textContent=o;b.onclick=()=>{
+    const ok=i===ans;if(ok)addCoins(10);$('mqO').innerHTML='';$('mqQ').textContent=ok?t('mqRight'):t('mqWrong',{a:opts[ans]});
+    const hero=C.misTot>=10&&!C.hero;if(hero){C.hero=1;saveC()}$('mqClue').textContent=t('misCount',{n:C.misTot})+(hero?' '+t('misHero'):'');
+    const x=document.createElement('button');x.className='go';x.style.cssText='width:100%;margin-top:10px';x.textContent='👍';x.onclick=closeOv;$('mqO').appendChild(x);sfx(ok?1300:300)};$('mqO').appendChild(b)});
+  $('ovMis').classList.add('on')}
+function misFrame(dt){
+  if(!MIS){if(inRoom||FUN||dist>OVER||document.hidden)return;if((C.misD===DAY?C.misN||0:0)>=MIS_DAY)return;MISNEXT-=dt;if(MISNEXT<=0)misStart();return}
+  MIS.t-=dt;const T2=performance.now()/1000;
+  MIS.g.children.forEach(o=>{if(o.isSprite&&o.userData.k!==undefined){const u=(T2*.5+o.userData.k/6)%1;o.position.set(Math.sin(o.userData.k)*.4,1.4+u*5,0);o.scale.setScalar(1+u*2.5);o.material.opacity=.5*(1-u)}
+    else if(o.geometry&&o.geometry.type==='ConeGeometry')o.scale.y=.8+Math.sin(T2*12+o.position.x*9)*.25});
+  if(MIS.g.userData.pl)MIS.g.userData.pl.intensity=20+Math.sin(T2*17)*8;
+  $('misC').textContent=Math.max(0,Math.ceil(MIS.t))+'s';
+  if(!inRoom&&Math.hypot(P.x-MIS.x,P.z-MIS.z)<2.8){misDone('me');return}
+  if(MIS.sent){const v=VEH.find(o=>o.emerg===MIS.type);if(v&&Math.hypot(v.g.position.x-MIS.x,v.g.position.z-MIS.z)<7){misDone('veh');return}}
+  if(MIS.t<=0){misClear();toast(t('misLate'),4000)}}
 function setupVehicles(){for(const v of VEH)scene.remove(v.g);VEH.length=0;addEmerg('amb',bc(3),bc(2)+11);addEmerg('fire',bc(1),bc(4)-11);
   const CC=[0xf2c230,0xc0392b,0xeeeeee,0x2f6fd9,0x2f8f5b,0xf2c230,0x8a4fd1];
   for(let k=0;k<7;k++)addVehicle('car',CC[k],ROADS,ROADS);
@@ -747,7 +791,7 @@ function bumpPerson(x,z){const near2=(px,pz)=>{const d=Math.hypot(x-px,z-pz);ret
   if(sus.visible&&near2(sus.position.x,sus.position.z))return true;return false}
 function people(){const a=[[P.x,P.z]];for(const w of WALKERS)a.push([w.g.position.x,w.g.position.z]);for(const o of LIVE.values())a.push([o.x,o.z]);a.push([sus.position.x,sus.position.z]);return a}
 function stepVehicles(dt){const ppl=people(),E=VEH.filter(o=>o.emerg&&o.on>0),TT=performance.now()/1000;let sd=1e9;
-  for(const v of VEH){if(v.emerg){v.next-=dt;if(v.on>0)v.on-=dt;else if(v.next<0){v.on=35;v.next=70+rnd()*60}}
+  for(const v of VEH){if(v.park>0)v.park-=dt;if(v.emerg){v.next-=dt;if(v.on>0)v.on-=dt;else if(v.next<0){v.on=35;v.next=70+rnd()*60}}
     const em=v.emerg&&v.on>0;let yieldTo=false;
     if(!v.emerg)for(const e of E){if(e.xs===v.xs&&Math.hypot(e.g.position.x-v.g.position.x,e.g.position.z-v.g.position.z)<16){yieldTo=true;break}}
     if(v.lat===undefined)v.lat=1.5;v.lat+=((em?.45:yieldTo?2.55:1.5)-v.lat)*Math.min(1,dt*3);
@@ -760,7 +804,7 @@ function stepVehicles(dt){const ppl=people(),E=VEH.filter(o=>o.emerg&&o.on>0),TT
     if(!stop&&!em&&v.wait<3)for(const o of VEH){if(o===v||o.xs!==v.xs)continue;const rx=o.g.position.x-x,rz=o.g.position.z-z,al=rx*v.dir[0]+rz*v.dir[1],lat=Math.abs(rx*lx+rz*lz);
       if(al>0&&al<4.2&&lat<1.4&&(o.dir[0]*v.dir[0]+o.dir[1]*v.dir[1])>.3){stop=true;break}}
     v.wait=stop?v.wait+dt:0;
-    const want=stop||yieldTo?0:em?14:v.sp;v.v+=(want-v.v)*Math.min(1,dt*(stop?7:1.6));
+    const want=stop||yieldTo||v.park>0?0:em?14:v.sp;v.v+=(want-v.v)*Math.min(1,dt*(stop?7:1.6));
     v.f+=v.v*dt;if(v.f>=v.len){const back=v.from;v.from=v.to;nextLeg(v,back)}
     v.g.position.set(x,.3,z);const ang=Math.atan2(-v.dir[1],v.dir[0]);let da=((ang-v.g.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;v.g.rotation.y+=da*Math.min(1,dt*8);
     if(v.g.userData.brake)v.g.userData.brake.material.color.set(stop||yieldTo?0xff2020:0x550000)}
@@ -1243,10 +1287,10 @@ $('tLook').onclick=()=>openShop('look');$('tHome').onclick=()=>openShop('home');
 /* ================= PROFILE ================= */
 let avSel='m';const IGCODE='MC-'+(hash('ig:'+MYID)%2176782336).toString(36).toUpperCase().padStart(6,'0');
 function openMe(){avSel=C.av||'m';$('avM').classList.toggle('on',avSel==='m');$('avF').classList.toggle('on',avSel==='f');
-  $('meId').textContent='@'+myName();$('meGuest').textContent=SIGNED?'':t('meGuest');$('meSign').style.display=SIGNED?'none':'block';$('meIgP').textContent=t('meIgP',{c:IGCODE});$('ovMe').classList.add('on')}
+  $('meId').textContent='@'+myName();$('meGuest').textContent=(SIGNED?'':t('meGuest')+' ')+t('misMe',{n:C.misTot||0})+(C.hero?' 🏅':'');$('meSign').style.display=SIGNED?'none':'block';$('meIgP').textContent=t('meIgP',{c:IGCODE});$('ovMe').classList.add('on')}
 $('avM').onclick=()=>{avSel='m';$('avM').classList.add('on');$('avF').classList.remove('on')};
 $('avF').onclick=()=>{avSel='f';$('avF').classList.add('on');$('avM').classList.remove('on')};
-$('meX').onclick=closeOv;$('funX').onclick=funEnd;sndBtn();$('bSnd').onclick=()=>{AMB.on=!AMB.on;C.snd=AMB.on?1:0;saveC();sndBtn();ambStart();toast(AMB.on?'🔊':'🔇',900)};$('oY').onclick=()=>setOpen(1);$('oN').onclick=()=>setOpen(0);$('bMe').onclick=openMe;$('meSign').onclick=()=>{savePos();location.href='index.html'};
+$('meX').onclick=closeOv;$('misGo').textContent=t('misGo');$('misGo').onclick=()=>{if(MIS)goTo(MIS.x,MIS.z)};$('misSend').onclick=misSend;$('funX').onclick=funEnd;sndBtn();$('bSnd').onclick=()=>{AMB.on=!AMB.on;C.snd=AMB.on?1:0;saveC();sndBtn();ambStart();toast(AMB.on?'🔊':'🔇',900)};$('oY').onclick=()=>setOpen(1);$('oN').onclick=()=>setOpen(0);$('bMe').onclick=openMe;$('meSign').onclick=()=>{savePos();location.href='index.html'};
 $('meIg').onclick=()=>{try{navigator.clipboard.writeText(IGCODE)}catch(e){}window.open('https://ig.me/m/mindcasesdaily','_blank')};
 $('meGo').onclick=()=>{const ch=avSel!==(C.av||'m');C.av=avSel;saveC();if(ch){setAvatar();setMeLabel()}closeOv()};
 
@@ -1310,7 +1354,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05),T=clock.elapsedTime;
   if(intro){const e0=Math.min(1,(performance.now()-intro)/3500),e=1-Math.pow(1-e0,3);cx=cx*e+(1-e)*(-90);cz=cz*e+(1-e)*120;cy=cy*e+(1-e)*120;if(e0>=1)intro=0}
   cam.position.set(cx,cy,cz);cam.lookAt(tx,1.6,tz);
   for(const m of MTN)m.visible=dist<OVER*2.5;
-  funFrame(dt,T);
+  funFrame(dt,T);misFrame(dt);
   if(myRing){const k=clamp(dist/90,1,9);myRing.scale.set(k,k,1);myRing.material.opacity=.55+.4*Math.sin(T*4)}   // mountains are for street level; from above they would cover the city
   HEMI.intensity=1.15+k*1.1;scene.fog.near=40+dist*.9;scene.fog.far=150+dist*2.6;
   /* animation */
@@ -1477,7 +1521,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)clock.getD
 setupVehicles();
 Promise.all([loadCases(),loadColony()]).finally(()=>{$('load').style.display='none';if(!C.seen){C.seen=1;saveC();$('ovHelp').classList.add('on')}});
 requestAnimationFrame(frame);
-window.__camDir=()=>{const v=new THREE.Vector3();cam.getWorldDirection(v);return [v.x,v.y,v.z]};window.__city={bumpPerson,sus,findPath,clearLine,freeAt,callEmerg,redeem,GOALF:()=>GOAL,PATHF:()=>path,funStart,funEnd,FUNF:()=>FUN,WHEEL,TOWER,BPOS:()=>BPOS,MTN:()=>MTN,BOUNDF:()=>BOUND,AMB,ambKind,stopAuto,OTHER,HOUSESF:()=>HOUSES,MYF:()=>MY,applyDecor,houseShape,openShop,C,roomKey,mySeat,liveHere,shareT,sitState:()=>({sitting,sitMode,mySwing,mySaw}),liveState:()=>liveState,HIDN:()=>HID.size,ghostOn:()=>ghostPairs.some(([,g])=>g.visible),setYaw:v=>{camYaw=v},SPOTS,updateRide,walkable,camLiftV:()=>camLift,RP,enterPlace,leaveRoom,PGs:()=>PG,RI:()=>RI,DOORS,MYID,BTYPE:()=>BTYPE,openShop,openMe,MYH:()=>MY,TOPL:()=>TOP,FLAGS:()=>FLAGS,collide,inCol,P,V,goTo,landAt,SPOTS,HOUSES,COINS,VEH,WALKERS,status,DAILY,meta,titles,near:()=>nearS,dist:()=>dist,setDist,room:()=>inRoom,enterRoom,leaveRoom,COINSPOTS,SUSSPOTS};
+window.__camDir=()=>{const v=new THREE.Vector3();cam.getWorldDirection(v);return [v.x,v.y,v.z]};window.__city={misStart,misSend,MISF:()=>MIS,setMisNext:v=>MISNEXT=v,bumpPerson,sus,findPath,clearLine,freeAt,callEmerg,redeem,GOALF:()=>GOAL,PATHF:()=>path,funStart,funEnd,FUNF:()=>FUN,WHEEL,TOWER,BPOS:()=>BPOS,MTN:()=>MTN,BOUNDF:()=>BOUND,AMB,ambKind,stopAuto,OTHER,HOUSESF:()=>HOUSES,MYF:()=>MY,applyDecor,houseShape,openShop,C,roomKey,mySeat,liveHere,shareT,sitState:()=>({sitting,sitMode,mySwing,mySaw}),liveState:()=>liveState,HIDN:()=>HID.size,ghostOn:()=>ghostPairs.some(([,g])=>g.visible),setYaw:v=>{camYaw=v},SPOTS,updateRide,walkable,camLiftV:()=>camLift,RP,enterPlace,leaveRoom,PGs:()=>PG,RI:()=>RI,DOORS,MYID,BTYPE:()=>BTYPE,openShop,openMe,MYH:()=>MY,TOPL:()=>TOP,FLAGS:()=>FLAGS,collide,inCol,P,V,goTo,landAt,SPOTS,HOUSES,COINS,VEH,WALKERS,status,DAILY,meta,titles,near:()=>nearS,dist:()=>dist,setDist,room:()=>inRoom,enterRoom,leaveRoom,COINSPOTS,SUSSPOTS};
 </script>
 </body>
 </html>
