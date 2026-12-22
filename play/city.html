@@ -1067,7 +1067,7 @@ function chaiTip(){const ls=t('chaiLines');const left=COINS.filter(o=>!C.got[o.i
   if(DAY%3===1&&sus.visible&&!C.susCaught)return t('chaiSus',{p:placeNear(sus.position.x,sus.position.z)});
   return ls[DAY%ls.length]}
 function openNear(x,z){if(freeAt(x,z))return [x,z];for(let r=.5;r<10;r+=.5)for(let q=0;q<16;q++){const a=q*Math.PI/8,px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;if(freeAt(px,pz))return [px,pz]}return [x,z]}
-function goTo(tx,tz,again){if(!again)STK.n=0;[tx,tz]=openNear(tx,tz);GOAL=[tx,tz];const fp=findPath(P.x,P.z,tx,tz);if(fp){path=fp;drawRoute();distT=Math.min(distT,22);$('walking').textContent=t('walking');$('walking').style.display='block';hideCard();return}
+function goTo(tx,tz,again){if(!again){STK.n=0;GSPOT=null;let gb=8;for(const s of SPOTS){if(s.kind==='sus')continue;const d=Math.hypot(s.x-tx,s.z-tz);if(d<gb){gb=d;GSPOT=s}}}[tx,tz]=openNear(tx,tz);GOAL=[tx,tz];const fp=findPath(P.x,P.z,tx,tz);if(fp){path=fp;drawRoute();distT=Math.min(distT,22);$('walking').textContent=t('walking');$('walking').style.display='block';hideCard();return}
   let pts=[];
   const s=inColony(P.x),e=inColony(tx);
   if(s===e){pts=s?gridRoute(P.x,P.z,tx,tz,COLONY_XS,COLONY_ZS):gridRoute(P.x,P.z,tx,tz,ROADS,ROADS)}
@@ -1139,9 +1139,12 @@ function gameHit(late){const g=GAME;if(!g)return;
     else $('gGo').textContent='🏏 '+t('nextBall');$('gRes').textContent=msg}}
 function hideCard(){$('card').classList.remove('on');nearS=null}
 $('cX').onclick=()=>{dismissed=nearS;hideCard()};
+/* place cards open from a little farther away, and always on arrival at a place picked from Where to */
+const REACH=2.5;let GSPOT=null;
 function checkNear(){if(dist>OVER||path.length||inRoom||FUN)return;if(skipNear){if(Math.hypot(P.x-skipNear.x,P.z-skipNear.z)<3)return;skipNear=null}
-  let best=null,bd=1e9;for(const s of SPOTS){const d=Math.hypot(s.x-P.x,s.z-P.z);if(d<s.r&&d<bd){bd=d;best=s}}
-  if(!(best&&best.col))for(const h of housesNear(P.x,P.z,6))if(Math.hypot(h.door.x-P.x,h.door.z-P.z)<2.2)best={kind:'fhouse',x:h.door.x,z:h.door.z,h,id:h.free?'free_'+h.x+'_'+h.z:'h_'+h.name};
+  let best=null,bd=1e9;for(const s of SPOTS){const d=Math.hypot(s.x-P.x,s.z-P.z);if(d<(s.kind==='sus'?s.r:s.r+REACH)&&d<bd){bd=d;best=s}}
+  if(GSPOT&&!(best&&best.kind==='sus')){const d=Math.hypot(GSPOT.x-P.x,GSPOT.z-P.z);if(d<9)best=GSPOT;else if(d>14)GSPOT=null}
+  if(!(best&&best.col))for(const h of housesNear(P.x,P.z,6))if(Math.hypot(h.door.x-P.x,h.door.z-P.z)<3.6)best={kind:'fhouse',x:h.door.x,z:h.door.z,h,id:h.free?'free_'+h.x+'_'+h.z:'h_'+h.name};
   if(best&&best.kind==='sus'){if(C.susCaught&&!(nearS&&nearS.id==='sus'))best=null;else{catchSus();return}}
   if(!best){dismissed=null;if(nearS)hideCard();return}
   if(dismissed&&dismissed.id===best.id)return;
@@ -1458,7 +1461,7 @@ $('meGo').onclick=()=>{const ch=avSel!==(C.av||'m');C.av=avSel;saveC();if(ch){se
 $('bAll').onclick=()=>{if(inRoom)return;if(dist>OVER){landAt(V.x,V.z)}else{V.x=(BOUND.x0+BOUND.x1)/2;V.z=(BOUND.z0+BOUND.z1)/2;keepV=true;camYaw=-Math.PI/2;distT=fitDist();stopAuto();hideCard();toast(t('zoomTip'),3500)}};
 let hintUntil=0;
 const PLACES=()=>[
- {n:t('myHouse'),x:MY?MY.door.x:CX0,z:MY?MY.door.z:0},{n:t('station'),x:0,z:2.2},{n:t('fairL'),x:FX+14,z:0},{n:t('hospT'),x:bc(3),z:bc(2)+5.6},{n:t('fireT'),x:bc(1),z:bc(4)-4.6},{n:t('daily'),x:DAILY.x,z:DAILY.z},{n:t('haveli'),x:HAVELI.x,z:HAVELI.z},
+ {n:t('myHouse'),x:MY?MY.door.x:CX0,z:MY?MY.door.z:0},{n:t('station'),x:0,z:2.2},{n:t('fairL'),x:WHEEL.x+5.5,z:WHEEL.z},{n:t('hospT'),x:bc(3),z:bc(2)+5.6},{n:t('fireT'),x:bc(1),z:bc(4)-4.6},{n:t('daily'),x:DAILY.x,z:DAILY.z},{n:t('haveli'),x:HAVELI.x,z:HAVELI.z},
  {n:t('alley'),x:bc(3)-4.5,z:bc(3)+7.6},{n:t('pro'),x:bc(3),z:bc(1)+5.4},{n:t('lane'),x:bc(2),z:bc(3)-7.6},
  {n:t('park'),x:bc(1),z:bc(3)-9},{n:t('market'),x:bc(0)+8.6,z:bc(2)},{n:t('chai'),x:5,z:6.9},
  {n:t('bridge'),x:(RX0+RX1)/2,z:BRIDGES[0]},{n:t('colony'),x:CX0+2,z:near(BRIDGES,0)}];
@@ -1503,7 +1506,7 @@ function frame(){const bv=inRoom?'visible':'hidden';if($('back').style.visibilit
   if(!over&&wasOver&&Math.hypot(V.x-P.x,V.z-P.z)>12)landAt(V.x,V.z);
   wasOver=over;J.style.display=over?'none':'block';$('lAll').textContent=over?tEn('street'):tEn('all');
   let mx=joy.x,mz=joy.y;if(keys.w||keys.arrowup)mz=-1;if(keys.s||keys.arrowdown)mz=1;if(keys.a||keys.arrowleft)mx=-1;if(keys.d||keys.arrowright)mx=1;
-  if((mx||mz)&&path.length)stopAuto();
+  if(mx||mz){GSPOT=null;if(path.length)stopAuto()}
   updateRide();const RK=rideK?RIDE_BY[rideK]:null;let vx=0,vz=0,spd=RK?RK.sp:7;
   if(!over&&(mx||mz)){const fx=-Math.sin(camYaw),fz=-Math.cos(camYaw),rx=Math.cos(camYaw),rz=-Math.sin(camYaw);vx=(fx*-mz+rx*mx);vz=(fz*-mz+rz*mx);const m=Math.hypot(vx,vz);if(m>1){vx/=m;vz/=m}if(keys.shift)spd*=1.6}
   else if(!over&&path.length){const [tx,tz]=path[0];const dx=tx-P.x,dz=tz-P.z,d=Math.hypot(dx,dz);spd=clamp(ROUTE_LEN/5,RK?RK.sp:12,45);
@@ -1551,7 +1554,7 @@ function frame(){const bv=inRoom?'visible':'hidden';if($('back').style.visibilit
   for(const o of CASEHOUSES)if(o.glow)o.glow.material.opacity=.6+Math.sin(T*3)*.3;
   if(DAILY.beam)DAILY.beam.material.opacity=.14+Math.sin(T*2)*.05;
   /* labels: big district names grow when zoomed out, house names only up close */
-  const ls=Math.min(7,1+Math.max(0,dist-20)/22);for(const l of BIGLABELS){const w=l.userData.w;l.scale.set(w*ls,w*ls*112/512,1)}
+  const ls=.8*Math.min(7,1+Math.max(0,dist-20)/22);for(const l of BIGLABELS){const w=l.userData.w;l.scale.set(w*ls,w*ls*112/512,1)}
   for(const o of CASEHOUSES)o.sign.visible=dist<90;
   labT-=dt;if(labT<=0){labT=.25;updateLabels(over?V.x:P.x,over?V.z:P.z,dist<36);if(path.length)drawRoute()}
   for(const d of DOORS){d.visible=!over&&Math.hypot(d.position.x-P.x,d.position.z-P.z)<40;d.position.y=d.userData.y+Math.sin(T*3)*.15}
