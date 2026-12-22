@@ -394,6 +394,7 @@ function dailyHTML(){
 setInterval(()=>{for(const b of document.querySelectorAll("[data-cd]")){const ms=+b.dataset.cd-Date.now();
   if(ms<=0){if(!cur&&L)home();return}const s=Math.floor(ms/1000);b.textContent=[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(x=>String(x).padStart(2,"0")).join(":")}},1000);
 function home(){if(!L)return;
+  $("app").innerHTML=`<div style="text-align:center;padding:70px 20px"><div style="font-size:64px">🏙️</div><h2>${cityTxt()[0]}</h2><p>${cityTxt()[1]}</p><button class="probtn" data-city style="margin-top:14px">🏙️ ${cityTxt()[0]} ➜</button></div>`;return;
   const n=solved(),r=rankOf(n),nx=RANKS[r+1],main=MAIN().filter(c=>has(c.id)&&(tab==="all"||c.d===tab));
   const bonus=CASES.filter(c=>c.code&&S.codes[c.id]&&has(c.id));
   const packs=Object.keys(PACKS).filter(k=>CASES.some(c=>c.pack===k&&has(c.id)));
@@ -462,7 +463,8 @@ function result(id){
 }
 function startTimer(){clearInterval(tick);const el=$("timer");if(!el)return;const f=()=>{el.textContent=mmss(Math.floor((Date.now()-t0)/1000))};f();tick=setInterval(f,1000)}
 function go(id){if(gated(id)){showGate(id);return}pick=null;cur=id;res=S.done[id]!==undefined?(S.done[id]?"win":"lose"):(S.lockR[id]?"retry":null);t0=Date.now();location.hash="case-"+id;view(id);scrollTo(0,0)}
-const FROM_CITY=new URLSearchParams(location.search).get("from")==="city";
+const FROM_CITY=true;   // the app always lives in Detective City: this page only plays a case or shows one sheet, then goes back
+let BOOT=true;
 const CITY_TXT={hi:["डिटेक्टिव सिटी","3D शहर में घूमो, अपना घर पाओ, केस सुलझाओ"],en:["Detective City","Walk the 3D city, get your own house, solve cases"],
  mr:["डिटेक्टिव्ह सिटी","3D शहरात फिरा, तुमचं घर मिळवा, केस सोडवा"],bn:["ডিটেকটিভ সিটি","3D শহরে ঘোরো, নিজের বাড়ি পাও, কেস সমাধান করো"],
  gu:["ડિટેક્ટિવ સિટી","3D શહેરમાં ફરો, પોતાનું ઘર મેળવો, કેસ ઉકેલો"],ur:["ڈیٹیکٹو سٹی","3D شہر میں گھومو، اپنا گھر پاؤ، کیس حل کرو"],
@@ -473,11 +475,13 @@ const CITY_BACK=()=>({hi:"🏙️ शहर में वापस",en:"🏙️ 
 function toCity(){stopVoice();location.href="city.html"}
 function shareUser(){try{localStorage.setItem("mc_user",JSON.stringify(USER?{uid:USER.uid,name:USER.displayName||""}:null))}catch(e){}}
 function route(){
-  stopVoice();clearInterval(tick);const m=/^#case-(\w+)$/.exec(location.hash),c=m&&meta(m[1]);
+  stopVoice();clearInterval(tick);
+  const sm=/^#sheet-(\w+)$/.exec(location.hash);
+  if(sm&&L){history.replaceState(null,"",location.pathname+location.search);const f={pro:showPay,shop:showShop,code:showCode,settings:showSettings,profile:showProfile,signin:()=>showSync(),cal:showCal,lang:showPicker}[sm[1]];if(f){cur=null;home();f();stats();return}}const m=/^#case-(\w+)$/.exec(location.hash),c=m&&meta(m[1]);
   if(c&&gated(c.id)){location.hash="";showGate(c.id);return}
   if(c&&has(c.id)&&isOpen(c)){if(cur!==c.id||!$("app").querySelector(".case")){cur=c.id;pick=null;t0=Date.now();res=S.done[c.id]!==undefined?(S.done[c.id]?"win":"lose"):(S.lockR[c.id]?"retry":null)}view(c.id)}
   else if(FROM_CITY&&L&&c&&!$("sheet").classList.contains("on")){history.replaceState(null,"",location.pathname+location.search);showPay();return}
-  else if(FROM_CITY&&L&&!$("sheet").classList.contains("on")){toCity();return}
+  else if(FROM_CITY&&L&&!BOOT&&!$("sheet").classList.contains("on")&&!$("picker").classList.contains("on")){calCheck();if(!$("sheet").classList.contains("on"))toCity();return}
   else{cur=null;home()}stats()
 }
 
@@ -722,7 +726,7 @@ async function scheduleNotifs(){
 
 /* ===== sheets: Pro, shop, settings, profile, reel code ===== */
 function sheet(html){$("sheetBox").innerHTML=html+`<button class="chip wide" data-closesheet>${T("close")}</button>`;$("sheet").classList.add("on");($("sheetBox").querySelector("input,button")).focus()}
-const closeSheet=()=>{$("sheet").classList.remove("on");if(FROM_CITY&&!cur&&!/^#case-/.test(location.hash))setTimeout(()=>{if(!$("sheet").classList.contains("on"))toCity()},60)};
+const closeSheet=()=>{$("sheet").classList.remove("on");if(FROM_CITY&&!cur&&!/^#case-/.test(location.hash))setTimeout(()=>{if(!$("sheet").classList.contains("on")&&!$("picker").classList.contains("on"))toCity()},60)};
 function showPay(){
   sheet(`<h2 id="sheeth">⭐ ${T("proTitle")}</h2><p>${T("proSub")}</p>
   <ul class="perks"><li>${T("proB1")}</li><li>${T("proB2")}</li><li>${T("proB5")}</li><li>${T("proB6")}</li><li>${T("proB4")}</li><li>${T("proB7")}</li></ul>
@@ -913,7 +917,9 @@ if(P.App)P.App.addListener("pause",stopVoice);
   if(P.SplashScreen)P.SplashScreen.hide().catch(()=>{});
   await iapRefresh();adsInit();cloudInit();track("app_open",{lang:S.lang||""});
   if(S.set.remind)scheduleNotifs();
-  setTimeout(()=>{if(S.lang&&!$("sheet").classList.contains("on"))calCheck()},1500);
+  setTimeout(()=>{BOOT=false;if(!S.lang||$("picker").classList.contains("on"))return;
+    if(!$("sheet").classList.contains("on"))calCheck();   // daily reward first, then the city
+    if(!cur&&!location.hash&&!$("sheet").classList.contains("on"))toCity()},1200);
 })();
 }
 </script>
