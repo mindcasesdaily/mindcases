@@ -181,6 +181,7 @@ details.past{margin:0 0 18px}details.past summary{cursor:pointer;color:var(--gol
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:12px 0}
 .cal div{border:1px solid var(--line);border-radius:10px;padding:8px 2px;text-align:center;font-size:12px;opacity:.55}
 .cal div b{display:block;font-size:15px}.cal div.got{opacity:1;background:#1f7a4d33;border-color:#1f7a4d}.cal div.now{opacity:1;border:2px solid #d4a24c;background:#d4a24c22}
+.ytbtn{display:block;width:100%;margin-top:12px;padding:12px;border:0;border-radius:14px;background:#c4001f;color:#fff;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -463,7 +464,8 @@ function result(id){
    <div class="row">${listenBtn(T("listenWhy"),`${id}_why`)}
    ${canDbl?`<button class="adbtn" data-addbl="${id}">${S.pro?T("dblPro"):T("adDouble")}</button>`:""}
    ${FROM_CITY?`<button class="dark" data-home>${CITY_BACK()}</button>`:nx?`<button class="dark" data-go="${nx.id}">${T("next")}</button>`:`<button class="dark" data-home>${T("allCases")}</button>`}
-   ${win?`<button class="ghost" data-card="${id}">📸 ${T("shareCard")}</button>`:`<button class="ghost" data-share="${id}">${T("challenge")}</button>`}</div></div>`;
+   ${win?`<button class="ghost" data-card="${id}">📸 ${T("shareCard")}</button>`:`<button class="ghost" data-share="${id}">${T("challenge")}</button>`}</div>
+   ${win?`<button class="ytbtn" data-yt>▶️ ${YT_TXT()}</button>`:""}</div>`;
 }
 function startTimer(){clearInterval(tick);const el=$("timer");if(!el)return;const f=()=>{el.textContent=mmss(Math.floor((Date.now()-t0)/1000))};f();tick=setInterval(f,1000)}
 function go(id){if(gated(id)){showGate(id);return}pick=null;cur=id;res=S.done[id]!==undefined?(S.done[id]?"win":"lose"):(S.lockR[id]?"retry":null);t0=Date.now();location.hash="case-"+id;view(id);scrollTo(0,0)}
@@ -476,6 +478,8 @@ const CITY_TXT={hi:["डिटेक्टिव सिटी","3D शहर म
  ta:["டிடெக்டிவ் சிட்டி","3D நகரில் சுற்றுங்கள், உங்கள் வீட்டைப் பெறுங்கள், வழக்குகளைத் தீர்க்குங்கள்"],te:["డిటెక్టివ్ సిటీ","3D నగరంలో తిరగండి, మీ ఇల్లు పొందండి, కేసులు ఛేదించండి"],
  kn:["ಡಿಟೆಕ್ಟಿವ್ ಸಿಟಿ","3D ನಗರದಲ್ಲಿ ಸುತ್ತಾಡಿ, ನಿಮ್ಮ ಮನೆ ಪಡೆಯಿರಿ, ಕೇಸ್ ಬಿಡಿಸಿ"],ml:["ഡിറ്റക്ടീവ് സിറ്റി","3D നഗരത്തിൽ ചുറ്റിനടക്കൂ, സ്വന്തം വീട് നേടൂ, കേസുകൾ തെളിയിക്കൂ"]};
 const cityTxt=()=>CITY_TXT[S.lang]||CITY_TXT.en;
+const YT_URL="https://www.youtube.com/channel/UC1tEcxXjaj7SRlanLAY6FzQ?sub_confirmation=1";
+const YT_TXT=()=>({hi:"YouTube पर और केस • सब्सक्राइब",en:"More cases on YouTube • Subscribe",mr:"YouTube वर आणखी केस • सबस्क्राइब",bn:"YouTube-এ আরও কেস • সাবস্ক্রাইব",gu:"YouTube પર વધુ કેસ • સબ્સ્ક્રાઇબ",ur:"YouTube پر مزید کیس • سبسکرائب",ta:"YouTube-ல் மேலும் கேஸ்கள் • சப்ஸ்கிரைப்",te:"YouTube లో మరిన్ని కేసులు • సబ్‌స్క్రైబ్",kn:"YouTube ನಲ್ಲಿ ಇನ್ನಷ್ಟು ಕೇಸ್‌ಗಳು • ಸಬ್‌ಸ್ಕ್ರೈಬ್",ml:"YouTube-ൽ കൂടുതൽ കേസുകൾ • സബ്സ്ക്രൈബ്"}[S.lang]||"YouTube • Subscribe");
 const CITY_BACK=()=>({hi:"🏙️ शहर में वापस",en:"🏙️ Back to the city"}[S.lang]||"🏙️ शहर / City");
 function toCity(){if(LISTMODE){location.hash="";return}stopVoice();location.replace("city.html")}
 function shareUser(){try{localStorage.setItem("mc_user",JSON.stringify(USER?{uid:USER.uid,name:USER.displayName||""}:null))}catch(e){}}
@@ -883,6 +887,7 @@ document.addEventListener("click",e=>{
   if("profile" in d){showProfile();return}
   if("code" in d){showCode();return}
   if("privacy" in d){window.open(PRIVACY_URL,"_blank");return}
+  if("yt" in d){window.open(YT_URL,"_blank");return}
   if(d.set){const k=d.set,on=!S.set[k];if(k==="remind")setRemind(on).then(showSettings);else{S.set[k]=on;save();showSettings()}sfx("tap");return}
   if(d.theme){const t=THEMES.find(x=>x[0]===d.theme);if(!S.own.t.includes(t[0])){if(S.coins<t[1]){toast(T("lowCoins"));buzz("lose");return}S.coins-=t[1];S.own.t.push(t[0]);toast(T("bought"));sfx("coin")}
     S.theme=t[0];save();applyLook();stats();showShop();return}
