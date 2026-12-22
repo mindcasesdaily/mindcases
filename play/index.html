@@ -468,6 +468,7 @@ function route(){
   stopVoice();clearInterval(tick);const m=/^#case-(\w+)$/.exec(location.hash),c=m&&meta(m[1]);
   if(c&&gated(c.id)){location.hash="";showGate(c.id);return}
   if(c&&has(c.id)&&isOpen(c)){if(cur!==c.id||!$("app").querySelector(".case")){cur=c.id;pick=null;t0=Date.now();res=S.done[c.id]!==undefined?(S.done[c.id]?"win":"lose"):(S.lockR[c.id]?"retry":null)}view(c.id)}
+  else if(FROM_CITY&&L&&c&&!$("sheet").classList.contains("on")){history.replaceState(null,"",location.pathname+location.search);showPay();return}
   else if(FROM_CITY&&L&&!$("sheet").classList.contains("on")){toCity();return}
   else{cur=null;home()}stats()
 }
