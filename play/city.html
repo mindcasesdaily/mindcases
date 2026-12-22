@@ -74,6 +74,7 @@ input{width:100%;font-family:inherit;font-size:16px;padding:10px 12px;border-rad
 <div class="top">
   <button class="ib" id="back" aria-label="back">←</button>
   <div class="title"><img src="img/logo.png" alt=""><b id="ttl">डिटेक्टिव सिटी</b><span class="demo">DEMO</span></div>
+  <button class="ib" id="bSnd" aria-label="sound">🔊</button>
   <button class="ib" id="bMe" aria-label="profile">👤</button>
   <div class="pill" id="livePill" style="display:none;color:#9ff0b8"></div>
   <div class="pill">🪙 <span id="coins">0</span></div>
@@ -705,14 +706,17 @@ async function loadCases(){
    [name, upgrades, open, plays the app, cases solved] per plot, 0 = empty plot. Cached on the phone so the city works offline. */
 let LIST=[],listBuf=null,listTimer=0,listGot=false;
 const DEMOV=new URLSearchParams(location.search).has('demo');   // ?demo : fill the colony with sample houses on this screen only (testing)
-function listNames(){return LIST.map(e=>Array.isArray(e)?String(e[0]):'')}
+/* my house: the plot the server gave me; until then (or as a guest, or in ?demo) a plot at the end of the colony, on this screen only */
+let LOCALIDX=-1;
+function serverMine(){return SIGNED&&!DEMOV&&typeof C.myHouse==='number'&&Array.isArray(LIST[C.myHouse])}
+function listNames(){const n=LIST.map(e=>Array.isArray(e)?String(e[0]):'');LOCALIDX=-1;if(!serverMine()){LOCALIDX=n.length;n.push(myName())}return n}
 function topFromList(){return LIST.map(e=>Array.isArray(e)&&e[3]&&e[4]>0?[String(e[0]),e[4]]:null).filter(Boolean).sort((a,b)=>b[1]-a[1]).slice(0,10)}
 function cityFromList(list){LIST=list;for(const o of OTHER.values())if(o.g)scene.remove(o.g);OTHER.clear();HBASE.clear();TOP=topFromList();buildColony(listNames());
-  LIST.forEach((e,i)=>{const h=HOUSES[i];if(!Array.isArray(e)||!h)return;h.open=e[2]?1:0;h.app=e[3]?1:0;if(e[1]&&i!==C.myHouse)applyOther(i,e[0],e[1])})}
-function gotList(h){listGot=true;if(DEMOV)return;const js=JSON.stringify(h);if(js!==JSON.stringify(LIST))cityFromList(h);else if(!MY||MY.idx!==C.myHouse){computeMy();applyDecor()}
+  LIST.forEach((e,i)=>{const h=HOUSES[i];if(!Array.isArray(e)||!h)return;h.open=e[2]?1:0;h.app=e[3]?1:0;if(e[1])applyOther(i,e[0],e[1])})}
+function gotList(h){listGot=true;if(DEMOV)return;const js=JSON.stringify(h);if(js!==JSON.stringify(LIST)||LOCALIDX>=0&&serverMine())cityFromList(h)
   try{localStorage.setItem('mc_city_list',js)}catch(e){}}
 async function loadColony(){
-  if(DEMOV){const d=await remote('city.json');const n=(d&&d.houses||[]).slice(0,3000);cityFromList(n.map((x,i)=>[x,i%7===0?'floor2,garden':i%11===0?'gate,plants':'',i%3?1:0,1,i<10?60-i*5:0]));listGot=true;return}
+  if(DEMOV){const d=await remote('city.json');const n=(d&&d.houses||[]).slice(0,3000);cityFromList(n.map((x,i)=>[x,i%7===0?'floor2,garden':i%11===0?'gate,plants':'',i%5?1:0,i%13?1:0,i<10?60-i*5:0]));listGot=true;return}
   let cached=null;try{cached=JSON.parse(localStorage.getItem('mc_city_list')||'null')}catch(e){}
   if(Array.isArray(cached))cityFromList(cached);else buildColony([]);
   /* no live connection after a few seconds (server full or down)? ask for the list once */
@@ -767,7 +771,8 @@ const upP=e=>{ptr.delete(e.pointerId);if(ptr.size<2)pinch0=0;
 cv.addEventListener('pointerup',upP);cv.addEventListener('pointercancel',e=>{ptr.delete(e.pointerId);tapStart=null});
 cv.addEventListener('wheel',e=>{setDist((inRoom?roomDist*3:distT)*(1+e.deltaY*.0012))},{passive:true});
 $('zIn').onclick=()=>setDist((inRoom?roomDist*3:distT)/1.5);$('zOut').onclick=()=>setDist((inRoom?roomDist*3:distT)*1.5);
-const fitDist=()=>{const wx=BOUND.x1-BOUND.x0,wz=BOUND.z1-BOUND.z0;return clamp(Math.max(wx/1.0,wz/(1.0*cam.aspect))*1.05,220,2600)};
+/* whole city on screen: seen almost straight down; screen height = city length (x), width = city width (z); keep room for the top bar and buttons */
+const fitDist=()=>{const wx=BOUND.x1-BOUND.x0,wz=BOUND.z1-BOUND.z0,f=2*Math.tan(cam.fov*Math.PI/360);return clamp(Math.max(wx/(f*.74),wz/(f*cam.aspect*.86)),220,3000)};
 const maxDist=()=>fitDist()*1.15;
 function setDist(d){if(inRoom){roomDist=clamp(d/3,3,RI&&RI.type==='park'?28:16);return}distT=clamp(d,4,maxDist())}
 
@@ -840,6 +845,43 @@ function checkNear(){if(dist>OVER||path.length||inRoom)return;if(skipNear){if(Ma
 function catchSus(){if(nearS&&nearS.id==='sus')return;setTimeout(()=>{if(nearS&&nearS.id==='sus'){dismissed=nearS;hideCard()}},4500);
   if(C.susCaught)return;
   C.susCaught=1;C.sus=DAY;saveC();addCoins(20);setTimeout(()=>{sus.visible=false;q.visible=false},4600);sfx(880);showCard({kind:'msg',id:'sus',title:t('sus'),sub:t('susP')})}
+/* ---------- place sounds: made in code (no sound files, nothing to download, no licences) ---------- */
+const AMB={on:C.snd!==0,kind:'',master:null,bed:[],acc:{},noise:null,vol:1};
+function ambCtx(){try{AC=AC||new AudioContext()}catch(e){return null}if(!AMB.master){AMB.master=AC.createGain();AMB.master.gain.value=0;AMB.master.connect(AC.destination);
+  const n=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;AMB.noise=n}return AC}
+function noiseSrc(){const s=AC.createBufferSource();s.buffer=AMB.noise;s.loop=true;s.start(AC.currentTime+Math.random()*.5);return s}
+/* a steady background: filtered noise (wind, murmur, fan, kettle) */
+function bed(type,freq,q,vol,lfo){const s=noiseSrc(),f=AC.createBiquadFilter(),g=AC.createGain();f.type=type;f.frequency.value=freq;f.Q.value=q;g.gain.value=0;g.gain.linearRampToValueAtTime(vol,AC.currentTime+1.5);
+  s.connect(f).connect(g).connect(AMB.master);let o=null;if(lfo){o=AC.createOscillator();const og=AC.createGain();o.frequency.value=lfo;og.gain.value=vol*.6;o.connect(og).connect(g.gain);o.start()}AMB.bed.push({s,g,o})}
+/* one short sound: a tone or a noise burst */
+function blip(f,dur,vol,wave,glide){const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=wave||'sine';o.frequency.setValueAtTime(f,t);if(glide)o.frequency.exponentialRampToValueAtTime(glide,t+dur);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+dur);o.connect(g).connect(AMB.master);o.start(t);o.stop(t+dur+.05)}
+function burst(type,freq,dur,vol){const t=AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=AMB.noise;f.type=type;f.frequency.value=freq;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0005,t+dur);
+  s.connect(f).connect(g).connect(AMB.master);s.start(t,Math.random());s.stop(t+dur+.05)}
+const AMBS={
+  city:{bed:()=>{bed('lowpass',380,.7,.05,.08)},ev:{cricket:[.35,()=>{const f=4200+Math.random()*900;for(let k=0;k<3;k++)setTimeout(()=>blip(f,.05,.018),k*70)}],horn:[.012,()=>blip(420,.35,.02,'square',400)]}},
+  sky:{bed:()=>{bed('lowpass',300,.6,.06,.05)},ev:{}},
+  park:{bed:()=>{bed('lowpass',420,.7,.045,.1)},ev:{cricket:[.6,()=>{const f=4300+Math.random()*700;for(let k=0;k<3;k++)setTimeout(()=>blip(f,.05,.02),k*65)}],owl:[.02,()=>{blip(380,.35,.03,'sine',340);setTimeout(()=>blip(360,.5,.03,'sine',320),420)}]}},
+  market:{bed:()=>{bed('bandpass',520,.8,.07,.3);bed('bandpass',1100,1.2,.02,.5)},ev:{voice:[1.2,()=>burst('bandpass',300+Math.random()*700,.18,.05)],bell:[.05,()=>{blip(1320,.9,.025,'triangle');blip(1980,.6,.012)}]}},
+  station:{bed:()=>{bed('lowpass',180,.7,.03,0)},ev:{type:[.5,()=>{for(let k=0;k<3+Math.random()*4;k++)setTimeout(()=>burst('highpass',2500,.03,.05),k*(90+Math.random()*60))}],radio:[.06,()=>{burst('highpass',1800,.5,.03);setTimeout(()=>blip(1000,.12,.02,'square'),520)}]}},
+  chai:{bed:()=>{bed('bandpass',3200,2,.015,.15)},ev:{bubble:[1.5,()=>blip(500+Math.random()*500,.08,.02,'sine',200)],cup:[.08,()=>{blip(2400,.25,.02,'triangle');setTimeout(()=>blip(3100,.2,.012,'triangle'),60)}]}},
+  home:{bed:()=>{bed('lowpass',140,.7,.025,0)},ev:{tick:[1,()=>burst('highpass',3000,.02,.04)]},fixed:{tick:1}},
+};
+function ambSet(kind){if(kind===AMB.kind)return;AMB.kind=kind;if(!AC||!AMB.master)return;const t=AC.currentTime;
+  for(const b of AMB.bed){b.g.gain.cancelScheduledValues(t);b.g.gain.setValueAtTime(b.g.gain.value,t);b.g.gain.linearRampToValueAtTime(0,t+1);b.s.stop(t+1.1);if(b.o)b.o.stop(t+1.1)}AMB.bed=[];AMB.acc={};
+  const A=AMBS[kind];if(A&&A.bed)A.bed()}
+function ambKind(){if(inRoom&&RI)return RI.type==='home'?'home':(AMBS[RI.type]?RI.type:'home');return dist>OVER?'sky':'city'}
+let susBeat=0;
+function ambFrame(dt){if(!AC||!AMB.master)return;const want=AMB.on&&!document.hidden?.9*AMB.vol:0;if(Math.abs(AMB.master.gain.value-want)>.001)AMB.master.gain.setTargetAtTime(want,AC.currentTime,.3);
+  if(!AMB.on)return;ambSet(ambKind());const A=AMBS[AMB.kind];if(!A)return;
+  for(const [k,[rate,fn]] of Object.entries(A.ev)){if(A.fixed&&A.fixed[k]){AMB.acc[k]=(AMB.acc[k]||0)+dt;if(AMB.acc[k]>=1/rate){AMB.acc[k]=0;fn()}}else if(Math.random()<rate*dt)fn()}
+  /* swinging: a soft creak at each end */
+  if(inRoom&&sitting&&RI&&RI.sit&&RI.sit.swing){const ph=Math.sin(shareT()*2.2);if(Math.abs(ph)>.97&&!AMB.creak){AMB.creak=1;blip(260,.25,.015,'triangle',200)}else if(Math.abs(ph)<.9)AMB.creak=0}
+  /* the suspect is close: heartbeat, faster and louder as you get nearer */
+  if(!inRoom&&dist<=OVER&&!C.susCaught&&sus.visible){const d=Math.hypot(sus.position.x-P.x,sus.position.z-P.z);if(d<18){susBeat-=dt;if(susBeat<=0){const v=.05*(1-d/18);susBeat=.6+d/18*.7;blip(62,.16,v);setTimeout(()=>blip(55,.18,v*.8),170)}}}}
+function sndBtn(){$('bSnd').textContent=AMB.on?'🔊':'🔇'}
+function ambStart(){if(ambCtx()&&AC.state==='suspended')AC.resume()}
+addEventListener('pointerdown',ambStart,{passive:true});addEventListener('keydown',ambStart);
 let AC;function sfx(f){try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.35);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.36)}catch(e){}}
 
 /* ================= INSIDE PLACES: house, police station, market, park ================= */
@@ -966,7 +1008,7 @@ const HBASE=new Map(),OTHER=new Map();
 C.deco=C.deco||{};let preview=null,DGROUP=null,FIRE=null,myBeam=null,myLab=null,myDoor=null;
 /* every player gets a house: the server will hand out house numbers; for now one is picked from the ID */
 function computeMy(){MY=null;for(const o of [myBeam,myLab,myDoor])if(o)scene.remove(o);{const bi=BIGLABELS.indexOf(myLab);if(bi>=0)BIGLABELS.splice(bi,1);const di=DOORS.indexOf(myDoor);if(di>=0)DOORS.splice(di,1)}myBeam=myLab=myDoor=null;
-  const i=C.myHouse;if(!SIGNED||typeof i!=='number'||!HOUSES[i]||HOUSES[i].empty)return;
+  const i=serverMine()?C.myHouse:LOCALIDX;if(i<0||!HOUSES[i]||HOUSES[i].empty)return;
   const h=HOUSES[i];if(h.name!==myName()){NAME2IDX.delete(h.name.toLowerCase());h.name=myName();NAME2IDX.set(h.name.toLowerCase(),i)}h.idx=i;h.open=C.open?1:0;h.app=1;MY=h;
   for(const o of [myBeam,myLab,myDoor])if(o)scene.remove(o);const bi=BIGLABELS.indexOf(myLab);if(bi>=0)BIGLABELS.splice(bi,1);const di=DOORS.indexOf(myDoor);if(di>=0)DOORS.splice(di,1);
   myBeam=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.3,160,16,1,true),new THREE.MeshBasicMaterial({color:0x4fc3ff,transparent:true,opacity:.28,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));myBeam.position.set(h.x,80,h.z);scene.add(myBeam);
@@ -1038,7 +1080,7 @@ function openShop(tab){if(tab)shTab=tab;$('shT').textContent=t('shT');$('ovShop'
       else{b.className='paid';b.textContent='💎 ₹'+d.r+' · '+t('tryIt');b.onclick=()=>{tryRide={k:d.k,until:Date.now()+20000};updateRide();closeOv();if(inRoom)leaveRoom();toast(t('paidDemo',{n:d.r}),4000);setTimeout(updateRide,20300)}}
       shopRow(d.e,t('r_'+d.k),t('r_'+d.k+'S'),b)}}
   else{$('shP').textContent=MY?t('shP'):t(SIGNED?'houseWait':'guestHouse');
-    if(MY){const b=document.createElement('button');if(!C.open)b.className='own';b.textContent=t(C.open?'openNow':'closedNow');b.onclick=()=>{setOpen(C.open?0:1);openShop('home')};shopRow(C.open?'🔓':'🔒',t('guestsT'),t('guestsS'),b)}
+    if(MY&&SIGNED){const b=document.createElement('button');if(!C.open)b.className='own';b.textContent=t(C.open?'openNow':'closedNow');b.onclick=()=>{setOpen(C.open?0:1);openShop('home')};shopRow(C.open?'🔓':'🔒',t('guestsT'),t('guestsS'),b)}
     if(MY)for(const d of DECO){const b=document.createElement('button');
       if(C.deco[d.k]&&d.k==='paint'){b.textContent=t('repaint');b.onclick=()=>{C.paint=((C.paint||0)+1)%PAINT.length;saveC();applyDecor();sfx(990)}}
       else if(C.deco[d.k]){b.className='own';b.textContent=t('own')}
@@ -1056,7 +1098,7 @@ function openMe(){avSel=C.av||'m';$('avM').classList.toggle('on',avSel==='m');$(
   $('meId').textContent='@'+myName();$('meGuest').textContent=SIGNED?'':t('meGuest');$('meSign').style.display=SIGNED?'none':'block';$('meIgP').textContent=t('meIgP',{c:IGCODE});$('ovMe').classList.add('on')}
 $('avM').onclick=()=>{avSel='m';$('avM').classList.add('on');$('avF').classList.remove('on')};
 $('avF').onclick=()=>{avSel='f';$('avF').classList.add('on');$('avM').classList.remove('on')};
-$('meX').onclick=closeOv;$('oY').onclick=()=>setOpen(1);$('oN').onclick=()=>setOpen(0);$('bMe').onclick=openMe;$('meSign').onclick=()=>{savePos();location.href='index.html'};
+$('meX').onclick=closeOv;sndBtn();$('bSnd').onclick=()=>{AMB.on=!AMB.on;C.snd=AMB.on?1:0;saveC();sndBtn();ambStart();toast(AMB.on?'🔊':'🔇',900)};$('oY').onclick=()=>setOpen(1);$('oN').onclick=()=>setOpen(0);$('bMe').onclick=openMe;$('meSign').onclick=()=>{savePos();location.href='index.html'};
 $('meIg').onclick=()=>{try{navigator.clipboard.writeText(IGCODE)}catch(e){}window.open('https://ig.me/m/mindcasesdaily','_blank')};
 $('meGo').onclick=()=>{const ch=avSel!==(C.av||'m');C.av=avSel;saveC();if(ch){setAvatar();setMeLabel()}closeOv()};
 
@@ -1106,7 +1148,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05),T=clock.elapsedTime;
   player.rotation.y+=((P.yaw-player.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(1,dt*12);
   const sw=rideG?0:Math.sin(P.walk)*.5*((vx||vz)?1:0);player.userData.legL.rotation.x=rideG?-1.3:sw;player.userData.legR.rotation.x=rideG?-1.3:-sw;
   /* camera */
-  const k=clamp((dist-14)/90,0,1),pitch=camPitch+(1.38-camPitch)*k*k*(3-2*k);
+  const k=clamp((dist-14)/90,0,1),pitch=camPitch+(1.5-camPitch)*k*k*(3-2*k);
   const tx=over?V.x:P.x,tz=over?V.z:P.z;
   let hz=Math.cos(pitch)*dist,cx=tx+Math.sin(camYaw)*hz,cz=tz+Math.cos(camYaw)*hz,cy=1.6+Math.sin(pitch)*dist;
   if(!over){if(path.length&&(vx||vz)){const want=Math.atan2(-vx,-vz);camYaw+=((want-camYaw+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(1,dt*2)}
@@ -1114,6 +1156,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05),T=clock.elapsedTime;
   else updateXray(null);
   if(intro){const e0=Math.min(1,(performance.now()-intro)/3500),e=1-Math.pow(1-e0,3);cx=cx*e+(1-e)*(-90);cz=cz*e+(1-e)*120;cy=cy*e+(1-e)*120;if(e0>=1)intro=0}
   cam.position.set(cx,cy,cz);cam.lookAt(tx,1.6,tz);
+  for(const m of MTN)m.visible=dist<OVER*2.5;   // mountains are for street level; from above they would cover the city
   HEMI.intensity=1.15+k*1.1;scene.fog.near=40+dist*.9;scene.fog.far=150+dist*2.6;
   /* animation */
   if(window.__siren){const on=Math.floor(T*3)%2;window.__siren[0].material.color.set(on?0xff3344:0x401014);window.__siren[1].material.color.set(on?0x10183a:0x3377ff)}
@@ -1144,7 +1187,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05),T=clock.elapsedTime;
   /* hide name signs that are right in front of the camera */
   const cp=cam.position;for(const sp of POOL)if(sp.visible&&sp.position.distanceTo(cp)<7)sp.visible=false;
   for(const f of FLAGS)if(!f.userData.flag&&f.visible&&f.position.distanceTo(cp)<8)f.visible=false;
-  checkNear();
+  checkNear();ambFrame(dt);
   renderer.render(scene,cam);requestAnimationFrame(frame)}
 function roomFrame(dt,T){let mx=joy.x,mz=joy.y;if(keys.w||keys.arrowup)mz=-1;if(keys.s||keys.arrowdown)mz=1;if(keys.a||keys.arrowleft)mx=-1;if(keys.d||keys.arrowright)mx=1;
   J.style.display=sitting?'none':'block';const b=RI.b,moving=!sitting&&(mx||mz);
@@ -1172,7 +1215,7 @@ function roomFrame(dt,T){let mx=joy.x,mz=joy.y;if(keys.w||keys.arrowup)mz=-1;if(
     const left=Math.ceil((PG.end-performance.now())/1000);$('roomT').textContent=t('gameOn',{s:Math.max(0,left),n:PG.got});if(left<=0||PG.got>=6)endParkGame()}
   const out=RI.type==='park',pt=roomPitch,hz=Math.cos(pt)*roomDist,tx=out?RP.x:RP.x*.5,tz=out?pz:RP.z*.3;
   cam.position.set(tx+Math.sin(roomYaw)*hz,1.6+Math.sin(pt)*roomDist,tz+Math.cos(roomYaw)*hz);cam.lookAt(out?RP.x:RP.x*.6,1.2,out?pz:RP.z*.6-.4);
-  liveFrame(dt);renderer.render(room,cam)}
+  liveFrame(dt);ambFrame(dt);renderer.render(room,cam)}
 /* ---------- live players (free Cloudflare server; city keeps working if it is down or full) ---------- */
 const LIVE_URL=(location.port==='8766'&&new URLSearchParams(location.search).get('live'))||'wss://mindcases-live.mindcases.workers.dev/ws';   // free Cloudflare Workers server (live-server/)
 const LIVE_HTTP=LIVE_URL.replace(/^ws/,'http').replace(/\/ws$/,'');
@@ -1279,7 +1322,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)clock.getD
 setupVehicles();
 Promise.all([loadCases(),loadColony()]).finally(()=>{$('load').style.display='none';if(!C.seen){C.seen=1;saveC();$('ovHelp').classList.add('on')}});
 requestAnimationFrame(frame);
-window.__city={OTHER,HOUSESF:()=>HOUSES,MYF:()=>MY,applyDecor,houseShape,openShop,C,roomKey,mySeat,liveHere,shareT,sitState:()=>({sitting,sitMode,mySwing,mySaw}),liveState:()=>liveState,HIDN:()=>HID.size,ghostOn:()=>ghostPairs.some(([,g])=>g.visible),setYaw:v=>{camYaw=v},SPOTS,updateRide,walkable,camLiftV:()=>camLift,RP,enterPlace,leaveRoom,PGs:()=>PG,RI:()=>RI,DOORS,MYID,BTYPE:()=>BTYPE,openShop,openMe,MYH:()=>MY,TOPL:()=>TOP,FLAGS:()=>FLAGS,collide,inCol,P,V,goTo,landAt,SPOTS,HOUSES,COINS,VEH,WALKERS,status,DAILY,meta,titles,near:()=>nearS,dist:()=>dist,setDist,room:()=>inRoom,enterRoom,leaveRoom,COINSPOTS,SUSSPOTS};
+window.__city={AMB,ambKind,stopAuto,OTHER,HOUSESF:()=>HOUSES,MYF:()=>MY,applyDecor,houseShape,openShop,C,roomKey,mySeat,liveHere,shareT,sitState:()=>({sitting,sitMode,mySwing,mySaw}),liveState:()=>liveState,HIDN:()=>HID.size,ghostOn:()=>ghostPairs.some(([,g])=>g.visible),setYaw:v=>{camYaw=v},SPOTS,updateRide,walkable,camLiftV:()=>camLift,RP,enterPlace,leaveRoom,PGs:()=>PG,RI:()=>RI,DOORS,MYID,BTYPE:()=>BTYPE,openShop,openMe,MYH:()=>MY,TOPL:()=>TOP,FLAGS:()=>FLAGS,collide,inCol,P,V,goTo,landAt,SPOTS,HOUSES,COINS,VEH,WALKERS,status,DAILY,meta,titles,near:()=>nearS,dist:()=>dist,setDist,room:()=>inRoom,enterRoom,leaveRoom,COINSPOTS,SUSSPOTS};
 </script>
 </body>
 </html>
