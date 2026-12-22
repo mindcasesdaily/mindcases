@@ -119,6 +119,12 @@ input{width:100%;font-family:inherit;font-size:16px;padding:10px 12px;border-rad
   <p class="small" id="iDemo"></p>
 </div></div>
 
+<div class="ov" id="ovOpen"><div class="box">
+  <h2 id="oT"></h2><p id="oP"></p>
+  <button class="go" id="oY" style="width:100%;margin-top:10px"></button>
+  <button class="go" id="oN" style="width:100%;margin-top:8px;background:#2a3060;color:#fff"></button>
+</div></div>
+
 <div class="ov" id="ovMe"><div class="box">
   <h2 id="meT"></h2>
   <p id="meP"></p>
@@ -158,7 +164,7 @@ const readS=()=>{try{return JSON.parse(localStorage.getItem(SAVE))||{}}catch(e){
 let S=readS();
 let C={};try{C=JSON.parse(localStorage.getItem(CSAVE))||{}}catch(e){}
 C.got=C.got||{};
-const saveC=()=>{try{localStorage.setItem(CSAVE,JSON.stringify(C));const s0=readS();s0.cityBuy={deco:C.deco||{},own:C.own||{},rides:C.rides||{},paint:C.paint,sus:C.susCaught?1:0};localStorage.setItem(SAVE,JSON.stringify(s0))}catch(e){}};
+const saveC=()=>{try{localStorage.setItem(CSAVE,JSON.stringify(C));const s0=readS();s0.cityBuy={deco:C.deco||{},own:C.own||{},rides:C.rides||{},paint:C.paint,sus:C.susCaught?1:0,open:C.open};localStorage.setItem(SAVE,JSON.stringify(s0))}catch(e){}};
 /* who am I: Google sign-in from the main game, else a guest number on this phone */
 let MEU=null;try{MEU=JSON.parse(localStorage.getItem('mc_user')||'null')}catch(e){}
 if(!C.gid){C.gid=String(1000+Math.floor(Math.random()*9000));saveC()}
@@ -169,7 +175,7 @@ const myName=()=>C.igOk||MYID;          // Instagram name only after we verify i
 const LOOK=[{k:'red',e:'🧥',c:150,coat:0xc0392b},{k:'blue',e:'🧥',c:150,coat:0x2f5a9a},{k:'white',e:'🥼',c:200,coat:0xe8e4da},{k:'hat',e:'🎩',c:300,hat:0xd6a740},{k:'royal',e:'👑',r:29,coat:0x6a2fa0,hat:0xd6a740}];
 const LOOK_BY=Object.fromEntries(LOOK.map(x=>[x.k,x]));let tryLook=null;
 C.wear=C.wear||[];C.own=C.own||{};C.rides=C.rides||{};
-{const cb=readS().cityBuy;if(cb){C.own=Object.assign({},cb.own,C.own);C.rides=Object.assign({},cb.rides,C.rides);C.deco=Object.assign({},cb.deco,C.deco||{});if(C.paint===undefined&&cb.paint!==undefined)C.paint=cb.paint;if(cb.sus)C.susCaught=1}}
+{const cb=readS().cityBuy;if(cb){C.own=Object.assign({},cb.own,C.own);C.rides=Object.assign({},cb.rides,C.rides);C.deco=Object.assign({},cb.deco,C.deco||{});if(C.paint===undefined&&cb.paint!==undefined)C.paint=cb.paint;if(cb.sus)C.susCaught=1;if(C.open===undefined&&cb.open!==undefined)C.open=cb.open}}
 if(C.sus!==undefined)C.susCaught=1;   // caught before this update = caught for good
 const RIDES=[{k:'scooter',e:'🛵',c:1500,sp:15,col:0xff7aa8},{k:'bike',e:'🏍️',c:2500,sp:19,col:0xd9472b},{k:'jeep',e:'🚙',c:4000,sp:18,col:0x3f6b3a},{k:'sports',e:'🏎️',c:6000,sp:25,col:0xe8392b},{k:'royal',e:'🚘',r:99,sp:25,col:0xd6a740}];
 const RIDE_BY=Object.fromEntries(RIDES.map(x=>[x.k,x]));let tryRide=null;
@@ -185,7 +191,7 @@ hi:{title:'डिटेक्टिव सिटी',all:'पूरा शहर
  i3:'🔍 चमकते निशान वाले घर में केस है। 📅 सुनहरी रोशनी वाला घर आज का केस है, तीर रास्ता दिखाता है।',
  i4:'🏡 नदी के पार फ़ॉलोअर्स कॉलोनी है: हर घर पर एक फ़ॉलोअर का नाम। घर के अंदर जाकर बैठ भी सकते हो!',
  i5:'🪙 इस हफ़्ते 5 सिक्के छुपे हैं, और एक ❓ संदिग्ध कहीं छुपा है: पकड़ लो! गाड़ियों से बचकर चलो, वो आपके लिए रुकेंगी।',
- start:'चलो शुरू करें 🚀',demo:'यह डेमो है: कॉलोनी में अभी नमूना नाम हैं। नाम और घर इंटरनेट से आते हैं, ऐप का साइज़ नहीं बढ़ता।',
+ start:'चलो शुरू करें 🚀',demo:'हर खिलाड़ी का अपना एक घर, उसके नाम के साथ। घर इंटरनेट से आते हैं, ऐप का साइज़ नहीं बढ़ता।',
  enter:'▶ अंदर जाओ',solved:'✅ सुलझ गया',locked:'🔒 बंद',
  daily:'📅 आज का केस',haveli:'🏚️ पुरानी हवेली',alley:'🩸 अँधेरी गली',pro:'⭐ Pro टावर',station:'🚓 पुलिस थाना',lane:'🔍 केस गली',colony:'🏡 फ़ॉलोअर्स कॉलोनी',park:'🌳 पार्क',chai:'☕ चाय की टपरी',river:'🌊 नदी',bridge:'🌉 पुल',market:'🛍️ बाज़ार',
  easy:'आसान',medium:'मीडियम',hard:'कठिन',houses:'{n} घर',
@@ -197,10 +203,13 @@ hi:{title:'डिटेक्टिव सिटी',all:'पूरा शहर
  hint:'▶ विज्ञापन देखो: सिक्के कहाँ हैं?',hintAd:'डेमो: असली ऐप में यहाँ विज्ञापन चलेगा।',hintOn:'💡 सिक्कों पर 30 सेकंड तक रोशनी है, ऊपर से देखो!',
  zoomTip:'🌆 पूरा शहर: खींचकर घूमो · कहीं छुओ तो वहाँ उतरोगे',
  houseT:'🏠 फ़ॉलोअर्स कॉलोनी',houseP:'अपना Instagram नाम लिखो और अपना घर ढूँढो।',find:'🔎 ढूँढो',
- notFound:'यह नाम अभी शहर में नहीं है। नीचे देखो घर कैसे मिलेगा।',sample:'डेमो में नमूना नाम हैं, जैसे: ',
+ notFound:'यह नाम अभी शहर में नहीं है। नीचे देखो घर कैसे मिलेगा।',sample:'किसी खिलाड़ी का नाम लिखो, जैसे: ',
  getHouse:'घर कैसे मिलेगा? @mindcasesdaily को फ़ॉलो करो और रील पर "मेरा घर" कमेंट करो। अगले अपडेट में आपका घर यहाँ होगा।',
  insta:'📸 Instagram खोलो',
- yourHouse:'🏠 @{n} का घर',yourHouseP:'अंदर जाकर देखो, सोफ़े पर बैठो, स्क्रीनशॉट लो! (नमूना नाम)',goIn:'🚪 अंदर जाओ',
+ yourHouse:'🏠 @{n} का घर',yourHouseP:'🔓 मालिक ने घर सबके लिए खुला रखा है। अंदर जाकर देखो, सोफ़े पर बैठो!',goIn:'🚪 अंदर जाओ',closedP:'🔒 मालिक ने घर बंद रखा है। बाहर से देखो!',notAppP:'🔒 @{n} अभी ऐप पर नहीं है, इसलिए घर बंद है।',
+ openQT:'🏡 आपका अपना घर तैयार है!',openQP:'क्या दूसरे खिलाड़ी आपके घर के अंदर आ सकते हैं? बाद में बाज़ार → घर सजाओ में बदल सकते हो।',openYes:'🔓 हाँ, सबके लिए खुला',openNo:'🔒 नहीं, बंद रखो',
+ guestsT:'मेहमान',guestsS:'दूसरे खिलाड़ी आपके घर के अंदर आ सकते हैं या नहीं',openNow:'🔓 खुला · बदलो',closedNow:'🔒 बंद · बदलो',openSet:'🔓 अब कोई भी आपके घर के अंदर आ सकता है',closedSet:'🔒 आपका घर अब मेहमानों के लिए बंद है',
+ guestHouse:'🏠 अपना घर पाने के लिए साइन इन करो। हर खिलाड़ी को अपना एक घर मिलता है।',houseWait:'🏠 आपका घर बन रहा है… इंटरनेट चालू रखो',
  sit:'🛋️ बैठो',stand:'🧍 खड़े हो',out:'🚪 बाहर',roomOf:'@{n} का घर',
  mapT:'🧭 कहाँ जाना है?',noGL:'यह फ़ोन 3D नहीं चला पा रहा।',
  packP:'मर्डर मिस्ट्री पैक (6 केस)',proP:'सिर्फ़ Pro जासूसों के लिए',
@@ -236,7 +245,7 @@ en:{title:'Detective City',all:'Whole city',street:'Go down',map:'Where to',hous
  i3:'🔍 Houses with a glowing sign hide cases. 📅 The golden-light house is today\'s case; the arrow shows the way.',
  i4:'🏡 Across the river is the Followers Colony: every house carries a follower\'s name. Go inside and sit down!',
  i5:'🪙 5 coins are hidden this week, and a ❓ suspect is hiding somewhere: catch him! Cars stop for you.',
- start:'Let\'s go 🚀',demo:'This is a demo: the colony has sample names. Names and houses load from the internet, so the app stays small.',
+ start:'Let\'s go 🚀',demo:'Every player has one house with their name on it. Houses load from the internet, so the app stays small.',
  enter:'▶ Go inside',solved:'✅ Solved',locked:'🔒 Locked',
  daily:'📅 Case of the day',haveli:'🏚️ Old Haveli',alley:'🩸 Dark Alley',pro:'⭐ Pro Tower',station:'🚓 Police Station',lane:'🔍 Case Lane',colony:'🏡 Followers Colony',park:'🌳 Park',chai:'☕ Chai stall',river:'🌊 River',bridge:'🌉 Bridge',market:'🛍️ Market',
  easy:'Easy',medium:'Medium',hard:'Hard',houses:'{n} houses',
@@ -248,10 +257,13 @@ en:{title:'Detective City',all:'Whole city',street:'Go down',map:'Where to',hous
  hint:'▶ Watch an ad: where are the coins?',hintAd:'Demo: the real app plays an ad here.',hintOn:'💡 Coins glow for 30 seconds, look from above!',
  zoomTip:'🌆 Whole city: drag to move · tap anywhere to land there',
  houseT:'🏠 Followers Colony',houseP:'Type your Instagram name to find your house.',find:'🔎 Find',
- notFound:'This name isn\'t in the city yet. See below how to get a house.',sample:'The demo has sample names, like: ',
+ notFound:'This name isn\'t in the city yet. See below how to get a house.',sample:'Type a player\'s name, like: ',
  getHouse:'How to get a house? Follow @mindcasesdaily and comment "my house" on the reel. Your house appears in the next update.',
  insta:'📸 Open Instagram',
- yourHouse:'🏠 @{n}\'s house',yourHouseP:'Go inside, sit on the sofa, take a screenshot! (sample name)',goIn:'🚪 Go inside',
+ yourHouse:'🏠 @{n}\'s house',yourHouseP:'🔓 The owner keeps this house open. Go inside and sit on the sofa!',goIn:'🚪 Go inside',closedP:'🔒 The owner keeps this house closed. Look from outside!',notAppP:'🔒 @{n} is not on the app yet, so the house is closed.',
+ openQT:'🏡 Your own house is ready!',openQP:'Can other players come inside your house? You can change this later in Market → Decorate.',openYes:'🔓 Yes, open to all',openNo:'🔒 No, keep it closed',
+ guestsT:'Visitors',guestsS:'Whether other players can come inside your house',openNow:'🔓 Open · change',closedNow:'🔒 Closed · change',openSet:'🔓 Anyone can now come inside your house',closedSet:'🔒 Your house is now closed to visitors',
+ guestHouse:'🏠 Sign in to get your house. Every player gets one house of their own.',houseWait:'🏠 Your house is being built… keep the internet on',
  sit:'🛋️ Sit',stand:'🧍 Stand up',out:'🚪 Exit',roomOf:'@{n}\'s house',
  mapT:'🧭 Where to?',noGL:'This phone can\'t run 3D.',
  packP:'Murder Mystery pack (6 cases)',proP:'Only for Pro detectives',
@@ -513,8 +525,10 @@ function buildColony(names){
   const ROOFC=[0x7a3b2e,0x3b4a7a,0x2f5a3a,0x6a2f5a,0x5a4a2a];const TP=[];
   for(let b=0;b<nb;b++){const [cx,cz]=bc2(b),ty=BTYPE[b];
     if(ty==='h'){TP.push([cx-2.2,cz],[cx+2.2,cz],[cx+8.3,cz]);
-      for(let s2=0;s2<PER;s2++){const k=BSTART[b]+s2;if(k>=n)break;const nm=names[k],hh=hash(nm);
+      for(let s2=0;s2<PER;s2++){const k=BSTART[b]+s2;if(k>=n)break;const nm=names[k],hh=hash(nm||'');
         const a=s2%4,row=Math.floor(s2/4),x=cx-6.6+a*4.4,face=row?1:-1,z=cz+face*4.6,h=2.6+(hh%4)*.7,w=3.4,d=3.6;
+        if(!nm){o.rotation.set(0,0,0);o.scale.set(0,0,0);o.position.set(x,-50,z);o.updateMatrix();walls.setMatrixAt(k,o.matrix);roofs.setMatrixAt(k,o.matrix);doors.setMatrixAt(k,o.matrix);walls.setColorAt(k,col.setHex(0));roofs.setColorAt(k,col.setHex(0));
+          HOUSES.push({name:'',empty:1,x,z,face,top:0,door:{x,z:z+face*(d/2+1.4)}});continue}
         o.rotation.set(0,0,0);o.scale.set(w,h,d);o.position.set(x,.3+h/2,z);o.updateMatrix();walls.setMatrixAt(k,o.matrix);walls.setColorAt(k,col.setHex(HOUSECOL[hh%HOUSECOL.length]));
         o.scale.set(w*1.05,1.6,d*1.05);o.position.set(x,.3+h+.8,z);o.updateMatrix();roofs.setMatrixAt(k,o.matrix);roofs.setColorAt(k,col.setHex(ROOFC[hash(nm+'r')%ROOFC.length]));
         o.scale.set(1,1,1);o.position.set(x,1.1,z+face*(d/2+.04));o.updateMatrix();doors.setMatrixAt(k,o.matrix);
@@ -527,7 +541,7 @@ function buildColony(names){
     else if(ty==='hill'){const hl=new THREE.Mesh(new THREE.SphereGeometry(8.5,16,10),M(0x2f6a35));hl.scale.set(1,.6,1);hl.position.set(cx,0,cz);add(hl);addCol(cx,cz,15,15,6,CGRID);TP.push([cx,cz-.5])}
     else if(ty==='ground'){for(const sx of [-1,1]){const gp=new THREE.Group();box(.15,1.6,.15,M(0xffffff),0,.8,-1.4,gp);box(.15,1.6,.15,M(0xffffff),0,.8,1.4,gp);box(.15,.15,2.95,M(0xffffff),0,1.6,0,gp);gp.position.set(cx+sx*7.5,.3,cz);add(gp)}
       const pitch=new THREE.Mesh(new THREE.PlaneGeometry(3,10),M(0xb5a26a));pitch.rotation.x=-Math.PI/2;pitch.position.set(cx,.33,cz);add(pitch)}}
-  walls.instanceColor.needsUpdate=true;roofs.instanceColor.needsUpdate=true;WALLS=walls;NAME2IDX=new Map(names.map((x,i)=>[x.toLowerCase(),i]));
+  walls.instanceColor.needsUpdate=true;roofs.instanceColor.needsUpdate=true;WALLS=walls;NAME2IDX=new Map(names.map((x,i)=>[String(x||'').toLowerCase(),i]).filter(e=>e[0]));
   add(walls);add(roofs);add(doors);
   /* trees in yards, parks and on hills */
   {const tr=new THREE.InstancedMesh(new THREE.CylinderGeometry(.18,.25,1.4,6),M(0x5a3a22),TP.length),tp=new THREE.InstancedMesh(new THREE.ConeGeometry(1.2,2.8,7),M(0x1f5a2e),TP.length);
@@ -687,13 +701,20 @@ async function loadCases(){
   for(const x of Object.values(meta))if(x.daily){const at=Date.parse(x.daily+'T13:30:00Z');if(at<=now&&(!best||at>best.at))best={id:x.id,at}}
   if(best)DAILY.id=best.id;
   refreshSigns()}
+/* every house belongs to one real player (or an Instagram follower we added). The list comes from the free live server:
+   [name, upgrades, open, plays the app, cases solved] per plot, 0 = empty plot. Cached on the phone so the city works offline. */
+let LIST=[],listBuf=null,listTimer=0,listGot=false;
+function listNames(){return LIST.map(e=>Array.isArray(e)?String(e[0]):'')}
+function topFromList(){return LIST.map(e=>Array.isArray(e)&&e[3]&&e[4]>0?[String(e[0]),e[4]]:null).filter(Boolean).sort((a,b)=>b[1]-a[1]).slice(0,10)}
+function cityFromList(list){LIST=list;for(const o of OTHER.values())if(o.g)scene.remove(o.g);OTHER.clear();HBASE.clear();TOP=topFromList();buildColony(listNames());
+  LIST.forEach((e,i)=>{const h=HOUSES[i];if(!Array.isArray(e)||!h)return;h.open=e[2]?1:0;h.app=e[3]?1:0;if(e[1]&&i!==C.myHouse)applyOther(i,e[0],e[1])})}
+function gotList(h){listGot=true;const js=JSON.stringify(h);if(js!==JSON.stringify(LIST))cityFromList(h);else if(!MY||MY.idx!==C.myHouse){computeMy();applyDecor()}
+  try{localStorage.setItem('mc_city_list',js)}catch(e){}}
 async function loadColony(){
-  /* cached copy first (works offline), then the latest list from GitHub */
-  let cached=null;try{cached=JSON.parse(localStorage.getItem('mc_city_houses')||'null')}catch(e){}
-  if(cached&&cached.houses){TOP=cached.top||[];buildColony(cached.houses)}
-  const d=await remote('city.json');
-  if(d&&d.houses){const same=cached&&JSON.stringify(cached.houses)===JSON.stringify(d.houses);TOP=d.top||[];if(!same)buildColony(d.houses);else buildFlags();try{localStorage.setItem('mc_city_houses',JSON.stringify(d))}catch(e){}}
-  else if(!cached){buildColony([]);toast(t('netErr'))}}
+  let cached=null;try{cached=JSON.parse(localStorage.getItem('mc_city_list')||'null')}catch(e){}
+  if(Array.isArray(cached))cityFromList(cached);else buildColony([]);
+  /* no live connection after a few seconds (server full or down)? ask for the list once */
+  setTimeout(async()=>{if(listGot)return;try{const r=await fetch(LIVE_HTTP+'/houses',{cache:'no-store'});const d=await r.json();if(!listGot&&Array.isArray(d.h))gotList(d.h)}catch(e){if(!LIST.length)toast(t('netErr'))}},6000)}
 function status(id){S=readS();if(S.done&&S.done[id])return 'done';
   if(id==='m1'&&!(S.packs&&S.packs.murder)&&!S.pro)return 'lock';if(id==='p1'&&!S.pro)return 'lock';return 'open'}
 function refreshSigns(){
@@ -711,7 +732,7 @@ function nameTex(n){let tx=TEXC.get(n);if(tx){TEXC.delete(n);TEXC.set(n,tx);retu
 function housesNear(x,z,r){const out=[];if(!HOUSES.length||x<CX0-r)return out;
   const ci0=Math.floor((x-r-CX0)/CP),ci1=Math.floor((x+r-CX0)/CP),cj0=Math.floor((z-r-CZ0)/CP),cj1=Math.floor((z+r-CZ0)/CP);
   for(let ci=Math.max(0,ci0);ci<=Math.min(COL_COLS-1,ci1);ci++)for(let cj=Math.max(0,cj0);cj<=Math.min(COL_ROWS-1,cj1);cj++){const b=ci*COL_ROWS+cj,st=BSTART[b];if(st===undefined||st<0)continue;
-    for(let s=0;s<PER;s++){const h=HOUSES[st+s];if(h&&Math.hypot(h.x-x,h.z-z)<r)out.push(h)}}return out}
+    for(let s=0;s<PER;s++){const h=HOUSES[st+s];if(h&&!h.empty&&Math.hypot(h.x-x,h.z-z)<r)out.push(h)}}return out}
 let labT=0;function updateLabels(cx,cz,show){for(const s of POOL)s.visible=false;if(!show)return;
   const hs=housesNear(cx,cz,30).sort((a,b)=>Math.hypot(a.x-cx,a.z-cz)-Math.hypot(b.x-cx,b.z-cz)).slice(0,POOL.length);
   hs.forEach((h,i)=>{const s=POOL[i];s.material.map=nameTex(h.name);s.material.needsUpdate=true;s.position.set(h.x,h.top+1,h.z);s.visible=true})}
@@ -799,7 +820,7 @@ function showCard(s){nearS=s;let T='',Pp='',btn=t('enter'),act=null,b2=null;
   else if(s.kind==='chai'){T=t('chaiT');const done=C.chai===DAY;Pp=done?t('chaiDone'):t('chaiP');btn=done?null:t('chaiGo');
     act=()=>{C.chai=DAY;saveC();addCoins(5);sfx(990);const ls=t('chaiLines');showCard({kind:'msg',id:'chai',title:'☕ +5 🪙',sub:ls[DAY%ls.length]})}}
   else if(s.kind==='fhouse'){const mine=s.h===MY;T=mine?t('myHouse')+' · @'+s.h.name:t('yourHouse',{n:s.h.name});
-    Pp=mine?t('myHouseP')+(SIGNED?'':' '+t('myHouseGuest')):t('yourHouseP');btn='🚪 '+t('goInShort');act=()=>enterRoom(s.h);
+    Pp=mine?t('myHouseP')+(SIGNED?'':' '+t('myHouseGuest')):t('yourHouseP');btn='🚪 '+t('goInShort');act=()=>enterRoom(s.h);if(!mine&&!s.h.open){Pp=s.h.app?t('closedP'):t('notAppP',{n:s.h.name});btn=null}
     if(mine)b2={l:t('decorate'),f:()=>openShop('home')}}
   else{T=s.title;Pp=s.sub;btn=null}
   $('cT').textContent=T;$('cP').textContent=Pp;$('cGo').style.display=btn?'block':'none';$('cGo').textContent=btn||'';$('cGo').onclick=act;
@@ -942,9 +963,9 @@ const PAINT=[0xf2a65a,0x7fb3d5,0xa3d9a5,0xf7c6d9,0xd9c2f0,0xfff3d6,0xe06666,0x9e
 const HBASE=new Map(),OTHER=new Map();
 C.deco=C.deco||{};let preview=null,DGROUP=null,FIRE=null,myBeam=null,myLab=null,myDoor=null;
 /* every player gets a house: the server will hand out house numbers; for now one is picked from the ID */
-function computeMy(){MY=null;if(!HOUSES.length)return;const top=new Set(TOP.map(x=>String(x[0]).toLowerCase()));
-  let i=hash(SIGNED?MEU.uid:'g'+C.gid)%HOUSES.length,k=0;while(top.has(HOUSES[i].name.toLowerCase())&&k++<30)i=(i+1)%HOUSES.length;
-  const h=HOUSES[i];NAME2IDX.delete(h.name.toLowerCase());h.name=myName();NAME2IDX.set(h.name.toLowerCase(),i);h.idx=i;MY=h;
+function computeMy(){MY=null;for(const o of [myBeam,myLab,myDoor])if(o)scene.remove(o);{const bi=BIGLABELS.indexOf(myLab);if(bi>=0)BIGLABELS.splice(bi,1);const di=DOORS.indexOf(myDoor);if(di>=0)DOORS.splice(di,1)}myBeam=myLab=myDoor=null;
+  const i=C.myHouse;if(!SIGNED||typeof i!=='number'||!HOUSES[i]||HOUSES[i].empty)return;
+  const h=HOUSES[i];if(h.name!==myName()){NAME2IDX.delete(h.name.toLowerCase());h.name=myName();NAME2IDX.set(h.name.toLowerCase(),i)}h.idx=i;h.open=C.open?1:0;h.app=1;MY=h;
   for(const o of [myBeam,myLab,myDoor])if(o)scene.remove(o);const bi=BIGLABELS.indexOf(myLab);if(bi>=0)BIGLABELS.splice(bi,1);const di=DOORS.indexOf(myDoor);if(di>=0)DOORS.splice(di,1);
   myBeam=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.3,160,16,1,true),new THREE.MeshBasicMaterial({color:0x4fc3ff,transparent:true,opacity:.28,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));myBeam.position.set(h.x,80,h.z);scene.add(myBeam);
   myLab=labelSprite(t('myHouse'),{w:5,fg:'#001a33',bg:'rgba(122,208,255,.97)',border:'#fff'});myLab.material.fog=false;myLab.position.set(h.x,h.top+3.6,h.z);BIGLABELS.push(myLab);
@@ -1014,7 +1035,8 @@ function openShop(tab){if(tab)shTab=tab;$('shT').textContent=t('shT');$('ovShop'
       else if(d.c){b.textContent=t('buy',{n:d.c.toLocaleString('en-IN')});b.onclick=()=>{S=readS();if((S.coins||0)<d.c){toast(t('noCoins'));return}addCoins(-d.c);C.rides[d.k]=1;C.riding=d.k;C.lastRide=d.k;saveC();updateRide();sfx(1100);toast(t('boughtRide'),3500);openShop()}}
       else{b.className='paid';b.textContent='💎 ₹'+d.r+' · '+t('tryIt');b.onclick=()=>{tryRide={k:d.k,until:Date.now()+20000};updateRide();closeOv();if(inRoom)leaveRoom();toast(t('paidDemo',{n:d.r}),4000);setTimeout(updateRide,20300)}}
       shopRow(d.e,t('r_'+d.k),t('r_'+d.k+'S'),b)}}
-  else{$('shP').textContent=MY?t('shP'):t('shNo');
+  else{$('shP').textContent=MY?t('shP'):t(SIGNED?'houseWait':'guestHouse');
+    if(MY){const b=document.createElement('button');if(!C.open)b.className='own';b.textContent=t(C.open?'openNow':'closedNow');b.onclick=()=>{setOpen(C.open?0:1);openShop('home')};shopRow(C.open?'🔓':'🔒',t('guestsT'),t('guestsS'),b)}
     if(MY)for(const d of DECO){const b=document.createElement('button');
       if(C.deco[d.k]&&d.k==='paint'){b.textContent=t('repaint');b.onclick=()=>{C.paint=((C.paint||0)+1)%PAINT.length;saveC();applyDecor();sfx(990)}}
       else if(C.deco[d.k]){b.className='own';b.textContent=t('own')}
@@ -1027,12 +1049,12 @@ $('tRide').onclick=()=>openShop('ride');$('bRide').onclick=()=>{const own=Object
 $('tLook').onclick=()=>openShop('look');$('tHome').onclick=()=>openShop('home');$('shX').onclick=closeOv;
 
 /* ================= PROFILE ================= */
-let avSel='m';const IGCODE='MC-'+(hash(MYID)%90000+10000);
+let avSel='m';const IGCODE='MC-'+(hash('ig:'+MYID)%2176782336).toString(36).toUpperCase().padStart(6,'0');
 function openMe(){avSel=C.av||'m';$('avM').classList.toggle('on',avSel==='m');$('avF').classList.toggle('on',avSel==='f');
   $('meId').textContent='@'+myName();$('meGuest').textContent=SIGNED?'':t('meGuest');$('meSign').style.display=SIGNED?'none':'block';$('meIgP').textContent=t('meIgP',{c:IGCODE});$('ovMe').classList.add('on')}
 $('avM').onclick=()=>{avSel='m';$('avM').classList.add('on');$('avF').classList.remove('on')};
 $('avF').onclick=()=>{avSel='f';$('avF').classList.add('on');$('avM').classList.remove('on')};
-$('meX').onclick=closeOv;$('bMe').onclick=openMe;$('meSign').onclick=()=>{savePos();location.href='index.html'};
+$('meX').onclick=closeOv;$('oY').onclick=()=>setOpen(1);$('oN').onclick=()=>setOpen(0);$('bMe').onclick=openMe;$('meSign').onclick=()=>{savePos();location.href='index.html'};
 $('meIg').onclick=()=>{try{navigator.clipboard.writeText(IGCODE)}catch(e){}window.open('https://ig.me/m/mindcasesdaily','_blank')};
 $('meGo').onclick=()=>{const ch=avSel!==(C.av||'m');C.av=avSel;saveC();if(ch){setAvatar();setMeLabel()}closeOv()};
 
@@ -1047,9 +1069,9 @@ const PLACES=()=>[
 $('bMap').onclick=()=>{$('places').innerHTML='';for(const p of PLACES()){const b=document.createElement('button');b.textContent=p.n;b.onclick=()=>{closeOv();if(dist>OVER)landAt(p.x,p.z);else goTo(p.x,p.z)};$('places').appendChild(b)}$('ovMap').classList.add('on')};
 $('mHint').onclick=()=>{toast(t('hintAd'),1600);setTimeout(()=>{hintUntil=Date.now()+30000;closeOv();V.x=P.x;V.z=P.z;distT=150;toast(t('hintOn'))},1700)};
 $('mX').onclick=closeOv;
-function closeOv(){document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'))}
-$('bHouse').onclick=()=>{if(inRoom||!MY)return;closeOv();hideCard();if(dist>OVER){landAt(MY.door.x,MY.door.z+MY.face*3)}else{goTo(MY.door.x,MY.door.z);toast(t('goingHome'),3500)}};
-$('mFind').onclick=()=>{closeOv();$('hS').textContent=t('sample')+HOUSES.slice(5,8).map(s=>'@'+s.name).join(', ');$('hIn').value='';$('ovHouse').classList.add('on')};
+function closeOv(){document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));setTimeout(()=>askOpen(),700)}
+$('bHouse').onclick=()=>{if(inRoom)return;if(!MY){toast(t(SIGNED?'houseWait':'guestHouse'),4000);return}closeOv();hideCard();if(dist>OVER){landAt(MY.door.x,MY.door.z+MY.face*3)}else{goTo(MY.door.x,MY.door.z);toast(t('goingHome'),3500)}};
+$('mFind').onclick=()=>{closeOv();$('hS').textContent=t('sample')+HOUSES.filter(s=>!s.empty).slice(0,3).map(s=>'@'+s.name).join(', ');$('hIn').value='';$('ovHouse').classList.add('on')};
 $('hX').onclick=closeOv;$('hInsta').onclick=()=>window.open('https://www.instagram.com/mindcasesdaily/','_blank');
 function findHouse(){const qq=$('hIn').value.trim().replace(/^@/,'').toLowerCase();if(!qq)return;
   const h=HOUSES.find(x=>x.name.toLowerCase()===qq)||HOUSES.find(x=>x.name.toLowerCase().startsWith(qq))||HOUSES.find(x=>x.name.toLowerCase().includes(qq));
@@ -1151,6 +1173,7 @@ function roomFrame(dt,T){let mx=joy.x,mz=joy.y;if(keys.w||keys.arrowup)mz=-1;if(
   liveFrame(dt);renderer.render(room,cam)}
 /* ---------- live players (free Cloudflare server; city keeps working if it is down or full) ---------- */
 const LIVE_URL=(location.port==='8766'&&new URLSearchParams(location.search).get('live'))||'wss://mindcases-live.mindcases.workers.dev/ws';   // free Cloudflare Workers server (live-server/)
+const LIVE_HTTP=LIVE_URL.replace(/^ws/,'http').replace(/\/ws$/,'');
 let liveWs=null,liveSent=0,liveLast='',liveTry=0,liveState='off',liveHinted=false;
 const SEND_MS=2000,BEAT_MS=45000,STALE_MS=100000;   // few messages = stays inside the free daily limit
 const shareT=()=>(Date.now()/1000)%100000;          // same clock on every phone, so swings and seesaws move together
@@ -1162,8 +1185,9 @@ function liveLook(){return C.wear.find(k=>LOOK_BY[k]&&LOOK_BY[k].coat)||(C.wear.
 function livePill(){const el=$('livePill');if(liveState==='on'){el.style.display='flex';el.textContent='🟢 '+t('liveOn',{n:LIVE.size+(SIGNED?1:0)})}else if(liveState==='full'){el.style.display='flex';el.textContent='🟡 '+t('liveFull')}else el.style.display='none'}
 function liveConnect(){if(!LIVE_URL||liveWs||document.hidden)return;let ws;try{ws=new WebSocket(LIVE_URL+'?n='+encodeURIComponent(MYID)+'&f='+(C.av==='f'?1:0))}catch(e){return}liveWs=ws;
   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}
-    if(m.t==='hi'){liveTry=0;liveState='on';for(const p of m.p||[])liveUpsert(p);liveSent=0;liveLast='';HOUSEQ=Array.isArray(m.h)?m.h:[];liveHouses();liveSendHouse()}
-    else if(m.t==='h'){HOUSEQ.push([m.i,m.n,m.d]);liveHouses()}
+    if(m.t==='hi'){liveTry=0;liveState='on';for(const p of m.p||[])liveUpsert(p);liveSent=0;liveLast='';myFromServer(m.my);listBuf=[]}
+    else if(m.t==='hl'){if(!listBuf||m.o===0)listBuf=[];for(const e of m.h||[])listBuf.push(e);if(m.end){const h=listBuf;listBuf=null;gotList(h);liveSendHouse();askOpen()}}
+    else if(m.t==='h')houseUpdate(m);
     else if(m.t==='p')for(const p of m.p||[])liveUpsert(p);
     else if(m.t==='bye')liveRemove(m.id);
     else if(m.t==='full')liveState='full';
@@ -1177,12 +1201,32 @@ function liveHouses(){if(!HOUSES.length||!HOUSEQ.length)return;const q=HOUSEQ;HO
   for(const e of q){if(!Array.isArray(e))continue;const [i,n,d]=e;if(typeof i!=='number'||typeof n!=='string')continue;
     if(n===MYID){if(!Object.keys(C.deco).length&&d){for(const k of String(d).split(',')){if(SHARED.has(k))C.deco[k]=1;else if(/^p\d$/.test(k))C.paint=+k.slice(1)}saveC();applyDecor()}continue}
     applyOther(i,n,d)}}
-function liveSendHouse(){if(!liveWs||liveWs.readyState!==1||!SIGNED||!MY||liveState!=='on')return;const d=myCodes(),sig=MY.idx+'|'+d;if(sig===houseSent)return;
-  try{liveWs.send(JSON.stringify({t:'h',i:MY.idx,d}));houseSent=sig}catch(e){}}
+function liveSendHouse(){if(!liveWs||liveWs.readyState!==1||!SIGNED||!MY||liveState!=='on')return;
+  const d=myCodes(),sv=Object.keys(readS().done||{}).length,sig=[MY.idx,d,C.open,sv].join('|');if(sig===houseSent)return;
+  const msg={t:'h',d,s:sv};if(C.open!==undefined)msg.o=C.open?1:0;
+  try{liveWs.send(JSON.stringify(msg));houseSent=sig}catch(e){}}
+/* the server tells me which plot is mine (and my Instagram name once it is checked) */
+function myFromServer(my){if(!my||typeof my.i!=='number')return;C.myHouse=my.i;
+  if(my.n&&my.n!==MYID)C.igOk=my.n;else delete C.igOk;
+  if(!Object.keys(C.deco||{}).length&&my.d){C.deco=C.deco||{};for(const k of String(my.d).split(',')){if(SHARED.has(k))C.deco[k]=1;else if(/^p\d$/.test(k))C.paint=+k.slice(1)}}
+  if(C.open===undefined&&my.o===1)C.open=1;
+  saveC();setMeLabel&&setMeLabel()}
+/* one house changed somewhere in the city */
+function houseUpdate(m){const i=m.i;if(typeof i!=='number'||i<0||i>1e6)return;const e=m.n?[String(m.n),String(m.d||''),m.o?1:0,m.c?1:0,m.s|0]:0;
+  while(LIST.length<=i)LIST.push(0);const old=LIST[i];LIST[i]=e;try{localStorage.setItem('mc_city_list',JSON.stringify(LIST))}catch(_){}
+  const h=HOUSES[i];
+  if(!h||(!old)!==(!e)){clearTimeout(listTimer);listTimer=setTimeout(()=>cityFromList(LIST),i===C.myHouse?0:15000);return}   // a new or removed house: rebuild the colony soon
+  if(!e)return;h.open=e[2];h.app=e[3];
+  if(i===C.myHouse){if(e[0]!==myName()){if(e[0]!==MYID)C.igOk=e[0];else delete C.igOk;saveC();computeMy();applyDecor()}}
+  else applyOther(i,e[0],e[1]);
+  const nt=topFromList();if(JSON.stringify(nt)!==JSON.stringify(TOP)){TOP=nt;buildFlags()}}
+/* first time: let the owner choose if visitors may come in */
+function askOpen(){if(!SIGNED||!MY||C.open!==undefined||document.querySelector('.ov.on')||(!C.av&&performance.now()-intro<4500))return;$('oT').textContent=t('openQT');$('oP').textContent=t('openQP');$('oY').textContent=t('openYes');$('oN').textContent=t('openNo');$('ovOpen').classList.add('on')}
+function setOpen(v){C.open=v?1:0;saveC();if(MY)MY.open=C.open;$('ovOpen').classList.remove('on');toast(t(v?'openSet':'closedSet'),3500);liveSendHouse()}
 function liveOpt(f,l){const opt=Object.assign({},f?FEM:{});const lk=LOOK_BY[l];if(lk){if(lk.coat)opt.coat=lk.coat;if(lk.hat){opt.hat=lk.hat;opt.band=0x2a1a00}}return opt}
 function liveMesh(o,inside){const g=person(liveOpt(o.f,o.l)),lab=labelSprite('@'+o.n,{w:2.6,fg:'#eafff0',border:'#5fd38a'});if(inside){scene.remove(g);scene.remove(lab);room.add(g);room.add(lab)}return[g,lab]}
 function liveDropRoom(o){if(o.rg){room.remove(o.rg);room.remove(o.rlab);o.rg=o.rlab=null}}
-function liveUpsert(a){if(!Array.isArray(a))return;const [id,n,f,x,z,y,l,r,m,st]=a;if(!n||n===MYID)return;let o=LIVE.get(id);const key=f+'|'+l,mm=typeof m==='string'?m:'',ss=typeof st==='string'?st:'';
+function liveUpsert(a){if(!Array.isArray(a))return;const [id,n,f,x,z,y,l,r,m,st]=a;if(!n||n===MYID||n===myName())return;let o=LIVE.get(id);const key=f+'|'+l,mm=typeof m==='string'?m:'',ss=typeof st==='string'?st:'';
   if(!o){o={id,n,f,l,x,z,walk:0,ride:null,rk:'',m:mm,s:ss,rg:null,rlab:null};[o.g,o.lab]=liveMesh(o,false);o.key=key;LIVE.set(id,o);
     if(!liveHinted&&dist<=OVER&&!inRoom){liveHinted=true;toast(t('liveHint'),4000)}}
   else if(o.key!==key){o.f=f;o.l=l;o.key=key;scene.remove(o.g);scene.remove(o.lab);[o.g,o.lab]=liveMesh(o,false);liveDropRoom(o)}
