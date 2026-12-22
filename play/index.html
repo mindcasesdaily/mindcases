@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -212,7 +212,7 @@ const IDS={banner:"ca-app-pub-3940256099942544/6300978111",inter:"ca-app-pub-394
 const PRO={id:"mindcases_pro",plans:{monthly:"₹199",yearly:"₹999"}};
 const PACKS={murder:{id:"pack_murder",price:"₹99",emoji:"🩸"}};
 
-const LANGS=[["hi","हिन्दी"],["en","English"],["mr","मराठी"],["bn","বাংলা"],["gu","ગુજરાતી"],["ta","தமிழ்"],["te","తెలుగు"],["kn","ಕನ್ನಡ"],["ml","മലയാളം"],["ur","اردو"]];
+const LANGS=[["en","English"],["hi","हिन्दी"],["mr","मराठी"],["bn","বাংলা"],["gu","ગુજરાતી"],["ta","தமிழ்"],["te","తెలుగు"],["kn","ಕನ್ನಡ"],["ml","മലയാളം"],["ur","اردو"]];
 const RANKS=[0,3,6,10,15,20,28];                       // solved cases needed for each rank (names: r0..r6)
 const THEMES=[["noir",0,"#0f1316","#e0313f"],["sepia",150,"#1c1712","#c8792b"],["blue",200,"#0b1220","#4f8cff"],["crimson",300,"#160b0e","#ff4d6d"]];
 const AVAS=[["🕵️",0],["👮",50],["🕵️‍♀️",50],["🦉",100],["🐈‍⬛",150],["🎩",200]];
@@ -254,7 +254,7 @@ const early=c=>!released(c)&&!!S.pro&&Date.now()>=relAt(c)-DAY;
 const DAILY=()=>CASES.filter(c=>c.daily&&has(c.id)).sort((a,b)=>a.daily<b.daily?-1:1);
 const PROC=()=>CASES.filter(c=>c.pro&&has(c.id));
 const nextRelease=()=>{let t=Date.parse(istDay()+"T13:30:00Z");if(Date.now()>=t)t+=DAY;return t};
-const fmtDay=d=>{try{return new Date(d+"T12:00:00Z").toLocaleDateString((L&&L.code||"hi")+"-IN",{day:"numeric",month:"short"})}catch(e){return d}};
+const fmtDay=d=>{try{return new Date(d+"T12:00:00Z").toLocaleDateString((L&&L.code||"en")+"-IN",{day:"numeric",month:"short"})}catch(e){return d}};
 async function getJSON(u,ms=5000){const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),ms);try{const r=await fetch(u,{signal:ctl.signal,cache:"no-cache"});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(t)}}
 async function loadContent(){
   const local=await getJSON("content.json");CASES=local.cases.slice();
@@ -926,7 +926,7 @@ if(P.App)P.App.addListener("pause",stopVoice);
   try{EN=await loadLang("en")}catch(e){}
   const qLang=new URLSearchParams(location.search).get("lang");
   if(qLang&&LANGS.some(([c])=>c===qLang)&&await setLang(qLang)){}
-  else if(!S.lang)showPicker();else if(!await setLang(S.lang))await setLang("hi");
+  else if(!S.lang){if(!await setLang("en"))showPicker()}else if(!await setLang(S.lang))await setLang("en");
   if(P.SplashScreen)P.SplashScreen.hide().catch(()=>{});
   await iapRefresh();adsInit();cloudInit();track("app_open",{lang:S.lang||""});
   if(S.set.remind)scheduleNotifs();
