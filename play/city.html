@@ -541,7 +541,7 @@ function buildColony(names){
     else if(ty==='hill'){const hl=new THREE.Mesh(new THREE.SphereGeometry(8.5,16,10),M(0x2f6a35));hl.scale.set(1,.6,1);hl.position.set(cx,0,cz);add(hl);addCol(cx,cz,15,15,6,CGRID);TP.push([cx,cz-.5])}
     else if(ty==='ground'){for(const sx of [-1,1]){const gp=new THREE.Group();box(.15,1.6,.15,M(0xffffff),0,.8,-1.4,gp);box(.15,1.6,.15,M(0xffffff),0,.8,1.4,gp);box(.15,.15,2.95,M(0xffffff),0,1.6,0,gp);gp.position.set(cx+sx*7.5,.3,cz);add(gp)}
       const pitch=new THREE.Mesh(new THREE.PlaneGeometry(3,10),M(0xb5a26a));pitch.rotation.x=-Math.PI/2;pitch.position.set(cx,.33,cz);add(pitch)}}
-  walls.instanceColor.needsUpdate=true;roofs.instanceColor.needsUpdate=true;WALLS=walls;NAME2IDX=new Map(names.map((x,i)=>[String(x||'').toLowerCase(),i]).filter(e=>e[0]));
+  if(walls.instanceColor)walls.instanceColor.needsUpdate=true;if(roofs.instanceColor)roofs.instanceColor.needsUpdate=true;WALLS=walls;NAME2IDX=new Map(names.map((x,i)=>[String(x||'').toLowerCase(),i]).filter(e=>e[0]));
   add(walls);add(roofs);add(doors);
   /* trees in yards, parks and on hills */
   {const tr=new THREE.InstancedMesh(new THREE.CylinderGeometry(.18,.25,1.4,6),M(0x5a3a22),TP.length),tp=new THREE.InstancedMesh(new THREE.ConeGeometry(1.2,2.8,7),M(0x1f5a2e),TP.length);
