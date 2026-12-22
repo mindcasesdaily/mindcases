@@ -226,7 +226,7 @@ hi:{title:'डिटेक्टिव सिटी',all:'पूरा शहर
  myHint:'🏠 नीली रोशनी वाला घर आपका है! नीचे 🏠 बटन दबाओ, रास्ता दिखेगा।',goingHome:'🏠 आपके घर चल रहे हैं… नीले निशान रास्ता दिखाते हैं',myHouse:'🏠 आपका घर',
  myHouseP:'यह आपका घर है! अंदर जाओ, बैठो, और बाज़ार से इसे सजाओ।',myHouseGuest:'⚠️ साइन इन नहीं किया: घर पक्का करने के लिए साइन इन करो।',
  meIdL:'आपकी जासूस ID (अपने आप बनी):',meGuest:'⚠️ आप साइन इन नहीं हैं। Google से साइन इन करो ताकि ID और घर हमेशा आपके रहें, फ़ोन बदलने पर भी।',signIn:'🔐 Google से साइन इन',
- meIgP:'घर पर अपना Instagram नाम चाहिए? @mindcasesdaily को DM में यह कोड भेजो: {c}। हम जाँच करके आपके घर पर Instagram नाम लगा देंगे।',meIg:'📸 Instagram पर कोड भेजो',
+ meIgP:'घर पर अपना Instagram नाम चाहिए? आपका कोड: {c}। नीचे बटन दबाओ, फ़ॉर्म में अपना Instagram नाम और यह कोड डालो। घर पर नाम तुरंत लग जाएगा। (फ़ॉर्म का लिंक @mindcasesdaily की bio में भी है।)',meIg:'📋 कोड कॉपी करो और फ़ॉर्म खोलो',
  findOther:'🔎 किसी दोस्त का घर ढूँढो',goInShort:'अंदर जाओ',
  stationT:'🚓 पुलिस थाना',stationP:'अंदर: 📅 आज का केस और 🏆 टॉप जासूस। फ्री!',marketT:'🛍️ जासूस बाज़ार',marketP:'अंदर: जासूस का कोट, टोपी, 🚗 कार-बाइक और घर की सजावट। सिक्कों से!',
  parkT:'🌳 पार्क',parkP:'अंदर: झूला झूलो और 🎯 छुपे सिक्के ढूँढो। रोज़ फ्री!',chaiT:'☕ चाय की टपरी',chaiP:'चाय पियो: रोज़ +5 🪙 और एक राज़ की बात।',chaiGo:'☕ चाय पियो (+5 🪙)',chaiDone:'आज की चाय हो गई। कल फिर आना!',
@@ -280,7 +280,7 @@ en:{title:'Detective City',all:'Whole city',street:'Go down',map:'Where to',hous
  myHint:'🏠 The house with the blue light is yours! Tap 🏠 below to see the way.',goingHome:'🏠 Walking to your house… blue dots show the way',myHouse:'🏠 Your house',
  myHouseP:'This is your house! Go inside, sit down, and decorate it from the market.',myHouseGuest:'⚠️ Not signed in: sign in to keep this house.',
  meIdL:'Your detective ID (made automatically):',meGuest:'⚠️ You are not signed in. Sign in with Google so your ID and house stay yours, even on a new phone.',signIn:'🔐 Sign in with Google',
- meIgP:'Want your Instagram name on your house? Send this code to @mindcasesdaily in a DM: {c}. We check it and put your Instagram name on your house.',meIg:'📸 Send the code on Instagram',
+ meIgP:'Want your Instagram name on your house? Your code: {c}. Tap the button and fill the form with your Instagram name and this code. Your house shows it right away. (The form link is also in @mindcasesdaily\'s bio.)',meIg:'📋 Copy code and open the form',
  findOther:'🔎 Find a friend\'s house',goInShort:'Go inside',
  stationT:'🚓 Police Station',stationP:'Inside: 📅 today\'s case and 🏆 top detectives. Free!',marketT:'🛍️ Detective Market',marketP:'Inside: detective coats, hats, 🚗 cars and bikes, and house decorations. With coins!',
  parkT:'🌳 Park',parkP:'Inside: ride the swing and 🎯 find hidden coins. Free every day!',chaiT:'☕ Chai stall',chaiP:'Have chai: +5 🪙 every day and a secret tip.',chaiGo:'☕ Have chai (+5 🪙)',chaiDone:'You had today\'s chai. Come back tomorrow!',
@@ -1291,7 +1291,7 @@ function openMe(){avSel=C.av||'m';$('avM').classList.toggle('on',avSel==='m');$(
 $('avM').onclick=()=>{avSel='m';$('avM').classList.add('on');$('avF').classList.remove('on')};
 $('avF').onclick=()=>{avSel='f';$('avF').classList.add('on');$('avM').classList.remove('on')};
 $('meX').onclick=closeOv;$('misGo').textContent=t('misGo');$('misGo').onclick=()=>{if(MIS)goTo(MIS.x,MIS.z)};$('misSend').onclick=misSend;$('funX').onclick=funEnd;sndBtn();$('bSnd').onclick=()=>{AMB.on=!AMB.on;C.snd=AMB.on?1:0;saveC();sndBtn();ambStart();toast(AMB.on?'🔊':'🔇',900)};$('oY').onclick=()=>setOpen(1);$('oN').onclick=()=>setOpen(0);$('bMe').onclick=openMe;$('meSign').onclick=()=>{savePos();location.href='index.html'};
-$('meIg').onclick=()=>{try{navigator.clipboard.writeText(IGCODE)}catch(e){}window.open('https://ig.me/m/mindcasesdaily','_blank')};
+$('meIg').onclick=()=>{try{navigator.clipboard.writeText(IGCODE)}catch(e){}toast('📋 '+IGCODE,1500);window.open('https://mindcasesdaily.github.io/mindcases/claim.html?code='+encodeURIComponent(IGCODE),'_blank')};
 $('meGo').onclick=()=>{const ch=avSel!==(C.av||'m');C.av=avSel;saveC();if(ch){setAvatar();setMeLabel()}closeOv()};
 
 /* ================= MENUS ================= */

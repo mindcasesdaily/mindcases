@@ -96,7 +96,10 @@ details summary{cursor:pointer;color:var(--text-secondary);font-size:13px;margin
    <div class="toolbar"><button id="cAddGo">➕ Add houses</button></div>
    <p class="sub"><b>Link Instagram name</b> — when a player DMs their code (shown in the app under 👤), enter the code and the Instagram name the DM came from. If that name already has a house, the player moves into it and their extra plot is freed.</p>
    <div class="toolbar"><input id="cCode" placeholder="MC-XXXXXX"><input id="cIg" placeholder="@instagram_name"><button id="cLinkGo">🔗 Link</button></div>
-   <p class="sub"><b>Remove a house</b> — name shown on the house.</p>
+   <p class="sub"><b>Form claims</b> — players link their Instagram name themselves with the form in your bio (<a href="claim.html" target="_blank" rel="noopener">claim.html</a>). It happens instantly; here you see the last 300 tries. If someone took a name that isn't theirs, <b>Undo</b> puts their house back to their app name, and the real owner can then fill the form.</p>
+   <div class="toolbar"><button id="cClaimsGo">📋 Show form claims</button><input id="cUn" placeholder="@instagram_name"><button id="cUnGo">↩ Undo claim</button></div>
+   <div class="scroll" id="cClaims"></div>
+   <p class="sub"><b>Remove a house</b> — name shown on the house. This also deletes their form claims.</p>
    <div class="toolbar"><input id="cRm" placeholder="@name"><button id="cRmGo">🗑 Remove</button></div>
    <pre id="cOut" class="sub" style="white-space:pre-wrap"></pre></section>
 
@@ -116,7 +119,7 @@ details summary{cursor:pointer;color:var(--text-secondary);font-size:13px;margin
 </main>
 <script>
 /* Detective City houses: talks to the free Cloudflare live server; the key never leaves this browser except to that server */
-(()=>{const API='https://mindcases-live.mindcases.workers.dev',$=id=>document.getElementById(id),out=m=>{$('cOut').textContent=m};
+(()=>{const API='https://mindcases-live.mindcases.workers.dev',$=id=>document.getElementById(id),out=m=>{$('cOut').textContent=m},esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   $('cKey').value=localStorage.getItem('mc_admin_key')||'';
   $('cKeySave').onclick=()=>{localStorage.setItem('mc_admin_key',$('cKey').value.trim());out('Key saved in this browser.')};
   const names=v=>v.split(/[\s,]+/).map(x=>x.trim().replace(/^@/,'').toLowerCase()).filter(Boolean);
@@ -125,6 +128,10 @@ details summary{cursor:pointer;color:var(--text-secondary);font-size:13px;margin
     try{const r=await fetch(API+'/admin',{method:'POST',headers:{'content-type':'application/json','x-admin-key':key},body:JSON.stringify(body)});if(r.status===403){out('Wrong admin key.');return null}const d=await r.json();count();return d}catch(e){out('Could not reach the server: '+e.message);return null}}
   $('cAddGo').onclick=async()=>{const n=names($('cAdd').value);if(!n.length){out('Type at least one name.');return}const d=await call({add:n});if(d){out('Added '+d.added.length+': '+d.added.map(x=>'@'+x[0]).join(', ')+(d.skipped.length?'\nSkipped (already in the city or not a valid name): '+d.skipped.join(', '):'')+'\nTotal houses: '+d.total);$('cAdd').value=''}};
   $('cLinkGo').onclick=async()=>{const code=$('cCode').value.trim(),ig=names($('cIg').value)[0];if(!code||!ig){out('Enter the code and the Instagram name.');return}const d=await call({link:{code,ig}});if(d){const l=d.linked||{};out(l.error?'Not linked: '+l.error:'Linked: player now shows as @'+l.ig+' on house '+l.house+(l.freed!==undefined?' (old plot '+l.freed+' freed)':''))}};
+  const claimWhy={new:'✅ name put on their house',moved:'✅ moved into their commenter house',same:'✅ already theirs',done:'— player already has a name',taken:'— name already claimed',nocode:'— code not found',code:'— code typed wrong',name:'— bad / reserved name'};
+  $('cClaimsGo').onclick=async()=>{const d=await call({claims:1});if(!d)return;const L=d.claims||[];
+    $('cClaims').innerHTML=L.length?'<table><thead><tr><th>When</th><th>Instagram</th><th>Code</th><th>Result</th></tr></thead><tbody>'+L.map(r=>'<tr><td>'+esc(new Date(r[0]).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'}))+'</td><td>@'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td>'+esc(claimWhy[r[4]]||r[4])+'</td></tr>').join('')+'</tbody></table>':'<p class="empty">No form claims yet.</p>';out(L.length+' claims shown (kept 30 days).')};
+  $('cUnGo').onclick=async()=>{const n=names($('cUn').value)[0];if(!n)return;if(!confirm('Undo the claim of @'+n+'? Their house goes back to their app name.'))return;const d=await call({unlink:n});if(d){const u=d.unlinked||{};out(u.error?'Not undone: '+u.error:'Undone: house '+u.house+' shows @'+u.back+' again.')}};
   $('cRmGo').onclick=async()=>{const n=names($('cRm').value)[0];if(!n)return;if(!confirm('Remove the house of @'+n+'? Its upgrades are deleted too.'))return;const d=await call({remove:[n]});if(d)out(d.removed.length?'Removed @'+n:'No house with that name.')};
   count()})();
 </script>

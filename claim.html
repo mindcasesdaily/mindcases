@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mind Cases – डिटेक्टिव सिटी में अपना घर</title>
+<meta name="description" content="Put your Instagram name on your house in Mind Cases Detective City.">
+<link rel="icon" href="logo.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0f1316;color:#e8e4da;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+main{max-width:480px;margin:0 auto;padding:28px 18px 60px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.top img{width:52px;height:52px;border-radius:50%;border:2px solid #f2d696}
+h1{font-family:Georgia,serif;color:#f2d696;font-size:1.45rem;margin:0;line-height:1.25}
+.en{color:#a9a395;font-size:.86rem}
+.steps{background:#171d21;border:1px solid #2a3136;border-radius:14px;padding:12px 16px;margin:0 0 18px}
+.steps ol{margin:4px 0;padding-left:20px}
+.steps li{margin:4px 0}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input[type=text]{width:100%;padding:13px 14px;border-radius:12px;border:1px solid #3a434a;background:#171d21;color:#fff;font:inherit;font-size:17px}
+input[type=text]:focus{outline:2px solid #f2d696;border-color:transparent}
+.row{display:flex;gap:10px;align-items:flex-start;margin:16px 0 6px;font-size:.95rem}
+.row input{width:20px;height:20px;margin-top:3px;accent-color:#e0b25c;flex:none}
+button{width:100%;margin-top:16px;padding:14px;border:0;border-radius:12px;background:#e0b25c;color:#1a1408;font:700 17px system-ui,sans-serif;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+#msg{margin-top:16px;padding:12px 14px;border-radius:12px;display:none;white-space:pre-line}
+#msg.ok{display:block;background:#173322;border:1px solid #3f9a63}
+#msg.err{display:block;background:#3a1a1a;border:1px solid #b55252}
+.foot{margin-top:26px;font-size:.82rem;color:#a9a395}
+a{color:#e0b25c}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><img src="logo.png" alt="Mind Cases"><div><h1>🏡 डिटेक्टिव सिटी में अपना घर</h1><div class="en">Your Instagram name on your house in Detective City</div></div></div>
+
+ <div class="steps">
+  <b>कैसे करें</b> <span class="en">· How</span>
+  <ol>
+   <li>Mind Cases ऐप खोलो और Google से साइन-इन करो।</li>
+   <li><b>🏙️ डिटेक्टिव सिटी</b> खोलो → ऊपर <b>👤</b> दबाओ → अपना <b>MC-</b> कोड कॉपी करो।</li>
+   <li>नीचे अपना Instagram नाम और वह कोड डालो।</li>
+  </ol>
+  <div class="en">Open the app, sign in with Google, open Detective City → tap 👤 → copy your MC- code, then fill this in.</div>
+ </div>
+
+ <form id="f" autocomplete="off">
+  <label for="ig">आपका Instagram नाम <span class="en">· Your Instagram username</span></label>
+  <input type="text" id="ig" placeholder="@your.name" inputmode="text" autocapitalize="off" spellcheck="false" maxlength="31" required>
+  <label for="code">आपका ऐप कोड <span class="en">· Your app code</span></label>
+  <input type="text" id="code" placeholder="MC-XXXXXX" autocapitalize="characters" spellcheck="false" maxlength="9" required>
+  <div class="row"><input type="checkbox" id="mine" required><label for="mine" style="margin:0;font-weight:400">यह मेरा अपना Instagram अकाउंट है। <span class="en">This is my own Instagram account. Claiming someone else's name gets the house removed.</span></label></div>
+  <button id="go" type="submit">🏡 मेरा घर बनाओ</button>
+ </form>
+ <div id="msg"></div>
+
+ <p class="foot">आपका Instagram नाम शहर में आपके घर पर सबको दिखेगा। हटवाना हो तो <a href="https://www.instagram.com/mindcasesdaily/">@mindcasesdaily</a> को DM करो या <a href="mailto:mindcasesofficial@gmail.com">ईमेल</a> करो। · Your Instagram name is shown on your house to everyone in the city. <a href="privacy.html">Privacy policy</a></p>
+</main>
+<script>
+const API='https://mindcases-live.mindcases.workers.dev/claim',$=id=>document.getElementById(id);
+const q=new URLSearchParams(location.search);if(q.get('code'))$('code').value=q.get('code').toUpperCase();
+$('code').addEventListener('input',e=>{let v=e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g,'');if(/^[A-Z0-9]{6}$/.test(v)&&!v.startsWith('MC'))v='MC-'+v;e.target.value=v});
+const MSG={
+ name:'❌ यह Instagram नाम सही नहीं लग रहा। सिर्फ़ अक्षर, अंक, _ और . चलते हैं।\nThat doesn\'t look like an Instagram username.',
+ code:'❌ कोड ऐसा दिखता है: MC-7KQ2XA (MC- और 6 अक्षर/अंक)।\nThe code looks like MC-7KQ2XA.',
+ nocode:'❌ यह कोड नहीं मिला। ऐप में Google से साइन-इन करके डिटेक्टिव सिटी एक बार खोलो, फिर 👤 से कोड कॉपी करो।\nCode not found. Sign in, open Detective City once, then copy the code from 👤.',
+ done:'ℹ️ आपके ऐप अकाउंट पर पहले से @{have} लगा है। बदलना हो तो @mindcasesdaily को DM करो।\nYour account already has @{have}. To change it, DM @mindcasesdaily.',
+ taken:'❌ @{ig} पहले से किसी और खिलाड़ी ने ले लिया है। अगर यह सच में आपका है, तो इसी Instagram अकाउंट से @mindcasesdaily को DM करो, हम ठीक कर देंगे।\nAlready claimed by another player. If it\'s really yours, DM @mindcasesdaily from that account.',
+ limit:'⏳ आज बहुत कोशिशें हो गईं। कल फिर कोशिश करो।\nToo many tries today. Please try tomorrow.',
+ bad:'❌ कुछ गड़बड़ हुई, फिर से कोशिश करो।\nSomething went wrong, please try again.',
+ net:'📶 इंटरनेट नहीं मिला, फिर से कोशिश करो।\nNo connection, please try again.'};
+const show=(cls,t)=>{const m=$('msg');m.className=cls;m.textContent=t};
+$('f').onsubmit=async e=>{e.preventDefault();const ig=$('ig').value.trim().replace(/^@/,'').toLowerCase(),code=$('code').value.trim().toUpperCase();
+ $('go').disabled=true;show('','');
+ try{const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({ig,code})});const d=await r.json();
+  if(d.ok)show('ok',(d.same?'✅ @'+ig+' पहले से आपका है!':'🎉 हो गया! डिटेक्टिव सिटी में आपके घर पर अब @'+ig+' लिखा है।')+'\nऐप में डिटेक्टिव सिटी खोलो और "मेरा घर" दबाओ।\nDone! Your house now shows @'+ig+'. Open Detective City and tap "My house".');
+  else show('err',(MSG[d.e]||MSG.bad).replace(/\{have\}/g,d.have||'').replace(/\{ig\}/g,ig))}
+ catch(_){show('err',MSG.net)}
+ $('go').disabled=false};
+</script>
+</body>
+</html>
