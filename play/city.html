@@ -48,6 +48,12 @@ input{width:100%;font-family:inherit;font-size:16px;padding:10px 12px;border-rad
 #room.on{display:flex}
 #roomT{position:fixed;left:50%;transform:translateX(-50%);top:calc(60px + env(safe-area-inset-top));z-index:6;display:none;background:rgba(14,18,44,.9);border:1px solid #ffd678;border-radius:14px;padding:6px 14px;font-family:"Rozha One",serif;color:#ffd678;font-size:20px;white-space:nowrap}
 .small{font-size:12px;opacity:.75}
+.pick{flex:1;background:rgba(255,255,255,.06);border:2px solid rgba(255,214,120,.3);border-radius:16px;color:#f5ecd9;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:15px}
+.pick span{font-size:42px}.pick.on{border-color:#ffd678;background:rgba(255,214,120,.16)}
+.item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,214,120,.15)}
+.item .e{font-size:30px;width:40px;text-align:center}.item .n{flex:1;font-size:15px;line-height:1.25}.item .n small{display:block;opacity:.7;font-size:12px}
+.item button{border:0;border-radius:10px;padding:8px 10px;font-weight:800;font-size:14px;background:linear-gradient(#ffb347,#e8792b);color:#2a1300;white-space:nowrap}
+.item button.paid{background:linear-gradient(#7fd3ff,#3a8fe0);color:#001a33}.item button.own{background:rgba(95,211,138,.25);color:#bff5d0}
 #nogl{display:none;position:fixed;inset:0;align-items:center;justify-content:center;text-align:center;padding:30px;z-index:30;background:#0b1030}
 #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:25;background:#0b1030;font-size:16px;flex-direction:column;gap:10px}
 #load img{width:72px;height:72px;border-radius:50%}
@@ -60,6 +66,7 @@ input{width:100%;font-family:inherit;font-size:16px;padding:10px 12px;border-rad
 <div class="top">
   <button class="ib" id="back" aria-label="back">←</button>
   <div class="title"><img src="img/logo.png" alt=""><b id="ttl">डिटेक्टिव सिटी</b><span class="demo">DEMO</span></div>
+  <button class="ib" id="bMe" aria-label="profile">👤</button>
   <div class="pill">🪙 <span id="coins">0</span></div>
 </div>
 <div id="walking"></div>
@@ -73,8 +80,8 @@ input{width:100%;font-family:inherit;font-size:16px;padding:10px 12px;border-rad
   <button class="ib" id="bHelp"><span>❓</span><i id="lHelp">मदद</i></button>
 </div>
 
-<div id="card"><h3 id="cT"></h3><p id="cP"></p><div class="row"><button class="go" id="cGo"></button><button class="go alt" id="cX">✕</button></div></div>
-<div id="room"><button class="go" id="rSit"></button><button class="go alt" id="rOut"></button></div>
+<div id="card"><h3 id="cT"></h3><p id="cP"></p><div class="row"><button class="go" id="cGo"></button><button class="go" id="cGo2" style="display:none"></button><button class="go alt" id="cX">✕</button></div></div>
+<div id="room"><button class="go" id="rSit"></button><button class="go" id="rShop" style="display:none"></button><button class="go alt" id="rOut"></button></div>
 
 <div class="ov" id="ovMap"><div class="box">
   <h2 id="mT">🧭 कहाँ जाना है?</h2>
@@ -98,6 +105,24 @@ input{width:100%;font-family:inherit;font-size:16px;padding:10px 12px;border-rad
   <ul id="iL"></ul>
   <button class="go" id="iGo" style="width:100%"></button>
   <p class="small" id="iDemo"></p>
+</div></div>
+
+<div class="ov" id="ovMe"><div class="box">
+  <h2 id="meT"></h2>
+  <p id="meP"></p>
+  <div class="row"><button class="pick" id="avM"><span>🕵️‍♂️</span><b id="avMl"></b></button><button class="pick" id="avF"><span>🕵️‍♀️</span><b id="avFl"></b></button></div>
+  <p id="meIgL" style="margin:12px 0 0"></p>
+  <input id="meIg" placeholder="@username" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <p class="small" id="meNote"></p>
+  <div class="row"><button class="go" id="meGo"></button><button class="go alt" id="meX">✕</button></div>
+</div></div>
+
+<div class="ov" id="ovShop"><div class="box">
+  <h2 id="shT"></h2>
+  <p id="shP"></p>
+  <div id="shList"></div>
+  <p class="small" id="shNote"></p>
+  <button class="go alt" id="shX" style="width:100%;margin-top:8px">✕</button>
 </div></div>
 
 <div id="toast"></div>
@@ -148,7 +173,16 @@ hi:{title:'डिटेक्टिव सिटी',all:'पूरा शहर
  sit:'🛋️ बैठो',stand:'🧍 खड़े हो',out:'🚪 बाहर',roomOf:'@{n} का घर',
  mapT:'🧭 कहाँ जाना है?',noGL:'यह फ़ोन 3D नहीं चला पा रहा।',
  packP:'मर्डर मिस्ट्री पैक (6 केस)',proP:'सिर्फ़ Pro जासूसों के लिए',
- netErr:'इंटरनेट नहीं है: कॉलोनी के नाम बाद में आएँगे।'},
+ netErr:'इंटरनेट नहीं है: कॉलोनी के नाम बाद में आएँगे।',
+ you:'आप',meT:'👤 आपका जासूस',meP:'अपना जासूस चुनो:',male:'जासूस',female:'लेडी जासूस',meIgL:'आपका Instagram नाम (सिर के ऊपर दिखेगा):',meNote:'अगर यह नाम कॉलोनी में है तो वह घर आपका है। डेमो में आज़माने के लिए demo_rahul_100 लिखो।',save:'✔ सेव करो',
+ foundHouse:'🏠 आपका घर मिल गया! "मेरा घर" से वहाँ जाओ।',noHouse:'आपका नाम अभी कॉलोनी में नहीं है।',
+ decorate:'🛍️ घर सजाओ',shT:'🛍️ घर सजाओ',shP:'सजावट पूरे शहर को दिखती है। सिक्कों से या Google Play से ख़रीदो।',shNo:'सजाने के लिए पहले आपका घर चाहिए: 👤 में अपना Instagram नाम लिखो।',
+ shNote:'💎 वाली चीज़ें असली पैसे से (Google Play)। डेमो में "आज़माओ" से 20 सेकंड देखो।',
+ own:'✔ आपका',buy:'🪙 {n}',noCoins:'सिक्के कम हैं! केस सुलझाओ और सिक्के कमाओ।',bought:'🎉 आपके घर पर लग गया!',
+ tryIt:'आज़माओ',paidDemo:'डेमो: असली ऐप में यहाँ Google Play से ₹{n} की ख़रीद होगी। 20 सेकंड के लिए दिखा रहे हैं।',
+ d_lights:'झालर लाइट',d_lightsS:'छत पर रंग-बिरंगी लाइटें',d_plants:'गमले',d_plantsS:'दरवाज़े के पास दो पौधे',d_diya:'दीये',d_diyaS:'घर के आगे जलते दीये',d_dog:'पालतू कुत्ता',d_dogS:'घर के बाहर बैठा रहेगा',d_car:'कार',d_carS:'घर के सामने खड़ी',
+ d_gold:'सुनहरा घर',d_goldS:'पूरा घर सोने जैसा चमकेगा',d_vip:'VIP नेमप्लेट',d_vipS:'बड़ी सुनहरी नेमप्लेट, दूर से दिखेगी',d_fire:'आतिशबाज़ी',d_fireS:'घर के ऊपर आतिशबाज़ी (7 दिन)',
+ topFlag:'🏆 #{r} · {n} केस',topNote:'टॉप जासूसों के घर पर झंडा लगता है!'},
 en:{title:'Detective City',all:'Whole city',street:'Go down',map:'Where to',house:'My house',help:'Help',welcome:'🏙️ Welcome to Detective City',loading:'Loading the city…',
  i1:'🕹️ Use the circle on the left to walk. Drag with one finger to look around.',
  i2:'🤏 Pinch to zoom: zoom out to see the whole city from above, zoom in to land right there.',
@@ -174,7 +208,16 @@ en:{title:'Detective City',all:'Whole city',street:'Go down',map:'Where to',hous
  sit:'🛋️ Sit',stand:'🧍 Stand up',out:'🚪 Exit',roomOf:'@{n}\'s house',
  mapT:'🧭 Where to?',noGL:'This phone can\'t run 3D.',
  packP:'Murder Mystery pack (6 cases)',proP:'Only for Pro detectives',
- netErr:'No internet: colony names will load later.'}};
+ netErr:'No internet: colony names will load later.',
+ you:'You',meT:'👤 Your detective',meP:'Choose your detective:',male:'Detective',female:'Lady detective',meIgL:'Your Instagram name (shown above your head):',meNote:'If this name is in the colony, that house is yours. To try it in the demo, type demo_rahul_100.',save:'✔ Save',
+ foundHouse:'🏠 Found your house! Use "My house" to go there.',noHouse:'Your name isn\'t in the colony yet.',
+ decorate:'🛍️ Decorate',shT:'🛍️ Decorate your house',shP:'Decorations show to the whole city. Buy with coins or on Google Play.',shNo:'You need a house first: type your Instagram name in 👤.',
+ shNote:'💎 items cost real money (Google Play). In the demo, "Try" shows them for 20 seconds.',
+ own:'✔ Yours',buy:'🪙 {n}',noCoins:'Not enough coins! Solve cases to earn more.',bought:'🎉 Added to your house!',
+ tryIt:'Try',paidDemo:'Demo: the real app charges ₹{n} through Google Play here. Showing it for 20 seconds.',
+ d_lights:'String lights',d_lightsS:'Colourful lights on the roof',d_plants:'Plant pots',d_plantsS:'Two plants by the door',d_diya:'Diyas',d_diyaS:'Lamps glowing in front',d_dog:'Pet dog',d_dogS:'Sits outside your house',d_car:'Car',d_carS:'Parked in front',
+ d_gold:'Golden house',d_goldS:'Your whole house shines gold',d_vip:'VIP nameplate',d_vipS:'Big gold nameplate, seen from far',d_fire:'Fireworks',d_fireS:'Fireworks over your house (7 days)',
+ topFlag:'🏆 #{r} · {n} cases',topNote:'Top detectives get a flag on their house!'}};
 const t=(k,v)=>{let s=(TX[L][k]??TX.hi[k]??k);if(v)for(const x in v)s=s.replace('{'+x+'}',v[x]);return s};
 document.documentElement.lang=L;
 $('ttl').textContent=t('title');$('lAll').textContent=t('all');$('lMap').textContent=t('map');$('lHouse').textContent=t('house');$('lHelp').textContent=t('help');$('loadT').textContent=t('loading');
@@ -182,7 +225,8 @@ $('iT').textContent=t('welcome');$('iL').innerHTML=['i1','i2','i3','i4','i5'].ma
 $('iGo').textContent=t('start');$('iDemo').textContent=t('demo');
 $('mT').textContent=t('mapT');$('mHint').textContent=t('hint');
 $('hT').textContent=t('houseT');$('hP').textContent=t('houseP');$('hGo').textContent=t('find');$('hGet').textContent=t('getHouse');$('hInsta').textContent=t('insta');
-$('noglT').textContent=t('noGL');$('rOut').textContent=t('out');
+$('noglT').textContent=t('noGL');$('rOut').textContent=t('out');$('rShop').textContent=t('decorate');
+$('meT').textContent=t('meT');$('meP').textContent=t('meP');$('avMl').textContent=t('male');$('avFl').textContent=t('female');$('meIgL').textContent=t('meIgL');$('meNote').textContent=t('meNote');$('meGo').textContent=t('save');$('shT').textContent=t('shT');$('shNote').textContent=t('shNote');
 $('back').onclick=()=>{if(inRoom)leaveRoom();else location.href='index.html'};
 let toastT;function toast(s,ms=2600){const e=$('toast');e.textContent=s;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),ms)}
 
@@ -400,7 +444,7 @@ function buildColony(names){
     o.scale.set(1,1,1);o.position.set(x,1.1,z+face*(d/2+.04));o.updateMatrix();doors.setMatrixAt(k,o.matrix);
     addCol(x,z,w+.5,d+.5,h+2,CGRID);
     HOUSES.push({name:names[k],x,z,face,top:h+2.2,door:{x,z:z+face*(d/2+1.4)}})}
-  walls.instanceColor.needsUpdate=true;roofs.instanceColor.needsUpdate=true;
+  walls.instanceColor.needsUpdate=true;roofs.instanceColor.needsUpdate=true;WALLS=walls;NAME2IDX=new Map(names.map((x,i)=>[x.toLowerCase(),i]));
   scene.add(walls,roofs,doors);colonyMeshes.push(walls,roofs,doors);
   /* lamps + trees + lane dashes */
   const xs=[...Array(COL_COLS+1).keys()].map(colonyRoadX),zs=[...Array(COL_ROWS+1).keys()].map(colonyRoadZ);
@@ -410,8 +454,8 @@ function buildColony(names){
   /* colony name sign at the bridge */
   if(colonySign)scene.remove(colonySign);
   colonySign=labelSprite(t('colony')+' · '+t('houses',{n:n.toLocaleString('en-IN')}),{w:12,fg:'#fff'});colonySign.position.set(CX0+4,4,0);BIGLABELS.push(colonySign);
-  setupVehicles()}
-let COLONY_XS=[],COLONY_ZS=[],colonySign=null;
+  setupVehicles();buildFlags();computeMy();applyDecor()}
+let COLONY_XS=[],COLONY_ZS=[],colonySign=null,WALLS=null,NAME2IDX=new Map(),TOP=[],MY=null;
 
 /* ---------- trees & lamps ---------- */
 function trees(){const n=TREEPOS.length;const trunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.18,.25,1.4,6),M(0x5a3a22),n);
@@ -427,25 +471,35 @@ function lamps(xs,zs){const pts=[];for(const x of xs)for(const z of zs)pts.push(
 lamps(ROADS,ROADS);
 
 /* ================= PEOPLE ================= */
-function person({coat=0x7a5230,hat=0x2a2a2a,skin=0xc68a5a,scale=1,pants=0x22263a,noHat=false}={}){const g=new THREE.Group();
-  const legL=box(.32,.9,.32,M(pants),-.2,.45,0,g),legR=box(.32,.9,.32,M(pants),.2,.45,0,g);
-  const body=new THREE.Mesh(new THREE.CylinderGeometry(.42,.55,1.25,10),M(coat));body.position.y=1.5;g.add(body);
+function person({coat=0x7a5230,hat=0x2a2a2a,skin=0xc68a5a,scale=1,pants=0x22263a,noHat=false,female=false,band=0xb8452e,hair=0x1a1410}={}){const g=new THREE.Group();
+  const legL=box(.3,.9,.3,M(pants),-.19,.45,0,g),legR=box(.3,.9,.3,M(pants),.19,.45,0,g);
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(female?.36:.42,female?.66:.55,1.25,12),M(coat));body.position.y=1.5;g.add(body);
+  if(female){const belt=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.1,12),M(0x111111));belt.position.y=1.62;g.add(belt);
+    const collar=new THREE.Mesh(new THREE.CylinderGeometry(.3,.38,.16,12),M(0x111111));collar.position.y=2.12;g.add(collar)}
   const head=new THREE.Mesh(new THREE.SphereGeometry(.34,14,10),M(skin));head.position.y=2.42;g.add(head);
-  if(!noHat){const brim=new THREE.Mesh(new THREE.CylinderGeometry(.6,.6,.06,16),M(hat));brim.position.y=2.66;g.add(brim);
-  const crown=new THREE.Mesh(new THREE.CylinderGeometry(.33,.38,.38,14),M(hat));crown.position.y=2.86;g.add(crown);
-  const band=new THREE.Mesh(new THREE.CylinderGeometry(.385,.385,.08,14),M(0xb8452e));band.position.y=2.72;g.add(band)}
-  else{const hair=new THREE.Mesh(new THREE.SphereGeometry(.36,12,8,0,Math.PI*2,0,Math.PI/2),M(0x1a1410));hair.position.y=2.48;g.add(hair)}
+  if(female||noHat){const hr=new THREE.Mesh(new THREE.SphereGeometry(.37,12,8,0,Math.PI*2,0,Math.PI/1.7),M(hair));hr.position.y=2.47;hr.rotation.x=-.25;g.add(hr)}
+  if(female){const pony=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),M(hair));pony.position.set(0,2.35,-.38);pony.scale.set(1,1.6,1);g.add(pony)}
+  if(!noHat){const brim=new THREE.Mesh(new THREE.CylinderGeometry(female?.55:.6,female?.55:.6,.06,16),M(hat));brim.position.y=2.68;g.add(brim);
+    const crown=new THREE.Mesh(new THREE.CylinderGeometry(.31,.36,.36,14),M(hat));crown.position.y=2.88;g.add(crown);
+    const bd=new THREE.Mesh(new THREE.CylinderGeometry(.365,.365,.09,14),M(band));bd.position.y=2.74;g.add(bd)}
   g.scale.setScalar(scale);g.userData={legL,legR};scene.add(g);return g}
-const player=person();
+const FEM={female:true,coat:0xe0559a,pants:0x141414,hat:0x141414,band:0xff8cc6,skin:0xd9a07a};
+const avOpts=()=>C.av==='f'?FEM:{};
+let player=person(avOpts());
 const P={x:0,z:8,yaw:Math.PI,walk:0};player.position.set(P.x,.3,P.z);
+const meLab=labelSprite('…',{w:2.8,fg:'#fff',border:'#7ad0ff'});
+function setMeLabel(){meLab.material.map.dispose();meLab.material.map=labelTex(C.ig?'@'+C.ig:t('you'),{fg:'#fff',border:C.av==='f'?'#ff8cc6':'#7ad0ff'});meLab.material.needsUpdate=true}
+setMeLabel();
+function setAvatar(){scene.remove(player);player=person(avOpts());player.position.set(P.x,.3,P.z);room.remove(roomPlayer);roomPlayer=person(avOpts());scene.remove(roomPlayer);room.add(roomPlayer)}
 const arrow=new THREE.Mesh(new THREE.ConeGeometry(.35,1,4),new THREE.MeshBasicMaterial({color:0xffd27a}));arrow.geometry.rotateX(Math.PI/2);scene.add(arrow);
 
 /* walkers: go around downtown blocks on the pavement and cross roads at corners */
 const WALKERS=[];
 {const q=B/2-.8;const COATS=[0x2f6fd9,0xd9472b,0x2f8f5b,0xe0a92e,0x8a4fd1,0xd96aa0,0x4a4a4a,0x2fb3b3,0xc96b4a,0x6b8e23,0x995533,0x3355aa];
- for(let k=0;k<12;k++){const g=person({coat:COATS[k],skin:[0xc68a5a,0xa8724a,0xe0b08a][k%3],noHat:true,pants:[0x22263a,0x3a2a1a,0x2a3a2a][k%3]});
+ const WN=['demo_riya','demo_kabir','demo_zoya','demo_dev','demo_meera','demo_ishaan','demo_sara','demo_om','demo_aisha','demo_veer','demo_tara','demo_neel'];
+ for(let k=0;k<12;k++){const fem=k%2===0;const g=person({coat:COATS[k],skin:[0xc68a5a,0xa8724a,0xe0b08a][k%3],noHat:true,female:fem,pants:fem?0x2a2230:[0x22263a,0x3a2a1a,0x2a3a2a][k%3]});
    const i=k%5,j=Math.floor(k/5)%5,sx=k%2?1:-1,sz=k%3?1:-1;const w={g,node:[i,j,sx,sz],to:null,p:[bc(i)+sx*q,bc(j)+sz*q],sp:1.3+rnd()*.6,walk:0};
-   g.position.set(w.p[0],.3,w.p[1]);WALKERS.push(w);pickNext(w)}
+   g.position.set(w.p[0],.3,w.p[1]);w.lab=labelSprite('@'+WN[k],{w:2.4,fg:'#f5ecd9',border:'rgba(255,214,120,.5)'});WALKERS.push(w);pickNext(w)}
  function pickNext(w){const [i,j,sx,sz]=w.node;const opts=[[i,j,-sx,sz],[i,j,sx,-sz]];
    if(i+sx>=0&&i+sx<N)opts.push([i+sx,j,-sx,sz]);if(j+sz>=0&&j+sz<N)opts.push([i,j+sz,sx,-sz]);
    w.to=opts[Math.floor(rnd()*opts.length)];const q2=B/2-.8;w.tp=[bc(w.to[0])+w.to[2]*q2,bc(w.to[1])+w.to[3]*q2]}
@@ -526,9 +580,9 @@ async function loadCases(){
 async function loadColony(){
   /* cached copy first (works offline), then the latest list from GitHub */
   let cached=null;try{cached=JSON.parse(localStorage.getItem('mc_city_houses')||'null')}catch(e){}
-  if(cached&&cached.houses)buildColony(cached.houses);
+  if(cached&&cached.houses){TOP=cached.top||[];buildColony(cached.houses)}
   const d=await remote('city.json');
-  if(d&&d.houses){if(!cached||JSON.stringify(cached.houses)!==JSON.stringify(d.houses)){buildColony(d.houses);try{localStorage.setItem('mc_city_houses',JSON.stringify(d))}catch(e){}}}
+  if(d&&d.houses){const same=cached&&JSON.stringify(cached.houses)===JSON.stringify(d.houses);TOP=d.top||[];if(!same)buildColony(d.houses);else buildFlags();try{localStorage.setItem('mc_city_houses',JSON.stringify(d))}catch(e){}}
   else if(!cached){buildColony([]);toast(t('netErr'))}}
 function status(id){S=readS();if(S.done&&S.done[id])return 'done';
   if(id==='m1'&&!(S.packs&&S.packs.murder)&&!S.pro)return 'lock';if(id==='p1'&&!S.pro)return 'lock';return 'open'}
@@ -614,13 +668,14 @@ function stopAuto(){if(path.length){path=[];$('walking').style.display='none'}}
 
 /* ================= CARDS ================= */
 let nearS=null,dismissed=null;
-function showCard(s){nearS=s;let T='',Pp='',btn=t('enter'),act=null;
+function showCard(s){nearS=s;let T='',Pp='',btn=t('enter'),act=null;$('cGo2').style.display='none';
   if(s.kind==='case'||s.kind==='daily'){const id=s.id;const m=meta[id]||{};const st=status(id);
     T=(s.kind==='daily'?t('daily')+' · ':'')+(titles[id]||id);
     Pp=[m.d?t(m.d):'',st==='done'?t('solved'):st==='lock'?t('locked')+' · '+(id==='m1'?t('packP'):t('proP')):''].filter(Boolean).join(' · ');
     act=()=>{location.href='index.html#case-'+id}}
   else if(s.kind==='info'){T=s.title;Pp=s.sub;btn=null}
-  else if(s.kind==='fhouse'){T=t('yourHouse',{n:s.h.name});Pp=t('yourHouseP');btn=t('goIn');act=()=>enterRoom(s.h)}
+  else if(s.kind==='fhouse'){T=t('yourHouse',{n:s.h.name});Pp=t('yourHouseP');btn=t('goIn');act=()=>enterRoom(s.h);
+    if(MY&&s.h===MY){$('cGo2').style.display='block';$('cGo2').textContent=t('decorate');$('cGo2').onclick=openShop}}
   else if(s.kind==='msg'){T=s.title;Pp=s.sub;btn=null}
   $('cT').textContent=T;$('cP').textContent=Pp;$('cGo').style.display=btn?'block':'none';$('cGo').textContent=btn||'';$('cGo').onclick=act;$('card').classList.add('on')}
 function hideCard(){$('card').classList.remove('on');nearS=null}
@@ -640,7 +695,7 @@ let AC;function sfx(f){try{AC=AC||new AudioContext();const o=AC.createOscillator
 /* ================= HOUSE INTERIOR ================= */
 const room=new THREE.Scene();room.background=new THREE.Color(0x0b0e22);
 let inRoom=null,roomYaw=.5,roomDist=6.5,sitting=false;const RP={x:0,z:1.5,yaw:Math.PI};
-const roomPlayer=person();scene.remove(roomPlayer);room.add(roomPlayer);
+let roomPlayer=person(avOpts());scene.remove(roomPlayer);room.add(roomPlayer);
 const roomBits={};
 {room.add(new THREE.HemisphereLight(0xfff1d6,0x403020,.9));const lamp=new THREE.PointLight(0xffc477,25,14,2);lamp.position.set(-3,3.2,-2);room.add(lamp);
  const floor=new THREE.Mesh(new THREE.PlaneGeometry(10,8),M(0x8a5a33));floor.rotation.x=-Math.PI/2;room.add(floor);
@@ -662,11 +717,69 @@ function enterRoom(h){inRoom=h;hideCard();stopAuto();sitting=false;RP.x=0;RP.z=2
   const c=new THREE.Color(HOUSECOL[hash(h.name)%HOUSECOL.length]).lerp(new THREE.Color(0xffffff),.55);for(const w of roomBits.walls)w.material.color.copy(c);
   roomBits.plate.material.map=labelTex('🏠 @'+h.name,{});roomBits.plate.material.needsUpdate=true;
   $('roomT').textContent=t('roomOf',{n:h.name});$('roomT').style.display='block';$('room').classList.add('on');$('rSit').textContent=t('sit');
-  $('bar').style.display='none'}
+  $('rShop').style.display=(MY&&h===MY)?'block':'none';$('bar').style.display='none'}
 function leaveRoom(){const h=inRoom;inRoom=null;$('room').classList.remove('on');$('roomT').style.display='none';$('bar').style.display='flex';
   if(h){P.x=h.door.x;P.z=h.door.z+h.face*1;dismissed={id:'h_'+h.name}}}
 $('rOut').onclick=leaveRoom;
 $('rSit').onclick=()=>{sitting=!sitting;$('rSit').textContent=sitting?t('stand'):t('sit');if(sitting){RP.x=-1;RP.z=-2.75;RP.yaw=0}else{RP.z=-1.8}};
+
+/* ================= TOP-SOLVER FLAGS ================= */
+let FLAGS=[];
+function buildFlags(){for(const f of FLAGS)scene.remove(f);FLAGS=[];
+  TOP.forEach(([name,n],r)=>{const i=NAME2IDX.get(String(name).toLowerCase());if(i===undefined)return;const h=HOUSES[i];
+    const g=new THREE.Group();g.position.set(h.x+1.2,0,h.z);
+    box(.1,4.2,.1,M(0xdddddd),0,h.top+1.6,0,g);
+    const fl=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1),new THREE.MeshBasicMaterial({color:[0xffcc33,0xd8d8e8,0xd08a4a][r]??0x3a8fe0,side:THREE.DoubleSide}));fl.geometry.translate(.8,0,0);fl.position.set(.05,h.top+3.2,0);g.add(fl);g.userData.flag=fl;
+    scene.add(g);FLAGS.push(g);
+    const l=labelSprite(t('topFlag',{r:r+1,n}),{w:3.4,fg:'#2a1a00',bg:'rgba(255,214,120,.95)',border:'#fff'});l.position.set(h.x,h.top+4.6,h.z);FLAGS.push(l)})}
+
+/* ================= MY HOUSE + DECORATIONS ================= */
+const DECO=[{k:'plants',e:'🪴',c:100},{k:'diya',e:'🪔',c:120},{k:'lights',e:'🏮',c:150},{k:'dog',e:'🐕',c:250},{k:'car',e:'🚗',c:400},
+            {k:'vip',e:'👑',r:29},{k:'fire',e:'🎆',r:19},{k:'gold',e:'✨',r:49}];
+C.deco=C.deco||{};let preview=null,DGROUP=null,FIRE=null;
+function computeMy(){const i=C.ig?NAME2IDX.get(C.ig.toLowerCase()):undefined;MY=i===undefined?null:HOUSES[i];MY&&(MY.idx=i)}
+function applyDecor(){if(DGROUP){scene.remove(DGROUP);DGROUP=null}FIRE=null;
+  if(WALLS&&applyDecor.gi!==undefined){const h=HOUSES[applyDecor.gi];if(h){WALLS.setColorAt(applyDecor.gi,new THREE.Color(HOUSECOL[hash(h.name)%HOUSECOL.length]));WALLS.instanceColor.needsUpdate=true}applyDecor.gi=undefined}
+  if(!MY)return;const has=k=>C.deco[k]||(preview&&preview.k===k&&Date.now()<preview.until);
+  const h=MY,g=new THREE.Group();g.position.set(h.x,.3,h.z);const f=h.face,fz=f*2.2;
+  if(has('plants'))for(const sx of [-1.1,1.1]){box(.5,.5,.5,M(0x8a5a33),sx,.25,fz+.2,g);const pl=new THREE.Mesh(new THREE.SphereGeometry(.45,10,8),M(0x2f8f3a));pl.position.set(sx,.85,fz+.2);g.add(pl)}
+  if(has('diya'))for(let k=0;k<5;k++){const x=-1.6+k*.8;box(.2,.12,.2,M(0xb5651d),x,.06,fz+1.1,g);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:0xffb84d,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}));sp.scale.set(.9,.9,1);sp.position.set(x,.35,fz+1.1);g.add(sp)}
+  if(has('lights')){const L2=new THREE.Group();const cols=[0xff4d4d,0x4dff88,0x4da6ff,0xffd24d,0xff66cc];const H=h.top-2.2+.1;let n=0;
+    for(const [ax,az,bx,bz] of [[-1.8,-1.9,1.8,-1.9],[1.8,-1.9,1.8,1.9],[1.8,1.9,-1.8,1.9],[-1.8,1.9,-1.8,-1.9]])for(let k=0;k<6;k++){const m=new THREE.Mesh(new THREE.SphereGeometry(.09,6,4),new THREE.MeshBasicMaterial({color:cols[n%5]}));m.position.set(ax+(bx-ax)*k/6,H,az+(bz-az)*k/6);m.userData.c=cols[n%5];n++;L2.add(m)}
+    g.add(L2);g.userData.lights=L2}
+  if(has('dog')){const d=new THREE.Group();box(.7,.4,.35,M(0xc8913a),0,.45,0,d);box(.35,.35,.35,M(0xc8913a),.45,.75,0,d);box(.1,.2,.1,M(0x7a4a1a),.5,.98,.12,d);box(.1,.2,.1,M(0x7a4a1a),.5,.98,-.12,d);for(const [x,z] of [[-.25,-.12],[-.25,.12],[.25,-.12],[.25,.12]])box(.1,.3,.1,M(0xc8913a),x,.15,z,d);box(.3,.08,.08,M(0xc8913a),-.45,.6,0,d);d.position.set(1.4,0,fz+.6);d.rotation.y=f>0?-Math.PI/2:Math.PI/2;g.add(d);g.userData.dog=d}
+  if(has('car')){const c=car(0x2f6fd9);scene.remove(c);c.position.set(-2.3,0,fz+1.6);c.rotation.y=0;g.add(c)}
+  if(has('vip')){const l=labelTex('👑 @'+h.name,{fg:'#2a1a00',bg:'rgba(255,214,120,.97)',border:'#fff'});const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:l,transparent:true,depthWrite:false}));sp.scale.set(7,7*112/512,1);sp.position.set(0,h.top+2.4,0);sp.renderOrder=6;g.add(sp)}
+  if(has('gold')&&WALLS){WALLS.setColorAt(h.idx,new THREE.Color(0xffc93c));WALLS.instanceColor.needsUpdate=true;applyDecor.gi=h.idx;
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:0xffd86b,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}));sp.scale.set(9,9,1);sp.position.set(0,2,0);g.add(sp)}
+  if(has('fire')){const n=70,geo=new THREE.BufferGeometry(),pos=new Float32Array(n*3),vel=[];for(let k=0;k<n;k++){const a=rnd()*Math.PI*2,e=rnd()*Math.PI-Math.PI/2,sp=2+rnd()*2;vel.push([Math.cos(a)*Math.cos(e)*sp,Math.sin(e)*sp,Math.sin(a)*Math.cos(e)*sp])}
+    geo.setAttribute('position',new THREE.BufferAttribute(pos,3));const pts=new THREE.Points(geo,new THREE.PointsMaterial({map:GLOW,size:1.4,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:0xff66cc}));g.add(pts);FIRE={pts,vel,t:0,y:h.top+8}}
+  scene.add(DGROUP=g)}
+function decoFrame(dt,T){if(!DGROUP)return;const L2=DGROUP.userData.lights;if(L2)L2.children.forEach((m,i)=>m.material.color.set((Math.floor(T*3)+i)%3?m.userData.c:0x222222));
+  if(DGROUP.userData.dog)DGROUP.userData.dog.children[8].rotation.y=Math.sin(T*10)*.6;
+  if(FIRE){FIRE.t+=dt;if(FIRE.t>1.8){FIRE.t=0;FIRE.pts.material.color.setHSL(rnd(),1,.6);FIRE.y=MY.top+6+rnd()*4}
+    const a=FIRE.pts.geometry.attributes.position;for(let k=0;k<FIRE.vel.length;k++){const [vx,vy,vz]=FIRE.vel[k];a.setXYZ(k,vx*FIRE.t,FIRE.y+vy*FIRE.t-2*FIRE.t*FIRE.t,vz*FIRE.t)}a.needsUpdate=true;FIRE.pts.material.opacity=Math.max(0,1-FIRE.t/1.8)}}
+function openShop(){const L3=$('shList');L3.innerHTML='';if(!MY){$('shP').textContent=t('shNo');$('ovShop').classList.add('on');return}
+  $('shP').textContent=t('shP');
+  for(const d of DECO){const row=document.createElement('div');row.className='item';
+    row.innerHTML='<div class="e">'+d.e+'</div><div class="n">'+t('d_'+d.k)+'<small>'+t('d_'+d.k+'S')+'</small></div>';
+    const b=document.createElement('button');
+    if(C.deco[d.k]){b.className='own';b.textContent=t('own')}
+    else if(d.c){b.textContent=t('buy',{n:d.c});b.onclick=()=>{S=readS();if((S.coins||0)<d.c){toast(t('noCoins'));return}addCoins(-d.c);C.deco[d.k]=1;saveC();applyDecor();sfx(1100);toast(t('bought'));openShop()}}
+    else{b.className='paid';b.textContent='💎 ₹'+d.r+' · '+t('tryIt');b.onclick=()=>{preview={k:d.k,until:Date.now()+20000};applyDecor();closeOv();if(inRoom)leaveRoom();P.x=MY.door.x;P.z=MY.door.z+MY.face*4;camYaw=MY.face>0?0:Math.PI;toast(t('paidDemo',{n:d.r}),4000);setTimeout(applyDecor,20200)}}
+    row.appendChild(b);L3.appendChild(row)}
+  $('ovShop').classList.add('on')}
+$('shX').onclick=closeOv;$('rShop').onclick=openShop;
+
+/* ================= PROFILE ================= */
+let avSel='m';
+function openMe(){avSel=C.av||'m';$('avM').classList.toggle('on',avSel==='m');$('avF').classList.toggle('on',avSel==='f');$('meIg').value=C.ig||'';$('ovMe').classList.add('on')}
+$('avM').onclick=()=>{avSel='m';$('avM').classList.add('on');$('avF').classList.remove('on')};
+$('avF').onclick=()=>{avSel='f';$('avF').classList.add('on');$('avM').classList.remove('on')};
+$('meX').onclick=closeOv;$('bMe').onclick=openMe;
+$('meGo').onclick=()=>{const ig=$('meIg').value.trim().replace(/^@/,'').replace(/[^A-Za-z0-9._]/g,'').slice(0,30);
+  const avCh=avSel!==(C.av||'m');C.av=avSel;C.ig=ig;saveC();if(avCh)setAvatar();setMeLabel();computeMy();applyDecor();closeOv();
+  if(ig)toast(MY?t('foundHouse'):t('noHouse'),3500)};
 
 /* ================= MENUS ================= */
 $('bAll').onclick=()=>{if(inRoom)return;if(dist>OVER){landAt(V.x,V.z)}else{V.x=(BOUND.x0+BOUND.x1)/2;V.z=(BOUND.z0+BOUND.z1)/2;keepV=true;camYaw=-Math.PI/2;distT=fitDist();stopAuto();hideCard();toast(t('zoomTip'),3500)}};
@@ -680,7 +793,7 @@ $('bMap').onclick=()=>{$('places').innerHTML='';for(const p of PLACES()){const b
 $('mHint').onclick=()=>{toast(t('hintAd'),1600);setTimeout(()=>{hintUntil=Date.now()+30000;closeOv();V.x=P.x;V.z=P.z;distT=150;toast(t('hintOn'))},1700)};
 $('mX').onclick=closeOv;
 function closeOv(){document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'))}
-$('bHouse').onclick=()=>{$('hS').textContent=t('sample')+HOUSES.slice(0,3).map(s=>'@'+s.name).join(', ');$('hIn').value='';$('ovHouse').classList.add('on')};
+$('bHouse').onclick=()=>{$('hS').textContent=t('sample')+HOUSES.slice(0,3).map(s=>'@'+s.name).join(', ');$('hIn').value=C.ig||'';$('ovHouse').classList.add('on')};
 $('hX').onclick=closeOv;$('hInsta').onclick=()=>window.open('https://www.instagram.com/mindcasesdaily/','_blank');
 function findHouse(){const qq=$('hIn').value.trim().replace(/^@/,'').toLowerCase();if(!qq)return;
   const h=HOUSES.find(x=>x.name.toLowerCase()===qq)||HOUSES.find(x=>x.name.toLowerCase().startsWith(qq))||HOUSES.find(x=>x.name.toLowerCase().includes(qq));
@@ -689,7 +802,7 @@ function findHouse(){const qq=$('hIn').value.trim().replace(/^@/,'').toLowerCase
 $('hGo').onclick=findHouse;$('hIn').addEventListener('keydown',e=>{if(e.key==='Enter')findHouse()});
 let hl=null;function highlight(h){if(hl)scene.remove(hl);hl=new THREE.Mesh(new THREE.CylinderGeometry(3,3,60,16,1,true),new THREE.MeshBasicMaterial({color:0x7ad0ff,transparent:true,opacity:.18,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));hl.position.set(h.x,30,h.z);scene.add(hl);setTimeout(()=>{if(hl){scene.remove(hl);hl=null}},25000)}
 $('bHelp').onclick=()=>$('ovHelp').classList.add('on');
-let intro=0;$('iGo').onclick=()=>{closeOv();intro=performance.now()};
+let intro=0;$('iGo').onclick=()=>{closeOv();intro=performance.now();if(!C.av)setTimeout(openMe,3700)};
 
 /* ================= MAIN LOOP ================= */
 const clock=new THREE.Clock();
@@ -707,6 +820,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05),T=clock.elapsedTime;
   else if(!over&&path.length){const [tx,tz]=path[0];const dx=tx-P.x,dz=tz-P.z,d=Math.hypot(dx,dz);spd=12;
     if(d<.6){path.shift();if(!path.length){$('walking').style.display='none';dismissed=null}}else{vx=dx/d;vz=dz/d}}
   if(vx||vz){[P.x,P.z]=collide(P.x+vx*spd*dt,P.z+vz*spd*dt);P.yaw=Math.atan2(vx,vz);P.walk+=dt*spd*1.6}else P.walk*=.85;
+  meLab.position.set(P.x,3.75,P.z);meLab.visible=!over;
   player.position.set(P.x,.3,P.z);player.rotation.y+=((P.yaw-player.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(1,dt*12);
   const sw=Math.sin(P.walk)*.5*((vx||vz)?1:0);player.userData.legL.rotation.x=sw;player.userData.legR.rotation.x=-sw;
   /* camera */
@@ -727,8 +841,8 @@ function frame(){const dt=Math.min(clock.getDelta(),.05),T=clock.elapsedTime;
   /* walkers */
   for(const w of WALKERS){const dx=w.tp[0]-w.p[0],dz=w.tp[1]-w.p[1],d=Math.hypot(dx,dz);
     if(d<.2){w.node=w.to;pickNext(w)}else{const s=Math.min(d,w.sp*dt);w.p[0]+=dx/d*s;w.p[1]+=dz/d*s;w.walk+=dt*w.sp*3;w.g.rotation.y=Math.atan2(dx,dz)}
-    w.g.position.set(w.p[0],.3,w.p[1]);const a=Math.sin(w.walk)*.5;w.g.userData.legL.rotation.x=a;w.g.userData.legR.rotation.x=-a}
-  stepVehicles(dt);
+    w.g.position.set(w.p[0],.3,w.p[1]);w.lab.position.set(w.p[0],3.4,w.p[1]);w.lab.visible=!over&&Math.hypot(w.p[0]-P.x,w.p[1]-P.z)<16;const a=Math.sin(w.walk)*.5;w.g.userData.legL.rotation.x=a;w.g.userData.legR.rotation.x=-a}
+  stepVehicles(dt);decoFrame(dt,T);for(const f of FLAGS){if(f.userData.flag)f.userData.flag.rotation.y=Math.sin(T*3+f.position.x)*.35;else f.visible=dist<200}
   /* coins + suspect */
   const hintOn=Date.now()<hintUntil;
   for(const c of COINS){c.m.rotation.y=T*3;c.m.position.y=1+Math.sin(T*3+c.x)*.15;c.beam.visible=hintOn&&!!c.m.parent;
@@ -741,7 +855,10 @@ function frame(){const dt=Math.min(clock.getDelta(),.05),T=clock.elapsedTime;
   for(const o of CASEHOUSES)o.sign.visible=dist<90;
   labT-=dt;if(labT<=0){labT=.25;updateLabels(over?V.x:P.x,over?V.z:P.z,dist<36)}
   const dd=Math.hypot(DAILY.x-P.x,DAILY.z-P.z),showA=!over&&dd>7&&status(DAILY.id)!=='done';
-  arrow.visible=showA;if(showA){arrow.position.set(P.x,3.6+Math.sin(T*4)*.12,P.z);arrow.lookAt(DAILY.x,3.6,DAILY.z)}
+  arrow.visible=showA;if(showA){arrow.position.set(P.x,4.7+Math.sin(T*4)*.12,P.z);arrow.lookAt(DAILY.x,4.7,DAILY.z)}
+  /* hide name signs that are right in front of the camera */
+  const cp=cam.position;for(const sp of POOL)if(sp.visible&&sp.position.distanceTo(cp)<7)sp.visible=false;
+  for(const f of FLAGS)if(!f.userData.flag&&f.visible&&f.position.distanceTo(cp)<8)f.visible=false;
   checkNear();
   renderer.render(scene,cam);requestAnimationFrame(frame)}
 function roomFrame(dt,T){let mx=joy.x,mz=joy.y;if(keys.w||keys.arrowup)mz=-1;if(keys.s||keys.arrowdown)mz=1;if(keys.a||keys.arrowleft)mx=-1;if(keys.d||keys.arrowright)mx=1;
@@ -762,7 +879,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)clock.getD
 setupVehicles();
 Promise.all([loadCases(),loadColony()]).finally(()=>{$('load').style.display='none';if(!C.seen){C.seen=1;saveC();$('ovHelp').classList.add('on')}});
 requestAnimationFrame(frame);
-window.__city={collide,inCol,P,V,goTo,landAt,SPOTS,HOUSES,COINS,VEH,WALKERS,status,DAILY,meta,titles,near:()=>nearS,dist:()=>dist,setDist,room:()=>inRoom,enterRoom,leaveRoom,COINSPOTS,SUSSPOTS};
+window.__city={openShop,openMe,MYH:()=>MY,TOPL:()=>TOP,FLAGS:()=>FLAGS,collide,inCol,P,V,goTo,landAt,SPOTS,HOUSES,COINS,VEH,WALKERS,status,DAILY,meta,titles,near:()=>nearS,dist:()=>dist,setDist,room:()=>inRoom,enterRoom,leaveRoom,COINSPOTS,SUSSPOTS};
 </script>
 </body>
 </html>
