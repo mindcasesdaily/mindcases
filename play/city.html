@@ -75,6 +75,7 @@ input{width:100%;font-family:inherit;font-size:16px;padding:10px 12px;border-rad
   <button class="ib" id="back" aria-label="back">←</button>
   <div class="title"><img src="img/logo.png" alt=""><b id="ttl">डिटेक्टिव सिटी</b><span class="demo">DEMO</span></div>
   <button class="ib" id="bMe" aria-label="profile">👤</button>
+  <div class="pill" id="livePill" style="display:none;color:#9ff0b8"></div>
   <div class="pill">🪙 <span id="coins">0</span></div>
 </div>
 <div id="walking"></div>
@@ -216,7 +217,7 @@ hi:{title:'डिटेक्टिव सिटी',all:'पूरा शहर
  gameOn:'🎯 {s} सेकंड · मिले {n}/6',gameEnd:'🎉 खेल ख़त्म! {n}/6 सिक्के, +{c} 🪙',gameEndNo:'🎉 खेल ख़त्म! {n}/6 (आज का इनाम मिल चुका, कल फिर खेलो)',
  shopLook:'🕵️ जासूस का लुक',shopHome:'🏠 घर की सजावट',lookP:'अपने जासूस को नया कोट और टोपी दो। पूरा शहर देखेगा!',wear:'पहनो',wearing:'✔ पहना है',
  l_red:'लाल कोट',l_redS:'क्लासिक जासूस',l_blue:'नीला कोट',l_blueS:'रात का जासूस',l_white:'सफ़ेद कोट',l_whiteS:'लैब वाला जासूस',l_hat:'सुनहरी टोपी',l_hatS:'दूर से चमकेगी',l_royal:'शाही कोट',l_royalS:'बैंगनी-सुनहरा, सबसे अलग',
- worn:'🎉 पहन लिया! पूरा शहर देखेगा।',sawBtn:'⚖️ सी-सॉ खेलो',sawJoin:'@demo_zoya आपके साथ सी-सॉ खेल रही है!',swingFr:'🛝 दोस्तों के साथ झूला',noGo:'🚫 वहाँ नहीं जा सकते: शहर यहीं तक है',shopRide:'🚗 गाड़ियाँ',rideP:'सिक्के जमा करो और अपनी गाड़ी लो! गाड़ी से शहर में तेज़ घूमो, सबको दिखेगी।',
+ worn:'🎉 पहन लिया! पूरा शहर देखेगा।',liveOn:'{n} लाइव',liveFull:'शहर भरा है',liveHint:'🟢 हरे नाम वाले असली जासूस हैं, अभी शहर में!',sawBtn:'⚖️ सी-सॉ खेलो',sawJoin:'@demo_zoya आपके साथ सी-सॉ खेल रही है!',swingFr:'🛝 दोस्तों के साथ झूला',noGo:'🚫 वहाँ नहीं जा सकते: शहर यहीं तक है',shopRide:'🚗 गाड़ियाँ',rideP:'सिक्के जमा करो और अपनी गाड़ी लो! गाड़ी से शहर में तेज़ घूमो, सबको दिखेगी।',
  balance:'आपके सिक्के: 🪙 {n}',drive:'🚗 चलाओ',driving:'✔ चला रहे हो',rideBtn:'गाड़ी',walkBtn:'पैदल',boughtRide:'🎉 नई गाड़ी! नीचे 🚗 बटन से चलाओ।',
  r_scooter:'स्कूटी',r_scooterS:'तेज़ और हल्की',r_bike:'स्पोर्ट्स बाइक',r_bikeS:'सबसे फुर्तीली',r_jeep:'जासूसी जीप',r_jeepS:'मज़बूत और बड़ी',r_sports:'रेसिंग कार',r_sportsS:'सबसे तेज़ कार',r_royal:'सुनहरी कार',r_royalS:'पूरे शहर में सबसे अलग',shopkeeper:'दुकानदार: "आइए जासूस साहब! सब कुछ सिक्कों में।"',meT:'👤 आपका जासूस',meP:'अपना जासूस चुनो:',male:'जासूस',female:'लेडी जासूस',meIgL:'आपका Instagram नाम (सिर के ऊपर दिखेगा):',meNote:'अगर यह नाम कॉलोनी में है तो वह घर आपका है। डेमो में आज़माने के लिए demo_rahul_100 लिखो।',save:'✔ सेव करो',
  foundHouse:'🏠 आपका घर मिल गया! "मेरा घर" से वहाँ जाओ।',noHouse:'आपका नाम अभी कॉलोनी में नहीं है।',
@@ -267,7 +268,7 @@ en:{title:'Detective City',all:'Whole city',street:'Go down',map:'Where to',hous
  gameOn:'🎯 {s}s · found {n}/6',gameEnd:'🎉 Game over! {n}/6 coins, +{c} 🪙',gameEndNo:'🎉 Game over! {n}/6 (today\'s prize already taken, play again tomorrow)',
  shopLook:'🕵️ Detective look',shopHome:'🏠 House decorations',lookP:'Give your detective a new coat and hat. The whole city will see!',wear:'Wear',wearing:'✔ Wearing',
  l_red:'Red coat',l_redS:'Classic detective',l_blue:'Blue coat',l_blueS:'Night detective',l_white:'White coat',l_whiteS:'Lab detective',l_hat:'Golden hat',l_hatS:'Shines from far away',l_royal:'Royal coat',l_royalS:'Purple and gold, one of a kind',
- worn:'🎉 You\'re wearing it! The whole city will see.',sawBtn:'⚖️ Play seesaw',sawJoin:'@demo_zoya is on the seesaw with you!',swingFr:'🛝 Swing with friends',noGo:'🚫 You can\'t go there: the city ends here',shopRide:'🚗 Vehicles',rideP:'Save coins and get your own ride! Zoom around the city, and everyone sees it.',
+ worn:'🎉 You\'re wearing it! The whole city will see.',liveOn:'{n} live',liveFull:'City is full',liveHint:'🟢 Green names are real detectives, in the city right now!',sawBtn:'⚖️ Play seesaw',sawJoin:'@demo_zoya is on the seesaw with you!',swingFr:'🛝 Swing with friends',noGo:'🚫 You can\'t go there: the city ends here',shopRide:'🚗 Vehicles',rideP:'Save coins and get your own ride! Zoom around the city, and everyone sees it.',
  balance:'Your coins: 🪙 {n}',drive:'🚗 Drive',driving:'✔ Driving',rideBtn:'Ride',walkBtn:'Walk',boughtRide:'🎉 New ride! Tap the 🚗 button below to drive.',
  r_scooter:'Scooter',r_scooterS:'Quick and light',r_bike:'Sports bike',r_bikeS:'The nimblest',r_jeep:'Detective jeep',r_jeepS:'Big and tough',r_sports:'Racing car',r_sportsS:'The fastest car',r_royal:'Golden car',r_royalS:'One of a kind in the city',shopkeeper:'Shopkeeper: "Welcome, detective! Everything is in coins."',meT:'👤 Your detective',meP:'Choose your detective:',male:'Detective',female:'Lady detective',meIgL:'Your Instagram name (shown above your head):',meNote:'If this name is in the colony, that house is yours. To try it in the demo, type demo_rahul_100.',save:'✔ Save',
  foundHouse:'🏠 Found your house! Use "My house" to go there.',noHouse:'Your name isn\'t in the colony yet.',
@@ -601,7 +602,7 @@ function updateRide(){const k=rideNow();if(k===rideK)return;if(rideG){scene.remo
 const arrow=new THREE.Mesh(new THREE.ConeGeometry(.35,1,4),new THREE.MeshBasicMaterial({color:0xffd27a}));arrow.geometry.rotateX(Math.PI/2);scene.add(arrow);
 
 /* walkers: go around downtown blocks on the pavement and cross roads at corners */
-const WALKERS=[];
+const WALKERS=[],LIVE=new Map();
 {const q=B/2-.8;const COATS=[0x2f6fd9,0xd9472b,0x2f8f5b,0xe0a92e,0x8a4fd1,0xd96aa0,0x4a4a4a,0x2fb3b3,0xc96b4a,0x6b8e23,0x995533,0x3355aa];
  const WN=['demo_riya','demo_kabir','demo_zoya','demo_dev','demo_meera','demo_ishaan','demo_sara','demo_om','demo_aisha','demo_veer','demo_tara','demo_neel'];
  for(let k=0;k<12;k++){const fem=k%2===0;const g=person({coat:COATS[k],skin:[0xc68a5a,0xa8724a,0xe0b08a][k%3],noHat:true,female:fem,pants:fem?0x2a2230:[0x22263a,0x3a2a1a,0x2a3a2a][k%3]});
@@ -644,7 +645,7 @@ function setupVehicles(){for(const v of VEH)scene.remove(v.g);VEH.length=0;
   for(let k=0;k<7;k++)addVehicle('car',CC[k],ROADS,ROADS);
   for(let k=0;k<4;k++)addVehicle('bike',[0xd9472b,0x222222,0x2f6fd9,0xe0a92e][k],ROADS,ROADS);
   if(COLONY_XS.length){for(let k=0;k<14;k++)addVehicle(k%2?'bike':'car',CC[k%CC.length],COLONY_XS,COLONY_ZS)}}
-function people(){const a=[[P.x,P.z]];for(const w of WALKERS)a.push([w.g.position.x,w.g.position.z]);a.push([sus.position.x,sus.position.z]);return a}
+function people(){const a=[[P.x,P.z]];for(const w of WALKERS)a.push([w.g.position.x,w.g.position.z]);for(const o of LIVE.values())a.push([o.x,o.z]);a.push([sus.position.x,sus.position.z]);return a}
 function stepVehicles(dt){const ppl=people();
   for(const v of VEH){const ax=v.xs[v.from[0]],az=v.zs[v.from[1]];const lx=v.dir[1],lz=-v.dir[0];   // left side of the road (India)
     const x=ax+v.dir[0]*v.f+lx*1.5,z=az+v.dir[1]*v.f+lz*1.5;
@@ -1064,6 +1065,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05),T=clock.elapsedTime;
   if(window.__fire)window.__fire.intensity=26+Math.sin(T*13)*4+Math.sin(T*7)*3;
   waterTex.offset.y=-T*.05;BOAT.position.z=Math.sin(T*.05)*160;BOAT.rotation.y=Math.cos(T*.05)>0?0:Math.PI;
   /* walkers */
+  liveFrame(dt);
   for(const w of WALKERS){const dx=w.tp[0]-w.p[0],dz=w.tp[1]-w.p[1],d=Math.hypot(dx,dz);
     if(d<.2){w.node=w.to;pickNext(w)}else{const s=Math.min(d,w.sp*dt);w.p[0]+=dx/d*s;w.p[1]+=dz/d*s;w.walk+=dt*w.sp*3;w.g.rotation.y=Math.atan2(dx,dz)}
     w.g.position.set(w.p[0],.3,w.p[1]);w.lab.position.set(w.p[0],3.4,w.p[1]);w.lab.visible=!over&&Math.hypot(w.p[0]-P.x,w.p[1]-P.z)<16;const a=Math.sin(w.walk)*.5;w.g.userData.legL.rotation.x=a;w.g.userData.legR.rotation.x=-a}
@@ -1114,6 +1116,36 @@ function roomFrame(dt,T){let mx=joy.x,mz=joy.y;if(keys.w||keys.arrowup)mz=-1;if(
   const out=RI.type==='park',pt=roomPitch,hz=Math.cos(pt)*roomDist,tx=out?RP.x:RP.x*.5,tz=out?pz:RP.z*.3;
   cam.position.set(tx+Math.sin(roomYaw)*hz,1.6+Math.sin(pt)*roomDist,tz+Math.cos(roomYaw)*hz);cam.lookAt(out?RP.x:RP.x*.6,1.2,out?pz:RP.z*.6-.4);
   renderer.render(room,cam)}
+/* ---------- live players (free Cloudflare server; city keeps working if it is down or full) ---------- */
+const LIVE_URL='wss://mindcases-live.mindcases.workers.dev/ws';   // free Cloudflare Workers server (live-server/)
+let liveWs=null,liveSent=0,liveLast='',liveTry=0,liveState='off',liveHinted=false;
+function liveLook(){return C.wear.find(k=>LOOK_BY[k]&&LOOK_BY[k].coat)||(C.wear.includes('hat')?'hat':'')}
+function livePill(){const el=$('livePill');if(liveState==='on'){el.style.display='flex';el.textContent='🟢 '+t('liveOn',{n:LIVE.size+(SIGNED?1:0)})}else if(liveState==='full'){el.style.display='flex';el.textContent='🟡 '+t('liveFull')}else el.style.display='none'}
+function liveConnect(){if(!LIVE_URL||liveWs||document.hidden)return;let ws;try{ws=new WebSocket(LIVE_URL+'?n='+encodeURIComponent(MYID)+'&f='+(C.av==='f'?1:0))}catch(e){return}liveWs=ws;
+  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}
+    if(m.t==='hi'){liveTry=0;liveState='on';for(const p of m.p)liveUpsert(p);liveSent=0;liveLast=''}
+    else if(m.t==='p')for(const p of m.p)liveUpsert(p);
+    else if(m.t==='bye')liveRemove(m.id);
+    else if(m.t==='full')liveState='full';
+    livePill()};
+  ws.onclose=()=>{liveWs=null;for(const id of [...LIVE.keys()])liveRemove(id);const full=liveState==='full';if(!full)liveState='off';livePill();
+    setTimeout(liveConnect,full?60000:Math.min(60000,3000*Math.pow(2,liveTry++)))}}
+function liveUpsert(a){const [id,n,f,x,z,y,l,r]=a;if(!n||n===MYID)return;let o=LIVE.get(id);const key=f+'|'+l;
+  if(!o||o.key!==key){const opt=Object.assign({},f?FEM:{});const lk=LOOK_BY[l];if(lk){if(lk.coat)opt.coat=lk.coat;if(lk.hat){opt.hat=lk.hat;opt.band=0x2a1a00}}
+    const g=person(opt);if(o){scene.remove(o.g);o.g=g}else{o={id,g,lab:labelSprite('@'+n,{w:2.6,fg:'#eafff0',border:'#5fd38a'}),x,z,walk:0,ride:null,rk:''};LIVE.set(id,o);
+      if(!liveHinted&&dist<=OVER){liveHinted=true;toast(t('liveHint'),4000)}}o.key=key}
+  o.tx=x;o.tz=z;o.ty=y;if(o.rk!==r){if(o.ride){scene.remove(o.ride);o.ride=null}o.rk=r;if(r&&RIDE_BY[r])o.ride=makeRide(r)}}
+function liveRemove(id){const o=LIVE.get(id);if(!o)return;scene.remove(o.g);scene.remove(o.lab);if(o.ride)scene.remove(o.ride);LIVE.delete(id)}
+function liveFrame(dt){for(const o of LIVE.values()){const dx=o.tx-o.x,dz=o.tz-o.z,d=Math.hypot(dx,dz);if(d>40){o.x=o.tx;o.z=o.tz}else{const k=Math.min(1,dt*3);o.x+=dx*k;o.z+=dz*k}
+    const mv=d>.15;if(mv)o.walk+=dt*8;const open=o.ride&&o.ride.userData.open;o.g.visible=!(o.ride&&!open);o.g.position.set(o.x,.3+(open?o.ride.userData.seat:0),o.z);
+    o.g.rotation.y+=((o.ty-o.g.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(1,dt*8);const sw=o.ride?-1.3:(mv?Math.sin(o.walk)*.5:0);o.g.userData.legL.rotation.x=sw;o.g.userData.legR.rotation.x=o.ride?-1.3:-sw;
+    if(o.ride){o.ride.position.set(o.x,.3,o.z);o.ride.rotation.y=o.g.rotation.y-Math.PI/2}
+    o.lab.position.set(o.x,3.7,o.z);o.lab.visible=dist<=OVER&&Math.hypot(o.x-P.x,o.z-P.z)<45}
+  if(!liveWs||liveWs.readyState!==1||!SIGNED)return;const now=performance.now();
+  const msg={t:'p',x:+P.x.toFixed(1),z:+P.z.toFixed(1),y:+player.rotation.y.toFixed(1),l:liveLook(),r:rideK||'',f:C.av==='f'?1:0},sig=JSON.stringify(msg);
+  if(sig!==liveLast&&now-liveSent>1000){liveWs.send(sig);liveSent=now;liveLast=sig}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(liveWs)liveWs.close()}else liveConnect()});
+setTimeout(liveConnect,1500);
 /* ---------- see-through: a house between camera and detective disappears, detective glows through the rest ---------- */
 const HID=new Set(),Z0=new THREE.Matrix4().makeScale(0,0,0);let ghostPairs=[],ghostSig='';
 const GHM=new THREE.MeshBasicMaterial({color:0x7ad0ff,transparent:true,opacity:.5,depthTest:false,depthWrite:false});
@@ -1134,7 +1166,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)clock.getD
 setupVehicles();
 Promise.all([loadCases(),loadColony()]).finally(()=>{$('load').style.display='none';if(!C.seen){C.seen=1;saveC();$('ovHelp').classList.add('on')}});
 requestAnimationFrame(frame);
-window.__city={HIDN:()=>HID.size,ghostOn:()=>ghostPairs.some(([,g])=>g.visible),setYaw:v=>{camYaw=v},SPOTS,updateRide,walkable,camLiftV:()=>camLift,RP,enterPlace,leaveRoom,PGs:()=>PG,RI:()=>RI,DOORS,MYID,BTYPE:()=>BTYPE,openShop,openMe,MYH:()=>MY,TOPL:()=>TOP,FLAGS:()=>FLAGS,collide,inCol,P,V,goTo,landAt,SPOTS,HOUSES,COINS,VEH,WALKERS,status,DAILY,meta,titles,near:()=>nearS,dist:()=>dist,setDist,room:()=>inRoom,enterRoom,leaveRoom,COINSPOTS,SUSSPOTS};
+window.__city={LIVE,liveState:()=>liveState,HIDN:()=>HID.size,ghostOn:()=>ghostPairs.some(([,g])=>g.visible),setYaw:v=>{camYaw=v},SPOTS,updateRide,walkable,camLiftV:()=>camLift,RP,enterPlace,leaveRoom,PGs:()=>PG,RI:()=>RI,DOORS,MYID,BTYPE:()=>BTYPE,openShop,openMe,MYH:()=>MY,TOPL:()=>TOP,FLAGS:()=>FLAGS,collide,inCol,P,V,goTo,landAt,SPOTS,HOUSES,COINS,VEH,WALKERS,status,DAILY,meta,titles,near:()=>nearS,dist:()=>dist,setDist,room:()=>inRoom,enterRoom,leaveRoom,COINSPOTS,SUSSPOTS};
 </script>
 </body>
 </html>
