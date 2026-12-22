@@ -1,0 +1,32 @@
+{
+ "note": "Each entry is SHA-256 of mc:CODE. Dates are India time, inclusive.",
+ "codes": [
+  {
+   "h": "3cc53ad1379bfdebdb4f7bae595647e81bafac906b364013f054d7c6ab9bc2ae",
+   "from": "2026-12-22",
+   "until": "2026-12-28",
+   "coins": 50,
+   "item": "flag"
+  },
+  {
+   "h": "53fd489fb72e7e63ce75bd4abedb8862f507155c357a784a30882480b0837f05",
+   "from": "2026-12-31",
+   "until": "2027-01-02",
+   "coins": 200
+  },
+  {
+   "h": "955c1fcbda782e0cfad53e4ceab324ceccdecc8ca7e2cccf35cdb613b79b7dcc",
+   "from": "2026-12-29",
+   "until": "2027-01-04",
+   "coins": 50,
+   "item": "statue"
+  },
+  {
+   "h": "7a8c4f3b14f32a53c1ca1a2311f7f276533e1d754aedea176142b0b00bf4e63c",
+   "from": "2027-01-05",
+   "until": "2027-01-11",
+   "coins": 50,
+   "item": "beam"
+  }
+ ]
+}
