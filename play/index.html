@@ -639,7 +639,7 @@ async function cloudInit(){
 }
 
 /* ===== daily reward calendar + streak freeze ===== */
-const REWARDS=[20,30,40,50,60,80,150],FREEZE_COINS=100;
+const REWARDS=[20,20,20,20,20,20,100],FREEZE_COINS=100;
 const hintLbl=()=>S.pro?T("hintPro"):(S.hintTok||0)>0?T("hintTok",{n:S.hintTok}):T("adHint");
 function calState(){S.cal=S.cal||{day:0,last:null,run:0};return S.cal}
 function calCheck(){   // once per India day, on opening the app
@@ -680,11 +680,17 @@ function doFreeze(how){
 /* ===== "X% got it right" (public counts in Firestore; only signed-in app players add to them) ===== */
 const SROOT="https://firestore.googleapis.com/v1/projects/mind-cases/databases/(default)/documents/stats/";
 const num=f=>f?+(f.integerValue??f.doubleValue??0):0;
-async function pctGet(id){try{const r=await getJSON(SROOT+id,4000),f=r.fields||{},t=num(f.tries);return t>=5?Math.round(num(f.right)/t*100):null}catch(e){return null}}
+/* counts are split over 10 shard docs (<id>s0..s9) so millions of players can add at once; one batchGet reads them all */
+const SHARDS=10,DOCROOT="projects/mind-cases/databases/(default)/documents/stats/";
+async function pctGet(id){try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),4000);
+  const r=await fetch("https://firestore.googleapis.com/v1/projects/mind-cases/databases/(default)/documents:batchGet",{method:"POST",signal:ac.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({documents:[id,...Array.from({length:SHARDS},(_,k)=>id+"s"+k)].map(x=>DOCROOT+x)})});
+  clearTimeout(tm);const a=await r.json();let t=0,ok=0;for(const x of a)if(x.found){const f=x.found.fields||{};t+=num(f.tries);ok+=num(f.right)}
+  return t>=5?Math.round(ok/t*100):null}catch(e){return null}}
 async function pctSend(id,right){
   S.statSent=S.statSent||{};if(!DB||!USER||S.statSent[id])return;S.statSent[id]=1;save();
-  try{const r=await DB.getDocument({reference:`stats/${id}`}),d=r&&r.snapshot&&r.snapshot.data;
-    await DB.setDocument({reference:`stats/${id}`,data:{tries:((d&&d.tries)||0)+1,right:((d&&d.right)||0)+(right?1:0)},merge:false})}catch(e){}
+  const ref=`stats/${id}s${Math.floor(Math.random()*SHARDS)}`;
+  try{const r=await DB.getDocument({reference:ref}),d=r&&r.snapshot&&r.snapshot.data;
+    await DB.setDocument({reference:ref,data:{tries:((d&&d.tries)||0)+1,right:((d&&d.right)||0)+(right?1:0)},merge:false})}catch(e){}
 }
 async function fillPct(id){const el=document.querySelector(`[data-pct="${id}"]`);if(!el)return;const p=await pctGet(id);if(p!==null&&el.isConnected)el.textContent="🧠 "+T("pctRight",{p})}
 

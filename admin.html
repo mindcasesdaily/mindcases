@@ -154,7 +154,7 @@ async function load(){
     PLAYERS=ps.docs.map(d=>{const x=d.data();let s={};try{s=JSON.parse(x.save||"{}")}catch(e){}
       const done=s.done||{},solved=Object.values(done).filter(v=>v===1).length;
       return {uid:d.id,name:x.name||"",email:x.email||"",alerts:!!x.alerts,updated:x.updated||0,solved,coins:s.coins||0,best:s.best||0,run:(s.cal&&s.cal.run)||0,done}});
-    const stats={};st.docs.forEach(d=>stats[d.id]=d.data());
+    const stats={};st.docs.forEach(d=>{const m=/^(.+?)s\d$/.exec(d.id),k=m?m[1]:d.id,v=d.data(),s=stats[k]||(stats[k]={tries:0,right:0});s.tries+=v.tries||0;s.right+=v.right||0});  // shards c1s0..c1s9 add up
     const all=[...ct.cases,...rem.cases];
     render({all,stats,title,rem});
     $("stamp").textContent="Updated "+fmtDate(Date.now())+" · "+PLAYERS.length+" signed-in players · "+Object.keys(stats).length+" cases with answers";
