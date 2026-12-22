@@ -158,7 +158,7 @@ const readS=()=>{try{return JSON.parse(localStorage.getItem(SAVE))||{}}catch(e){
 let S=readS();
 let C={};try{C=JSON.parse(localStorage.getItem(CSAVE))||{}}catch(e){}
 C.got=C.got||{};
-const saveC=()=>{try{localStorage.setItem(CSAVE,JSON.stringify(C))}catch(e){}};
+const saveC=()=>{try{localStorage.setItem(CSAVE,JSON.stringify(C));const s0=readS();s0.cityBuy={deco:C.deco||{},own:C.own||{},rides:C.rides||{},paint:C.paint,sus:C.susCaught?1:0};localStorage.setItem(SAVE,JSON.stringify(s0))}catch(e){}};
 /* who am I: Google sign-in from the main game, else a guest number on this phone */
 let MEU=null;try{MEU=JSON.parse(localStorage.getItem('mc_user')||'null')}catch(e){}
 if(!C.gid){C.gid=String(1000+Math.floor(Math.random()*9000));saveC()}
@@ -169,6 +169,8 @@ const myName=()=>C.igOk||MYID;          // Instagram name only after we verify i
 const LOOK=[{k:'red',e:'🧥',c:150,coat:0xc0392b},{k:'blue',e:'🧥',c:150,coat:0x2f5a9a},{k:'white',e:'🥼',c:200,coat:0xe8e4da},{k:'hat',e:'🎩',c:300,hat:0xd6a740},{k:'royal',e:'👑',r:29,coat:0x6a2fa0,hat:0xd6a740}];
 const LOOK_BY=Object.fromEntries(LOOK.map(x=>[x.k,x]));let tryLook=null;
 C.wear=C.wear||[];C.own=C.own||{};C.rides=C.rides||{};
+{const cb=readS().cityBuy;if(cb){C.own=Object.assign({},cb.own,C.own);C.rides=Object.assign({},cb.rides,C.rides);C.deco=Object.assign({},cb.deco,C.deco||{});if(C.paint===undefined&&cb.paint!==undefined)C.paint=cb.paint;if(cb.sus)C.susCaught=1}}
+if(C.sus!==undefined)C.susCaught=1;   // caught before this update = caught for good
 const RIDES=[{k:'scooter',e:'🛵',c:1500,sp:15,col:0xff7aa8},{k:'bike',e:'🏍️',c:2500,sp:19,col:0xd9472b},{k:'jeep',e:'🚙',c:4000,sp:18,col:0x3f6b3a},{k:'sports',e:'🏎️',c:6000,sp:25,col:0xe8392b},{k:'royal',e:'🚘',r:99,sp:25,col:0xd6a740}];
 const RIDE_BY=Object.fromEntries(RIDES.map(x=>[x.k,x]));let tryRide=null;
 function addCoins(n){S=readS();S.coins=(S.coins||0)+n;try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}$('coins').textContent=S.coins}
@@ -182,7 +184,7 @@ hi:{title:'डिटेक्टिव सिटी',all:'पूरा शहर
  i2:'🤏 दो उँगलियों से ज़ूम करो: बाहर करोगे तो पूरा शहर ऊपर से दिखेगा, अंदर करोगे तो वहीं उतर जाओगे।',
  i3:'🔍 चमकते निशान वाले घर में केस है। 📅 सुनहरी रोशनी वाला घर आज का केस है, तीर रास्ता दिखाता है।',
  i4:'🏡 नदी के पार फ़ॉलोअर्स कॉलोनी है: हर घर पर एक फ़ॉलोअर का नाम। घर के अंदर जाकर बैठ भी सकते हो!',
- i5:'🪙 इस हफ़्ते 5 सिक्के छुपे हैं, और एक ❓ संदिग्ध रोज़ नई जगह छुपता है। गाड़ियों से बचकर चलो, वो आपके लिए रुकेंगी।',
+ i5:'🪙 इस हफ़्ते 5 सिक्के छुपे हैं, और एक ❓ संदिग्ध कहीं छुपा है: पकड़ लो! गाड़ियों से बचकर चलो, वो आपके लिए रुकेंगी।',
  start:'चलो शुरू करें 🚀',demo:'यह डेमो है: कॉलोनी में अभी नमूना नाम हैं। नाम और घर इंटरनेट से आते हैं, ऐप का साइज़ नहीं बढ़ता।',
  enter:'▶ अंदर जाओ',solved:'✅ सुलझ गया',locked:'🔒 बंद',
  daily:'📅 आज का केस',haveli:'🏚️ पुरानी हवेली',alley:'🩸 अँधेरी गली',pro:'⭐ Pro टावर',station:'🚓 पुलिस थाना',lane:'🔍 केस गली',colony:'🏡 फ़ॉलोअर्स कॉलोनी',park:'🌳 पार्क',chai:'☕ चाय की टपरी',river:'🌊 नदी',bridge:'🌉 पुल',market:'🛍️ बाज़ार',
@@ -191,7 +193,7 @@ hi:{title:'डिटेक्टिव सिटी',all:'पूरा शहर
  chaiP:'चाय वाले भैया: "सुना है हवेली में रात को कोई घूमता है…"',
  walking:'🚶 चल रहे हैं… (रुकने के लिए गोला छुओ)',
  coin:'🪙 छुपा सिक्का मिला! +10 ({n}/5)',coinsAll:'🎉 इस हफ़्ते के सारे 5 सिक्के मिल गए!',
- sus:'🕵️ संदिग्ध पकड़ा गया! +20 🪙',susP:'कल यह फिर किसी नई जगह छुपेगा।',susDone:'आज का संदिग्ध पकड़ लिया। कल फिर आना!',
+ sus:'🕵️ संदिग्ध पकड़ा गया! +20 🪙',susP:'शाबाश जासूस! अब यह आपको फिर कभी नहीं दिखेगा।',susDone:'आज का संदिग्ध पकड़ लिया। कल फिर आना!',
  hint:'▶ विज्ञापन देखो: सिक्के कहाँ हैं?',hintAd:'डेमो: असली ऐप में यहाँ विज्ञापन चलेगा।',hintOn:'💡 सिक्कों पर 30 सेकंड तक रोशनी है, ऊपर से देखो!',
  zoomTip:'🌆 पूरा शहर: खींचकर घूमो · कहीं छुओ तो वहाँ उतरोगे',
  houseT:'🏠 फ़ॉलोअर्स कॉलोनी',houseP:'अपना Instagram नाम लिखो और अपना घर ढूँढो।',find:'🔎 ढूँढो',
@@ -226,14 +228,14 @@ hi:{title:'डिटेक्टिव सिटी',all:'पूरा शहर
  own:'✔ आपका',buy:'🪙 {n}',noCoins:'सिक्के कम हैं! केस सुलझाओ और सिक्के कमाओ।',bought:'🎉 आपके घर पर लग गया!',
  tryIt:'आज़माओ',paidDemo:'डेमो: असली ऐप में यहाँ Google Play से ₹{n} की ख़रीद होगी। 20 सेकंड के लिए दिखा रहे हैं।',
  d_lights:'झालर लाइट',d_lightsS:'छत पर रंग-बिरंगी लाइटें',d_plants:'गमले',d_plantsS:'दरवाज़े के पास दो पौधे',d_diya:'दीये',d_diyaS:'घर के आगे जलते दीये',d_dog:'पालतू कुत्ता',d_dogS:'घर के बाहर बैठा रहेगा',d_car:'कार',d_carS:'घर के सामने खड़ी',
- d_gold:'सुनहरा घर',d_goldS:'पूरा घर सोने जैसा चमकेगा',d_vip:'VIP नेमप्लेट',d_vipS:'बड़ी सुनहरी नेमप्लेट, दूर से दिखेगी',d_fire:'आतिशबाज़ी',d_fireS:'घर के ऊपर आतिशबाज़ी (7 दिन)',
+ d_floor2:'दूसरी मंज़िल',d_floor2S:'घर 2 मंज़िला बनेगा, सबको दिखेगा',d_balcony:'बालकनी',d_balconyS:'ऊपर की मंज़िल पर बालकनी (पहले दूसरी मंज़िल लो)',d_garden:'बगीचा और बाड़',d_gardenS:'घर के आगे फूल, घास और सफ़ेद बाड़',d_gate:'गेट',d_gateS:'घर के आगे सुंदर गेट',d_paint:'नया रंग',d_paintS:'दीवारों का रंग बदलो, जितनी बार चाहो',d_floor3:'तीसरी मंज़िल',d_floor3S:'3 मंज़िला बंगला',d_pool:'स्विमिंग पूल',d_poolS:'घर के पीछे नीला पूल',needF2:'पहले दूसरी मंज़िल लो',repaint:'🎨 रंग बदलो',d_gold:'सुनहरा घर',d_goldS:'पूरा घर सोने जैसा चमकेगा',d_vip:'VIP नेमप्लेट',d_vipS:'बड़ी सुनहरी नेमप्लेट, दूर से दिखेगी',d_fire:'आतिशबाज़ी',d_fireS:'घर के ऊपर आतिशबाज़ी (7 दिन)',
  topFlag:'🏆 #{r} · {n} केस',topNote:'टॉप जासूसों के घर पर झंडा लगता है!'},
 en:{title:'Detective City',all:'Whole city',street:'Go down',map:'Where to',house:'My house',help:'Help',welcome:'🏙️ Welcome to Detective City',loading:'Loading the city…',
  i1:'🕹️ Use the circle on the left to walk. Drag with one finger to look around.',
  i2:'🤏 Pinch to zoom: zoom out to see the whole city from above, zoom in to land right there.',
  i3:'🔍 Houses with a glowing sign hide cases. 📅 The golden-light house is today\'s case; the arrow shows the way.',
  i4:'🏡 Across the river is the Followers Colony: every house carries a follower\'s name. Go inside and sit down!',
- i5:'🪙 5 coins are hidden this week, and a ❓ suspect hides somewhere new every day. Cars stop for you.',
+ i5:'🪙 5 coins are hidden this week, and a ❓ suspect is hiding somewhere: catch him! Cars stop for you.',
  start:'Let\'s go 🚀',demo:'This is a demo: the colony has sample names. Names and houses load from the internet, so the app stays small.',
  enter:'▶ Go inside',solved:'✅ Solved',locked:'🔒 Locked',
  daily:'📅 Case of the day',haveli:'🏚️ Old Haveli',alley:'🩸 Dark Alley',pro:'⭐ Pro Tower',station:'🚓 Police Station',lane:'🔍 Case Lane',colony:'🏡 Followers Colony',park:'🌳 Park',chai:'☕ Chai stall',river:'🌊 River',bridge:'🌉 Bridge',market:'🛍️ Market',
@@ -242,7 +244,7 @@ en:{title:'Detective City',all:'Whole city',street:'Go down',map:'Where to',hous
  chaiP:'Chai seller: "They say someone walks around the haveli at night…"',
  walking:'🚶 Walking… (touch the circle to stop)',
  coin:'🪙 Hidden coin found! +10 ({n}/5)',coinsAll:'🎉 You found all 5 coins this week!',
- sus:'🕵️ Suspect caught! +20 🪙',susP:'Tomorrow he hides somewhere new.',susDone:'You caught today\'s suspect. Come back tomorrow!',
+ sus:'🕵️ Suspect caught! +20 🪙',susP:'Well done, detective! He won\'t appear for you again.',susDone:'You caught today\'s suspect. Come back tomorrow!',
  hint:'▶ Watch an ad: where are the coins?',hintAd:'Demo: the real app plays an ad here.',hintOn:'💡 Coins glow for 30 seconds, look from above!',
  zoomTip:'🌆 Whole city: drag to move · tap anywhere to land there',
  houseT:'🏠 Followers Colony',houseP:'Type your Instagram name to find your house.',find:'🔎 Find',
@@ -277,7 +279,7 @@ en:{title:'Detective City',all:'Whole city',street:'Go down',map:'Where to',hous
  own:'✔ Yours',buy:'🪙 {n}',noCoins:'Not enough coins! Solve cases to earn more.',bought:'🎉 Added to your house!',
  tryIt:'Try',paidDemo:'Demo: the real app charges ₹{n} through Google Play here. Showing it for 20 seconds.',
  d_lights:'String lights',d_lightsS:'Colourful lights on the roof',d_plants:'Plant pots',d_plantsS:'Two plants by the door',d_diya:'Diyas',d_diyaS:'Lamps glowing in front',d_dog:'Pet dog',d_dogS:'Sits outside your house',d_car:'Car',d_carS:'Parked in front',
- d_gold:'Golden house',d_goldS:'Your whole house shines gold',d_vip:'VIP nameplate',d_vipS:'Big gold nameplate, seen from far',d_fire:'Fireworks',d_fireS:'Fireworks over your house (7 days)',
+ d_floor2:'Second floor',d_floor2S:'Your house becomes 2 floors, everyone sees it',d_balcony:'Balcony',d_balconyS:'A balcony upstairs (buy the 2nd floor first)',d_garden:'Garden and fence',d_gardenS:'Flowers, grass and a white fence in front',d_gate:'Gate',d_gateS:'A nice gate at your door',d_paint:'New colour',d_paintS:'Change your wall colour, as often as you like',d_floor3:'Third floor',d_floor3S:'A 3-floor bungalow',d_pool:'Swimming pool',d_poolS:'A blue pool behind your house',needF2:'Buy the 2nd floor first',repaint:'🎨 Change colour',d_gold:'Golden house',d_goldS:'Your whole house shines gold',d_vip:'VIP nameplate',d_vipS:'Big gold nameplate, seen from far',d_fire:'Fireworks',d_fireS:'Fireworks over your house (7 days)',
  topFlag:'🏆 #{r} · {n} cases',topNote:'Top detectives get a flag on their house!'}};
 const t=(k,v)=>{let s=(TX[L][k]??TX.hi[k]??k);if(Array.isArray(s))return s;if(v)for(const x in v)s=s.replace('{'+x+'}',v[x]);return s};
 document.documentElement.lang=L;
@@ -310,7 +312,7 @@ const box=(w,h,d,mat,x=0,y=0,z=0,parent=scene)=>{const m=new THREE.Mesh(new THRE
 
 /* ---------- colliders in a spatial grid (fast even with thousands of houses) ---------- */
 const CELL=10,GRID=new Map(),CGRID=new Map();
-let COLW=null;
+let COLW=null;const COLBYK=new Map();
 function addCol(x,z,w,d,h=7,G=GRID){const c={x,z,hw:w/2,hd:d/2,h};
   for(let i=Math.floor((x-w/2)/CELL);i<=Math.floor((x+w/2)/CELL);i++)for(let j=Math.floor((z-d/2)/CELL);j<=Math.floor((z+d/2)/CELL);j++){const k=i+','+j;(G.get(k)||G.set(k,[]).get(k)).push(c)}return c}
 function colsNear(x,z){const out=new Set();const i0=Math.floor(x/CELL),j0=Math.floor(z/CELL);for(let i=i0-1;i<=i0+1;i++)for(let j=j0-1;j<=j0+1;j++)for(const G of [GRID,CGRID]){const a=G.get(i+','+j);if(a)for(const c of a)out.add(c)}return out}
@@ -516,7 +518,7 @@ function buildColony(names){
         o.rotation.set(0,0,0);o.scale.set(w,h,d);o.position.set(x,.3+h/2,z);o.updateMatrix();walls.setMatrixAt(k,o.matrix);walls.setColorAt(k,col.setHex(HOUSECOL[hh%HOUSECOL.length]));
         o.scale.set(w*1.05,1.6,d*1.05);o.position.set(x,.3+h+.8,z);o.updateMatrix();roofs.setMatrixAt(k,o.matrix);roofs.setColorAt(k,col.setHex(ROOFC[hash(nm+'r')%ROOFC.length]));
         o.scale.set(1,1,1);o.position.set(x,1.1,z+face*(d/2+.04));o.updateMatrix();doors.setMatrixAt(k,o.matrix);
-        addCol(x,z,w+.5,d+.5,h+2,CGRID).k=k;
+        {const cc=addCol(x,z,w+.5,d+.5,h+2,CGRID);cc.k=k;COLBYK.set(k,cc)}
         HOUSES.push({name:nm,x,z,face,top:h+2.2,door:{x,z:z+face*(d/2+1.4)}})}}
     else if(ty==='park'){for(let k=0;k<8;k++){const a=k/8*Math.PI*2;TP.push([cx+Math.cos(a)*6.5,cz+Math.sin(a)*6.5])}
       const pd=new THREE.Mesh(new THREE.CircleGeometry(3,20),new THREE.MeshLambertMaterial({color:0x2a4f8f,emissive:0x0a1a40}));pd.rotation.x=-Math.PI/2;pd.position.set(cx,.33,cz);add(pd);addCol(cx,cz,5.4,5.4,1,CGRID)}
@@ -538,7 +540,7 @@ function buildColony(names){
   mountains();
   if(colonySign){scene.remove(colonySign);BIGLABELS.splice(BIGLABELS.indexOf(colonySign),1)}
   colonySign=labelSprite(t('colony'),{w:10,fg:'#fff'});colonySign.position.set(CX0+4,4,0);BIGLABELS.push(colonySign);
-  setupVehicles();computeMy();buildFlags();applyDecor()}
+  setupVehicles();computeMy();buildFlags();applyDecor();liveHouses()}
 function mountains(){for(const m of MTN)scene.remove(m);MTN=[];const o=new THREE.Object3D();
   const cx=(BOUND.x0+BOUND.x1)/2,cz=(BOUND.z0+BOUND.z1)/2,rx=(BOUND.x1-BOUND.x0)/2,rz=(BOUND.z1-BOUND.z0)/2;
   const g=new THREE.ConeGeometry(1,1,7),n=72;
@@ -808,13 +810,13 @@ $('cX').onclick=()=>{dismissed=nearS;hideCard()};
 function checkNear(){if(dist>OVER||path.length||inRoom)return;if(skipNear){if(Math.hypot(P.x-skipNear.x,P.z-skipNear.z)<3)return;skipNear=null}
   let best=null,bd=1e9;for(const s of SPOTS){const d=Math.hypot(s.x-P.x,s.z-P.z);if(d<s.r&&d<bd){bd=d;best=s}}
   for(const h of housesNear(P.x,P.z,6))if(Math.hypot(h.door.x-P.x,h.door.z-P.z)<2.2)best={kind:'fhouse',x:h.door.x,z:h.door.z,h,id:'h_'+h.name};
-  if(best&&best.kind==='sus'){if(C.sus===DAY&&!(nearS&&nearS.id==='sus'))best=null;else{catchSus();return}}
+  if(best&&best.kind==='sus'){if(C.susCaught&&!(nearS&&nearS.id==='sus'))best=null;else{catchSus();return}}
   if(!best){dismissed=null;if(nearS)hideCard();return}
   if(dismissed&&dismissed.id===best.id)return;
   if(!nearS||nearS.id!==best.id)showCard(best)}
 function catchSus(){if(nearS&&nearS.id==='sus')return;setTimeout(()=>{if(nearS&&nearS.id==='sus'){dismissed=nearS;hideCard()}},4500);
-  if(C.sus===DAY){showCard({kind:'msg',id:'sus',title:'🕵️',sub:t('susDone')});return}
-  C.sus=DAY;saveC();addCoins(20);sfx(880);showCard({kind:'msg',id:'sus',title:t('sus'),sub:t('susP')})}
+  if(C.susCaught)return;
+  C.susCaught=1;C.sus=DAY;saveC();addCoins(20);setTimeout(()=>{sus.visible=false;q.visible=false},4600);sfx(880);showCard({kind:'msg',id:'sus',title:t('sus'),sub:t('susP')})}
 let AC;function sfx(f){try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.35);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.36)}catch(e){}}
 
 /* ================= INSIDE PLACES: house, police station, market, park ================= */
@@ -932,8 +934,12 @@ function buildFlags(){for(const f of FLAGS)scene.remove(f);FLAGS=[];
     const l=labelSprite(t('topFlag',{r:r+1,n}),{w:3.4,fg:'#2a1a00',bg:'rgba(255,214,120,.95)',border:'#fff'});l.position.set(h.x,h.top+4.6,h.z);FLAGS.push(l)})}
 
 /* ================= MY HOUSE + DECORATIONS ================= */
-const DECO=[{k:'plants',e:'🪴',c:100},{k:'diya',e:'🪔',c:120},{k:'lights',e:'🏮',c:150},{k:'dog',e:'🐕',c:250},{k:'car',e:'🚗',c:400},
-            {k:'vip',e:'👑',r:29},{k:'fire',e:'🎆',r:19},{k:'gold',e:'✨',r:49}];
+const DECO=[{k:'floor2',e:'🏢',c:2000},{k:'balcony',e:'🌇',c:800,need:'floor2'},{k:'garden',e:'🌷',c:500},{k:'gate',e:'⛩️',c:200},{k:'paint',e:'🎨',c:300},
+            {k:'plants',e:'🪴',c:100},{k:'diya',e:'🪔',c:120},{k:'lights',e:'🏮',c:150},{k:'dog',e:'🐕',c:250},{k:'car',e:'🚗',c:400},
+            {k:'floor3',e:'🏰',r:49},{k:'pool',e:'🏊',r:29},{k:'vip',e:'👑',r:29},{k:'fire',e:'🎆',r:19},{k:'gold',e:'✨',r:49}];
+const SHARED=new Set(['floor2','balcony','garden','gate','paint','plants','diya','lights','dog','car']);   // owned items other players can see
+const PAINT=[0xf2a65a,0x7fb3d5,0xa3d9a5,0xf7c6d9,0xd9c2f0,0xfff3d6,0xe06666,0x9e9e9e];
+const HBASE=new Map(),OTHER=new Map();
 C.deco=C.deco||{};let preview=null,DGROUP=null,FIRE=null,myBeam=null,myLab=null,myDoor=null;
 /* every player gets a house: the server will hand out house numbers; for now one is picked from the ID */
 function computeMy(){MY=null;if(!HOUSES.length)return;const top=new Set(TOP.map(x=>String(x[0]).toLowerCase()));
@@ -944,10 +950,25 @@ function computeMy(){MY=null;if(!HOUSES.length)return;const top=new Set(TOP.map(
   myLab=labelSprite(t('myHouse'),{w:5,fg:'#001a33',bg:'rgba(122,208,255,.97)',border:'#fff'});myLab.material.fog=false;myLab.position.set(h.x,h.top+3.6,h.z);BIGLABELS.push(myLab);
   myDoor=doorMark(h.door.x,h.door.z-h.face*.6);myDoor.userData.y=2.6;
   if(!C.myHint){C.myHint=1;saveC();setTimeout(()=>toast(t('myHint'),5500),4200)}}
-function applyDecor(){if(DGROUP){scene.remove(DGROUP);DGROUP=null}FIRE=null;
-  if(WALLS&&applyDecor.gi!==undefined){const h=HOUSES[applyDecor.gi];if(h){WALLS.setColorAt(applyDecor.gi,new THREE.Color(HOUSECOL[hash(h.name)%HOUSECOL.length]));WALLS.instanceColor.needsUpdate=true}applyDecor.gi=undefined}
-  if(!MY)return;const has=k=>C.deco[k]||(preview&&preview.k===k&&Date.now()<preview.until);
-  const h=MY,g=new THREE.Group();g.position.set(h.x,.3,h.z);const f=h.face,fz=f*2.2;
+/* shape of a colony house: extra floors + wall colour (works for my house and other players' houses) */
+function houseShape(h,has,paint){if(!COLW||h.idx===undefined)return;const i=h.idx;
+  if(!HBASE.has(i)){const cc0=COLBYK.get(i),w=new THREE.Matrix4(),r=new THREE.Matrix4(),c=new THREE.Color();
+    if(cc0&&cc0.m){w.copy(cc0.m[0]);r.copy(cc0.m[1])}else{COLW.walls.getMatrixAt(i,w);COLW.roofs.getMatrixAt(i,r)}COLW.walls.getColorAt(i,c);HBASE.set(i,{w,r,c,top:h.top})}
+  const B=HBASE.get(i),f3=has('floor3'),ex=(has('floor2')||f3?2.4:0)+(f3?2.4:0);
+  const p=new THREE.Vector3(),qq=new THREE.Quaternion(),sc=new THREE.Vector3();B.w.decompose(p,qq,sc);h.h0=sc.y;
+  const wm=new THREE.Matrix4().compose(new THREE.Vector3(p.x,.3+(sc.y+ex)/2,p.z),qq,new THREE.Vector3(sc.x,sc.y+ex,sc.z)),rm=B.r.clone();rm.elements[13]+=ex;h.top=B.top+ex;
+  const cc=COLBYK.get(i);if(cc&&HID.has(cc)&&cc.m){cc.m[0]=wm;cc.m[1]=rm}else{if(cc)cc.m=null;COLW.walls.setMatrixAt(i,wm);COLW.roofs.setMatrixAt(i,rm);COLW.walls.instanceMatrix.needsUpdate=COLW.roofs.instanceMatrix.needsUpdate=true}
+  COLW.walls.setColorAt(i,has('gold')?new THREE.Color(0xffc93c):paint!==undefined&&has('paint')?new THREE.Color(PAINT[paint%PAINT.length]):B.c);COLW.walls.instanceColor.needsUpdate=true}
+/* the things around a house */
+function decoGroup(h,has){const g=new THREE.Group();g.position.set(h.x,.3,h.z);const f=h.face,fz=f*2.2,h0=h.h0||(h.top-2.2);
+  if(has('garden')){const gr=new THREE.Mesh(new THREE.PlaneGeometry(4.2,1.5),M(0x3f9a46));gr.rotation.x=-Math.PI/2;gr.position.set(0,.04,f*2.6);g.add(gr);
+    for(const x of [-2.1,-1.5,-.9,.9,1.5,2.1])box(.08,.55,.08,M(0xffffff),x,.28,f*3.35,g);box(1.4,.07,.05,M(0xffffff),-1.5,.42,f*3.35,g);box(1.4,.07,.05,M(0xffffff),1.5,.42,f*3.35,g);
+    for(const z of [1.95,2.65])for(const x of [-2.1,2.1])box(.08,.55,.08,M(0xffffff),x,.28,f*z,g);
+    const FC=[0xff5c8a,0xffd24d,0xb07aff,0xff8c4d];for(let k=0;k<8;k++){const fl=new THREE.Mesh(new THREE.SphereGeometry(.14,6,5),M(FC[k%4]));fl.position.set(k<4?-1.9+k*.35:.85+(k-4)*.35,.22,f*(2.2+(k%2)*.4));g.add(fl)}}
+  if(has('gate')){for(const x of [-.75,.75])box(.22,1.7,.22,M(0xb5651d),x,.85,f*3.6,g);box(1.9,.22,.26,M(0xd6a740),0,1.8,f*3.6,g);box(1.1,.12,.3,M(0x7a2a1a),0,2.02,f*3.6,g)}
+  if(has('balcony')&&(has('floor2')||has('floor3'))){box(3,.12,1.1,M(0xd9d2c4),0,h0+.06,f*2.35,g);box(3,.5,.06,M(0xffffff),0,h0+.37,f*2.88,g);for(const x of [-1.47,1.47])box(.06,.5,1.1,M(0xffffff),x,h0+.37,f*2.35,g);
+    box(.8,1.5,.08,M(0x3b2416),0,h0+.8,f*1.83,g)}
+  if(has('pool')){const pl=new THREE.Mesh(new THREE.PlaneGeometry(3,1.5),new THREE.MeshLambertMaterial({color:0x3fb8ff,emissive:0x1a6aa0,emissiveIntensity:.8}));pl.rotation.x=-Math.PI/2;pl.position.set(0,.06,-f*2.75);g.add(pl);box(3.3,.12,1.8,M(0xe8e4da),0,.02,-f*2.75,g)}
   if(has('plants'))for(const sx of [-1.1,1.1]){box(.5,.5,.5,M(0x8a5a33),sx,.25,fz+.2,g);const pl=new THREE.Mesh(new THREE.SphereGeometry(.45,10,8),M(0x2f8f3a));pl.position.set(sx,.85,fz+.2);g.add(pl)}
   if(has('diya'))for(let k=0;k<5;k++){const x=-1.6+k*.8;box(.2,.12,.2,M(0xb5651d),x,.06,fz+1.1,g);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:0xffb84d,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}));sp.scale.set(.9,.9,1);sp.position.set(x,.35,fz+1.1);g.add(sp)}
   if(has('lights')){const L2=new THREE.Group();const cols=[0xff4d4d,0x4dff88,0x4da6ff,0xffd24d,0xff66cc];const H=h.top-2.2+.1;let n=0;
@@ -956,12 +977,21 @@ function applyDecor(){if(DGROUP){scene.remove(DGROUP);DGROUP=null}FIRE=null;
   if(has('dog')){const d=new THREE.Group();box(.7,.4,.35,M(0xc8913a),0,.45,0,d);box(.35,.35,.35,M(0xc8913a),.45,.75,0,d);box(.1,.2,.1,M(0x7a4a1a),.5,.98,.12,d);box(.1,.2,.1,M(0x7a4a1a),.5,.98,-.12,d);for(const [x,z] of [[-.25,-.12],[-.25,.12],[.25,-.12],[.25,.12]])box(.1,.3,.1,M(0xc8913a),x,.15,z,d);box(.3,.08,.08,M(0xc8913a),-.45,.6,0,d);d.position.set(1.4,0,fz+.6);d.rotation.y=f>0?-Math.PI/2:Math.PI/2;g.add(d);g.userData.dog=d}
   if(has('car')){const c=car(0x2f6fd9);scene.remove(c);c.position.set(-2.3,0,fz+1.6);c.rotation.y=0;g.add(c)}
   if(has('vip')){const l=labelTex('👑 @'+h.name,{fg:'#2a1a00',bg:'rgba(255,214,120,.97)',border:'#fff'});const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:l,transparent:true,depthWrite:false}));sp.scale.set(7,7*112/512,1);sp.position.set(0,h.top+2.4,0);sp.renderOrder=6;g.add(sp)}
-  if(has('gold')&&WALLS){WALLS.setColorAt(h.idx,new THREE.Color(0xffc93c));WALLS.instanceColor.needsUpdate=true;applyDecor.gi=h.idx;
-    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:0xffd86b,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}));sp.scale.set(9,9,1);sp.position.set(0,2,0);g.add(sp)}
+  if(has('gold')){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:0xffd86b,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}));sp.scale.set(9,9,1);sp.position.set(0,2,0);g.add(sp)}
+  return g}
+function applyDecor(){if(DGROUP){scene.remove(DGROUP);DGROUP=null}FIRE=null;
+  if(!MY)return;const has=k=>C.deco[k]||(preview&&Date.now()<preview.until&&(preview.k===k||(preview.k==='floor3'&&k==='floor2')));
+  const h=MY;houseShape(h,has,C.paint);if(myLab)myLab.position.y=h.top+3.6;const g=decoGroup(h,has);
   if(has('fire')){const n=70,geo=new THREE.BufferGeometry(),pos=new Float32Array(n*3),vel=[];for(let k=0;k<n;k++){const a=rnd()*Math.PI*2,e=rnd()*Math.PI-Math.PI/2,sp=2+rnd()*2;vel.push([Math.cos(a)*Math.cos(e)*sp,Math.sin(e)*sp,Math.sin(a)*Math.cos(e)*sp])}
     geo.setAttribute('position',new THREE.BufferAttribute(pos,3));const pts=new THREE.Points(geo,new THREE.PointsMaterial({map:GLOW,size:1.4,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:0xff66cc}));g.add(pts);FIRE={pts,vel,t:0,y:h.top+8}}
-  scene.add(DGROUP=g)}
-function decoFrame(dt,T){if(!DGROUP)return;const L2=DGROUP.userData.lights;if(L2)L2.children.forEach((m,i)=>m.material.color.set((Math.floor(T*3)+i)%3?m.userData.c:0x222222));
+  scene.add(DGROUP=g);if(typeof liveSendHouse==='function')liveSendHouse()}
+function myCodes(){return Object.keys(C.deco).filter(k=>SHARED.has(k)).concat(C.deco.paint&&C.paint!==undefined?['p'+C.paint]:[]).join(',')}
+/* another player's house, as the live server tells us */
+function applyOther(i,n,d){const h=HOUSES[i];if(!h||h===MY)return;const o=OTHER.get(i);if(o&&o.g)scene.remove(o.g);
+  if(n&&h.name!==n){NAME2IDX.delete(h.name.toLowerCase());h.name=n;NAME2IDX.set(n.toLowerCase(),i)}h.idx=i;
+  const set=new Set(String(d||'').split(',').filter(Boolean)),pm=[...set].find(x=>/^p\d$/.test(x)),has=k=>set.has(k);
+  houseShape(h,has,pm?+pm.slice(1):undefined);const g=set.size?decoGroup(h,has):null;if(g)scene.add(g);OTHER.set(i,{n,d,g})}
+function decoFrame(dt,T){for(const o of OTHER.values())if(o.g&&o.g.userData.lights)o.g.userData.lights.children.forEach((m,i)=>m.material.color.set((Math.floor(T*3)+i)%3?m.userData.c:0x222222));if(!DGROUP)return;const L2=DGROUP.userData.lights;if(L2)L2.children.forEach((m,i)=>m.material.color.set((Math.floor(T*3)+i)%3?m.userData.c:0x222222));
   if(DGROUP.userData.dog)DGROUP.userData.dog.children[8].rotation.y=Math.sin(T*10)*.6;
   if(FIRE){FIRE.t+=dt;if(FIRE.t>1.8){FIRE.t=0;FIRE.pts.material.color.setHSL(rnd(),1,.6);FIRE.y=MY.top+6+rnd()*4}
     const a=FIRE.pts.geometry.attributes.position;for(let k=0;k<FIRE.vel.length;k++){const [vx,vy,vz]=FIRE.vel[k];a.setXYZ(k,vx*FIRE.t,FIRE.y+vy*FIRE.t-2*FIRE.t*FIRE.t,vz*FIRE.t)}a.needsUpdate=true;FIRE.pts.material.opacity=Math.max(0,1-FIRE.t/1.8)}}
@@ -986,8 +1016,10 @@ function openShop(tab){if(tab)shTab=tab;$('shT').textContent=t('shT');$('ovShop'
       shopRow(d.e,t('r_'+d.k),t('r_'+d.k+'S'),b)}}
   else{$('shP').textContent=MY?t('shP'):t('shNo');
     if(MY)for(const d of DECO){const b=document.createElement('button');
-      if(C.deco[d.k]){b.className='own';b.textContent=t('own')}
-      else if(d.c){b.textContent=t('buy',{n:d.c});b.onclick=()=>{S=readS();if((S.coins||0)<d.c){toast(t('noCoins'));return}addCoins(-d.c);C.deco[d.k]=1;saveC();applyDecor();sfx(1100);toast(t('bought'));openShop()}}
+      if(C.deco[d.k]&&d.k==='paint'){b.textContent=t('repaint');b.onclick=()=>{C.paint=((C.paint||0)+1)%PAINT.length;saveC();applyDecor();sfx(990)}}
+      else if(C.deco[d.k]){b.className='own';b.textContent=t('own')}
+      else if(d.need&&!C.deco[d.need]){b.className='own';b.textContent=t('needF2');b.onclick=()=>toast(t('needF2'))}
+      else if(d.c){b.textContent=t('buy',{n:d.c.toLocaleString('en-IN')});b.onclick=()=>{S=readS();if((S.coins||0)<d.c){toast(t('noCoins'));return}addCoins(-d.c);C.deco[d.k]=1;if(d.k==='paint')C.paint=0;saveC();applyDecor();sfx(1100);toast(t('bought'));openShop()}}
       else{b.className='paid';b.textContent='💎 ₹'+d.r+' · '+t('tryIt');b.onclick=()=>{preview={k:d.k,until:Date.now()+20000};applyDecor();closeOv();if(inRoom)leaveRoom();P.x=MY.door.x;P.z=MY.door.z+MY.face*5;camYaw=MY.face>0?0:Math.PI;toast(t('paidDemo',{n:d.r}),4000);setTimeout(applyDecor,20200)}}
       shopRow(d.e,t('d_'+d.k),t('d_'+d.k+'S'),b)}}
   $('ovShop').classList.add('on')}
@@ -1074,7 +1106,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05),T=clock.elapsedTime;
   const hintOn=Date.now()<hintUntil;
   for(const c of COINS){c.m.rotation.y=T*3;c.m.position.y=1+Math.sin(T*3+c.x)*.15;c.beam.visible=hintOn&&!!c.m.parent;
     if(c.m.parent&&!over&&Math.hypot(c.x-P.x,c.z-P.z)<1.6){scene.remove(c.m);c.beam.visible=false;C.got[c.id]=1;saveC();addCoins(10);sfx(1320);const n=coinsFound();toast(n>=5?t('coinsAll'):t('coin',{n}))}}
-  q.position.set(sus.position.x,3.6+Math.sin(T*3)*.2,sus.position.z);q.visible=C.sus!==DAY&&!over&&Math.hypot(sus.position.x-P.x,sus.position.z-P.z)<26;sus.rotation.y+=dt*.4;
+  q.position.set(sus.position.x,3.6+Math.sin(T*3)*.2,sus.position.z);sus.visible=!C.susCaught||(nearS&&nearS.id==='sus');q.visible=!C.susCaught&&!over&&Math.hypot(sus.position.x-P.x,sus.position.z-P.z)<26;sus.rotation.y+=dt*.4;
   for(const o of CASEHOUSES)if(o.glow)o.glow.material.opacity=.6+Math.sin(T*3)*.3;
   if(DAILY.beam)DAILY.beam.material.opacity=.14+Math.sin(T*2)*.05;
   /* labels: big district names grow when zoomed out, house names only up close */
@@ -1130,14 +1162,23 @@ function liveLook(){return C.wear.find(k=>LOOK_BY[k]&&LOOK_BY[k].coat)||(C.wear.
 function livePill(){const el=$('livePill');if(liveState==='on'){el.style.display='flex';el.textContent='🟢 '+t('liveOn',{n:LIVE.size+(SIGNED?1:0)})}else if(liveState==='full'){el.style.display='flex';el.textContent='🟡 '+t('liveFull')}else el.style.display='none'}
 function liveConnect(){if(!LIVE_URL||liveWs||document.hidden)return;let ws;try{ws=new WebSocket(LIVE_URL+'?n='+encodeURIComponent(MYID)+'&f='+(C.av==='f'?1:0))}catch(e){return}liveWs=ws;
   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}
-    if(m.t==='hi'){liveTry=0;liveState='on';for(const p of m.p||[])liveUpsert(p);liveSent=0;liveLast=''}
+    if(m.t==='hi'){liveTry=0;liveState='on';for(const p of m.p||[])liveUpsert(p);liveSent=0;liveLast='';HOUSEQ=Array.isArray(m.h)?m.h:[];liveHouses();liveSendHouse()}
+    else if(m.t==='h'){HOUSEQ.push([m.i,m.n,m.d]);liveHouses()}
     else if(m.t==='p')for(const p of m.p||[])liveUpsert(p);
     else if(m.t==='bye')liveRemove(m.id);
     else if(m.t==='full')liveState='full';
     livePill()};
   ws.onerror=()=>{};
-  ws.onclose=()=>{liveWs=null;for(const id of [...LIVE.keys()])liveRemove(id);const full=liveState==='full';if(!full)liveState='off';livePill();
+  ws.onclose=()=>{liveWs=null;houseSent='';for(const id of [...LIVE.keys()])liveRemove(id);const full=liveState==='full';if(!full)liveState='off';livePill();
     setTimeout(liveConnect,full?60000:Math.min(60000,3000*Math.pow(2,liveTry++)))}}
+let HOUSEQ=[],houseSent='';
+/* other players' houses: their name on the house + their upgrades (saved on the free server) */
+function liveHouses(){if(!HOUSES.length||!HOUSEQ.length)return;const q=HOUSEQ;HOUSEQ=[];
+  for(const e of q){if(!Array.isArray(e))continue;const [i,n,d]=e;if(typeof i!=='number'||typeof n!=='string')continue;
+    if(n===MYID){if(!Object.keys(C.deco).length&&d){for(const k of String(d).split(',')){if(SHARED.has(k))C.deco[k]=1;else if(/^p\d$/.test(k))C.paint=+k.slice(1)}saveC();applyDecor()}continue}
+    applyOther(i,n,d)}}
+function liveSendHouse(){if(!liveWs||liveWs.readyState!==1||!SIGNED||!MY||liveState!=='on')return;const d=myCodes(),sig=MY.idx+'|'+d;if(sig===houseSent)return;
+  try{liveWs.send(JSON.stringify({t:'h',i:MY.idx,d}));houseSent=sig}catch(e){}}
 function liveOpt(f,l){const opt=Object.assign({},f?FEM:{});const lk=LOOK_BY[l];if(lk){if(lk.coat)opt.coat=lk.coat;if(lk.hat){opt.hat=lk.hat;opt.band=0x2a1a00}}return opt}
 function liveMesh(o,inside){const g=person(liveOpt(o.f,o.l)),lab=labelSprite('@'+o.n,{w:2.6,fg:'#eafff0',border:'#5fd38a'});if(inside){scene.remove(g);scene.remove(lab);room.add(g);room.add(lab)}return[g,lab]}
 function liveDropRoom(o){if(o.rg){room.remove(o.rg);room.remove(o.rlab);o.rg=o.rlab=null}}
@@ -1192,7 +1233,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)clock.getD
 setupVehicles();
 Promise.all([loadCases(),loadColony()]).finally(()=>{$('load').style.display='none';if(!C.seen){C.seen=1;saveC();$('ovHelp').classList.add('on')}});
 requestAnimationFrame(frame);
-window.__city={LIVE,roomKey,mySeat,liveHere,shareT,sitState:()=>({sitting,sitMode,mySwing,mySaw}),liveState:()=>liveState,HIDN:()=>HID.size,ghostOn:()=>ghostPairs.some(([,g])=>g.visible),setYaw:v=>{camYaw=v},SPOTS,updateRide,walkable,camLiftV:()=>camLift,RP,enterPlace,leaveRoom,PGs:()=>PG,RI:()=>RI,DOORS,MYID,BTYPE:()=>BTYPE,openShop,openMe,MYH:()=>MY,TOPL:()=>TOP,FLAGS:()=>FLAGS,collide,inCol,P,V,goTo,landAt,SPOTS,HOUSES,COINS,VEH,WALKERS,status,DAILY,meta,titles,near:()=>nearS,dist:()=>dist,setDist,room:()=>inRoom,enterRoom,leaveRoom,COINSPOTS,SUSSPOTS};
+window.__city={OTHER,HOUSESF:()=>HOUSES,MYF:()=>MY,applyDecor,houseShape,openShop,C,roomKey,mySeat,liveHere,shareT,sitState:()=>({sitting,sitMode,mySwing,mySaw}),liveState:()=>liveState,HIDN:()=>HID.size,ghostOn:()=>ghostPairs.some(([,g])=>g.visible),setYaw:v=>{camYaw=v},SPOTS,updateRide,walkable,camLiftV:()=>camLift,RP,enterPlace,leaveRoom,PGs:()=>PG,RI:()=>RI,DOORS,MYID,BTYPE:()=>BTYPE,openShop,openMe,MYH:()=>MY,TOPL:()=>TOP,FLAGS:()=>FLAGS,collide,inCol,P,V,goTo,landAt,SPOTS,HOUSES,COINS,VEH,WALKERS,status,DAILY,meta,titles,near:()=>nearS,dist:()=>dist,setDist,room:()=>inRoom,enterRoom,leaveRoom,COINSPOTS,SUSSPOTS};
 </script>
 </body>
 </html>
