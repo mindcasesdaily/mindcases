@@ -33,6 +33,7 @@ main{padding-block:20px 40px}
 .hero h2{font-size:clamp(28px,5vw,42px)}
 .hero p{color:var(--mute);margin:8px 0 0}
 @media(max-width:640px){.hero{grid-template-columns:minmax(0,1fr)}}
+.me.citybtn{background:linear-gradient(135deg,#1b2a6b,#4a1d6b);border-color:#ffd678;box-shadow:0 0 18px rgba(255,214,120,.25)}
 .me{display:flex;gap:14px;align-items:center;width:100%;background:var(--band);border:1px solid var(--line);border-radius:16px;padding:12px 16px;text-align:start;margin-bottom:14px}
 .ava{font-size:34px;line-height:1;width:52px;height:52px;display:grid;place-items:center;background:var(--bg);border-radius:50%;flex:none}
 .me b{font-size:19px;display:block}.me small{color:var(--mute);display:block}
@@ -403,6 +404,7 @@ function home(){if(!L)return;
     <span class="bar"><i style="width:${nx!==undefined?Math.round((n-RANKS[r])/(nx-RANKS[r])*100):100}%"></i></span></span></button>
   <div class="tools"><div class="tabs" role="group" aria-label="${T("difficulty")}">${["all","easy","medium","hard"].map(k=>`<button data-tab="${k}" aria-pressed="${tab===k}">${T(k==="all"?"tabAll":k)}</button>`).join('')}</div>
     <button class="chip" data-code>🎬 ${T("codeBtn")}</button><button class="chip" data-shop>🛒 ${T("shop")}</button><button class="chip" data-settings aria-label="${T("settings")}">⚙️</button></div>
+  <button class="me citybtn" data-city><span class="ava" aria-hidden="true" style="font-size:30px">🏙️</span><span style="flex:1"><b style="font-size:18px">${cityTxt()[0]} <span class="probadge" style="background:#3ccf6e">NEW</span></b><small>${cityTxt()[1]}</small></span><span aria-hidden="true" style="font-size:22px">➜</span></button>
   ${dailyHTML()}
   ${PROC().length?`<div class="sec"><h2>⭐ ${T("proCases")}</h2><p>${T("proCasesSub")}</p></div><div class="grid">${PROC().map(card).join('')}</div>`:""}
   ${ROOMS().some(c=>has(c.id))?`<div class="sec"><h2>${T("roomTag")}</h2><p>${T("roomSub")}</p></div><div class="grid">${ROOMS().filter(c=>has(c.id)).map(card).join('')}</div><div class="sec"><h2>🗂️ ${T("tabAll")}</h2></div>`:""}
@@ -461,6 +463,12 @@ function result(id){
 function startTimer(){clearInterval(tick);const el=$("timer");if(!el)return;const f=()=>{el.textContent=mmss(Math.floor((Date.now()-t0)/1000))};f();tick=setInterval(f,1000)}
 function go(id){if(gated(id)){showGate(id);return}pick=null;cur=id;res=S.done[id]!==undefined?(S.done[id]?"win":"lose"):(S.lockR[id]?"retry":null);t0=Date.now();location.hash="case-"+id;view(id);scrollTo(0,0)}
 const FROM_CITY=new URLSearchParams(location.search).get("from")==="city";
+const CITY_TXT={hi:["डिटेक्टिव सिटी","3D शहर में घूमो, अपना घर पाओ, केस सुलझाओ"],en:["Detective City","Walk the 3D city, get your own house, solve cases"],
+ mr:["डिटेक्टिव्ह सिटी","3D शहरात फिरा, तुमचं घर मिळवा, केस सोडवा"],bn:["ডিটেকটিভ সিটি","3D শহরে ঘোরো, নিজের বাড়ি পাও, কেস সমাধান করো"],
+ gu:["ડિટેક્ટિવ સિટી","3D શહેરમાં ફરો, પોતાનું ઘર મેળવો, કેસ ઉકેલો"],ur:["ڈیٹیکٹو سٹی","3D شہر میں گھومو، اپنا گھر پاؤ، کیس حل کرو"],
+ ta:["டிடெக்டிவ் சிட்டி","3D நகரில் சுற்றுங்கள், உங்கள் வீட்டைப் பெறுங்கள், வழக்குகளைத் தீர்க்குங்கள்"],te:["డిటెక్టివ్ సిటీ","3D నగరంలో తిరగండి, మీ ఇల్లు పొందండి, కేసులు ఛేదించండి"],
+ kn:["ಡಿಟೆಕ್ಟಿವ್ ಸಿಟಿ","3D ನಗರದಲ್ಲಿ ಸುತ್ತಾಡಿ, ನಿಮ್ಮ ಮನೆ ಪಡೆಯಿರಿ, ಕೇಸ್ ಬಿಡಿಸಿ"],ml:["ഡിറ്റക്ടീവ് സിറ്റി","3D നഗരത്തിൽ ചുറ്റിനടക്കൂ, സ്വന്തം വീട് നേടൂ, കേസുകൾ തെളിയിക്കൂ"]};
+const cityTxt=()=>CITY_TXT[S.lang]||CITY_TXT.en;
 const CITY_BACK=()=>({hi:"🏙️ शहर में वापस",en:"🏙️ Back to the city"}[S.lang]||"🏙️ शहर / City");
 function toCity(){stopVoice();location.href="city.html"}
 function shareUser(){try{localStorage.setItem("mc_user",JSON.stringify(USER?{uid:USER.uid,name:USER.displayName||""}:null))}catch(e){}}
@@ -831,6 +839,7 @@ document.addEventListener("click",e=>{
   if(d.freeze){doFreeze(d.freeze);return}
   if("signin" in d){const al=$("alertsOpt");signIn(!!(al&&al.checked));return}
   if("syncopen" in d){showSync();return}
+  if("city" in d){toCity();return}
   if("signout" in d){signOut();return}
   if("delacc" in d){showDelete();return}
   if("delyes" in d){deleteAccount();return}
