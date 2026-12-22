@@ -91,7 +91,7 @@ section h3{font-size:24px;margin-bottom:10px}
 .ghost{color:var(--pink);border:2px solid var(--pink)}
 .adbtn{background:#1f7a4d;color:#fff}
 .picker{position:fixed;inset:0;background:rgba(8,10,12,.92);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
-.picker.on{display:flex}
+.picker.on{display:flex}.picker.first{background:#0b0d10}
 .picker>div{background:var(--band);border:1px solid var(--line);border-radius:18px;padding:22px;width:min(100%,540px);max-height:100%;overflow:auto}
 .picker h2{font-size:28px;margin-bottom:4px}
 .picker p{color:var(--mute);margin:0 0 14px}
@@ -849,7 +849,7 @@ async function setLang(code){
 /* ===== input ===== */
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;
-  if(d.setlang){const first=!S.lang;stopVoice();sfx("tap");setLang(d.setlang).then?.(()=>{});if(first)setTimeout(()=>{if(!$("sheet").classList.contains("on"))calCheck()},2000);return}
+  if(d.setlang){const first=!S.lang;stopVoice();sfx("tap");setLang(d.setlang).then(ok=>{if(ok&&window.__langPicked){window.__langPicked();window.__langPicked=null}});if(first)setTimeout(()=>{if(!$("sheet").classList.contains("on"))calCheck()},2000);return}
   if("langOpen" in d){showPicker();return}
   if(!L)return;
   if("closesheet" in d){closeSheet();return}
@@ -924,11 +924,15 @@ if(P.App)P.App.addListener("pause",stopVoice);
 
 (async()=>{
   applyLook();
+  const qL0=new URLSearchParams(location.search).get("lang");
+  const FIRST=!S.lang&&!(qL0&&LANGS.some(([c])=>c===qL0));
+  let picked=null;if(FIRST){$("picker").classList.add("first");showPicker();if(P.SplashScreen)P.SplashScreen.hide().catch(()=>{});picked=new Promise(r=>{window.__langPicked=r})}
   try{await loadContent()}catch(e){CASES=[]}
   try{EN=await loadLang("en")}catch(e){}
   const qLang=new URLSearchParams(location.search).get("lang");
   if(qLang&&LANGS.some(([c])=>c===qLang)&&await setLang(qLang)){}
-  else if(!S.lang)showPicker();else if(!await setLang(S.lang))await setLang("en");
+  else if(!S.lang){showPicker();if(picked)await picked}else if(!await setLang(S.lang))await setLang("en");
+  $("picker").classList.remove("first");
   if(P.SplashScreen)P.SplashScreen.hide().catch(()=>{});
   await iapRefresh();adsInit();cloudInit();track("app_open",{lang:S.lang||""});
   if(S.set.remind)scheduleNotifs();
