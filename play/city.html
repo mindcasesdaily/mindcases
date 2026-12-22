@@ -704,13 +704,15 @@ async function loadCases(){
 /* every house belongs to one real player (or an Instagram follower we added). The list comes from the free live server:
    [name, upgrades, open, plays the app, cases solved] per plot, 0 = empty plot. Cached on the phone so the city works offline. */
 let LIST=[],listBuf=null,listTimer=0,listGot=false;
+const DEMOV=new URLSearchParams(location.search).has('demo');   // ?demo : fill the colony with sample houses on this screen only (testing)
 function listNames(){return LIST.map(e=>Array.isArray(e)?String(e[0]):'')}
 function topFromList(){return LIST.map(e=>Array.isArray(e)&&e[3]&&e[4]>0?[String(e[0]),e[4]]:null).filter(Boolean).sort((a,b)=>b[1]-a[1]).slice(0,10)}
 function cityFromList(list){LIST=list;for(const o of OTHER.values())if(o.g)scene.remove(o.g);OTHER.clear();HBASE.clear();TOP=topFromList();buildColony(listNames());
   LIST.forEach((e,i)=>{const h=HOUSES[i];if(!Array.isArray(e)||!h)return;h.open=e[2]?1:0;h.app=e[3]?1:0;if(e[1]&&i!==C.myHouse)applyOther(i,e[0],e[1])})}
-function gotList(h){listGot=true;const js=JSON.stringify(h);if(js!==JSON.stringify(LIST))cityFromList(h);else if(!MY||MY.idx!==C.myHouse){computeMy();applyDecor()}
+function gotList(h){listGot=true;if(DEMOV)return;const js=JSON.stringify(h);if(js!==JSON.stringify(LIST))cityFromList(h);else if(!MY||MY.idx!==C.myHouse){computeMy();applyDecor()}
   try{localStorage.setItem('mc_city_list',js)}catch(e){}}
 async function loadColony(){
+  if(DEMOV){const d=await remote('city.json');const n=(d&&d.houses||[]).slice(0,3000);cityFromList(n.map((x,i)=>[x,i%7===0?'floor2,garden':i%11===0?'gate,plants':'',i%3?1:0,1,i<10?60-i*5:0]));listGot=true;return}
   let cached=null;try{cached=JSON.parse(localStorage.getItem('mc_city_list')||'null')}catch(e){}
   if(Array.isArray(cached))cityFromList(cached);else buildColony([]);
   /* no live connection after a few seconds (server full or down)? ask for the list once */
@@ -1212,7 +1214,7 @@ function myFromServer(my){if(!my||typeof my.i!=='number')return;C.myHouse=my.i;
   if(C.open===undefined&&my.o===1)C.open=1;
   saveC();setMeLabel&&setMeLabel()}
 /* one house changed somewhere in the city */
-function houseUpdate(m){const i=m.i;if(typeof i!=='number'||i<0||i>1e6)return;const e=m.n?[String(m.n),String(m.d||''),m.o?1:0,m.c?1:0,m.s|0]:0;
+function houseUpdate(m){if(DEMOV)return;const i=m.i;if(typeof i!=='number'||i<0||i>1e6)return;const e=m.n?[String(m.n),String(m.d||''),m.o?1:0,m.c?1:0,m.s|0]:0;
   while(LIST.length<=i)LIST.push(0);const old=LIST[i];LIST[i]=e;try{localStorage.setItem('mc_city_list',JSON.stringify(LIST))}catch(_){}
   const h=HOUSES[i];
   if(!h||(!old)!==(!e)){clearTimeout(listTimer);listTimer=setTimeout(()=>cityFromList(LIST),i===C.myHouse?0:15000);return}   // a new or removed house: rebuild the colony soon
