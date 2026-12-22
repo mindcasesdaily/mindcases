@@ -228,7 +228,8 @@
   "pctRight": "{p}% of players got this right on the first try",
   "notifDailyT": "🔍 Today's new case is here!",
   "notifDaily": "{t} — can you solve it?",
-  "runDays": "{n} days in a row"
+  "runDays": "{n} days in a row",
+  "calDone": "✅ Today's reward is collected! Come back tomorrow."
  },
  "cases": {
   "c1": {
