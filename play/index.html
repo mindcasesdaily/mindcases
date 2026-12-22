@@ -933,6 +933,7 @@ if(P.App)P.App.addListener("pause",stopVoice);
   if(qLang&&LANGS.some(([c])=>c===qLang)&&await setLang(qLang)){}
   else if(!S.lang){showPicker();if(picked)await picked}else if(!await setLang(S.lang))await setLang("en");
   $("picker").classList.remove("first");
+  {const qc=(new URLSearchParams(location.search).get("code")||"").toUpperCase();if(qc){const c=CASES.find(x=>x.code&&x.code===qc);if(c&&has(c.id)){S.codes[c.id]=1;save();sfx("badge");setTimeout(()=>toast(T("codeOk")),300);history.replaceState(null,"",location.pathname+"?from=city");go(c.id)}else{toast(T("codeBad"));setTimeout(toCity,1500)}}}
   if(P.SplashScreen)P.SplashScreen.hide().catch(()=>{});
   await iapRefresh();adsInit();cloudInit();track("app_open",{lang:S.lang||""});
   if(S.set.remind)scheduleNotifs();
