@@ -232,7 +232,8 @@ function drawPlayers(){
 }
 $("q").oninput=drawPlayers;
 
-function csv(rows,name){const s=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
+function csv(rows,name){const safe=v=>{let x=String(v);if(/^[=+\-@\t\r]/.test(x))x="'"+x;return '"'+x.replace(/"/g,'""')+'"'};  // stop a name like "=cmd()" running as a spreadsheet formula
+  const s=rows.map(r=>r.map(safe).join(",")).join("\r\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+s],{type:"text/csv"}));a.download=name;a.click()}
 $("csvAlerts").onclick=()=>csv([["Name","Email"],...PLAYERS.filter(p=>p.alerts).map(p=>[p.name,p.email])],"mindcases-alert-emails.csv");
 $("csvAll").onclick=()=>csv([["Name","Email","Solved","Coins","Alerts","Last played"],...PLAYERS.map(p=>[p.name,p.email,p.solved,p.coins,p.alerts?"yes":"no",fmtDate(p.updated)])],"mindcases-players.csv");

@@ -1427,7 +1427,7 @@ function liveHere(pre){const k=roomKey(),r=new Set();if(!inRoom)return r;for(con
 function liveWho(pre,idx){const k=roomKey();for(const o of LIVE.values())if(o.m===k&&idx.some(i=>o.s===pre+i))return o.n;return''}
 function liveLook(){return C.wear.find(k=>LOOK_BY[k]&&LOOK_BY[k].coat)||(C.wear.includes('hat')?'hat':'')}
 function livePill(){const el=$('livePill');if(liveState==='on'){el.style.display='flex';el.textContent='🟢 '+t('liveOn',{n:LIVE.size+(SIGNED?1:0)})}else if(liveState==='full'){el.style.display='flex';el.textContent='🟡 '+t('liveFull')}else el.style.display='none'}
-function liveConnect(){if(!LIVE_URL||liveWs||document.hidden)return;let ws;try{ws=new WebSocket(LIVE_URL+'?n='+encodeURIComponent(MYID)+'&f='+(C.av==='f'?1:0))}catch(e){return}liveWs=ws;
+function liveConnect(){if(!LIVE_URL||liveWs||document.hidden)return;let ws;const uidQ=(SIGNED&&MEU&&MEU.uid)?'&uid='+encodeURIComponent(MEU.uid):'';try{ws=new WebSocket(LIVE_URL+'?n='+encodeURIComponent(MYID)+'&f='+(C.av==='f'?1:0)+uidQ)}catch(e){return}liveWs=ws;
   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}
     if(m.t==='hi'){liveTry=0;liveState='on';for(const p of m.p||[])liveUpsert(p);liveSent=0;liveLast='';myFromServer(m.my);listBuf=[]}
     else if(m.t==='hl'){if(!listBuf||m.o===0)listBuf=[];for(const e of m.h||[])listBuf.push(e);if(m.end){const h=listBuf;listBuf=null;gotList(h);liveSendHouse();askOpen()}}
