@@ -166,7 +166,7 @@ const readS=()=>{try{return JSON.parse(localStorage.getItem(SAVE))||{}}catch(e){
 let S=readS();
 let C={};try{C=JSON.parse(localStorage.getItem(CSAVE))||{}}catch(e){}
 C.got=C.got||{};
-const saveC=()=>{try{localStorage.setItem(CSAVE,JSON.stringify(C));const s0=readS();s0.cityBuy={deco:C.deco||{},own:C.own||{},rides:C.rides||{},paint:C.paint,sus:C.susCaught?1:0,open:C.open,codes:C.codes||{}};localStorage.setItem(SAVE,JSON.stringify(s0))}catch(e){}};
+const saveC=()=>{try{localStorage.setItem(CSAVE,JSON.stringify(C));const s0=readS();s0.cityBuy={deco:C.deco||{},own:C.own||{},rides:C.rides||{},paint:C.paint,sus:C.sus||0,open:C.open,codes:C.codes||{}};localStorage.setItem(SAVE,JSON.stringify(s0))}catch(e){}};
 /* who am I: Google sign-in from the main game, else a guest number on this phone */
 let MEU=null;try{MEU=JSON.parse(localStorage.getItem('mc_user')||'null')}catch(e){}
 if(!C.gid){C.gid=String(1000+Math.floor(Math.random()*9000));saveC()}
@@ -177,8 +177,8 @@ const myName=()=>C.igOk||MYID;          // Instagram name only after we verify i
 const LOOK=[{k:'red',e:'🧥',c:150,coat:0xc0392b},{k:'blue',e:'🧥',c:150,coat:0x2f5a9a},{k:'white',e:'🥼',c:200,coat:0xe8e4da},{k:'hat',e:'🎩',c:300,hat:0xd6a740},{k:'royal',e:'👑',r:29,coat:0x6a2fa0,hat:0xd6a740}];
 const LOOK_BY=Object.fromEntries(LOOK.map(x=>[x.k,x]));let tryLook=null;
 C.wear=C.wear||[];C.own=C.own||{};C.rides=C.rides||{};
-{const cb=readS().cityBuy;if(cb){C.codes=Object.assign({},cb.codes,C.codes||{});C.own=Object.assign({},cb.own,C.own);C.rides=Object.assign({},cb.rides,C.rides);C.deco=Object.assign({},cb.deco,C.deco||{});if(C.paint===undefined&&cb.paint!==undefined)C.paint=cb.paint;if(cb.sus)C.susCaught=1;if(C.open===undefined&&cb.open!==undefined)C.open=cb.open}}
-if(C.sus!==undefined)C.susCaught=1;   // caught before this update = caught for good
+{const cb=readS().cityBuy;if(cb){C.codes=Object.assign({},cb.codes,C.codes||{});C.own=Object.assign({},cb.own,C.own);C.rides=Object.assign({},cb.rides,C.rides);C.deco=Object.assign({},cb.deco,C.deco||{});if(C.paint===undefined&&cb.paint!==undefined)C.paint=cb.paint;if(cb.sus>(C.sus||0))C.sus=cb.sus;if(C.open===undefined&&cb.open!==undefined)C.open=cb.open}}
+delete C.susCaught;
 const RIDES=[{k:'scooter',e:'🛵',c:1500,sp:15,col:0xff7aa8},{k:'bike',e:'🏍️',c:2500,sp:19,col:0xd9472b},{k:'jeep',e:'🚙',c:4000,sp:18,col:0x3f6b3a},{k:'sports',e:'🏎️',c:6000,sp:25,col:0xe8392b},{k:'royal',e:'🚘',r:99,sp:25,col:0xd6a740}];
 const RIDE_BY=Object.fromEntries(RIDES.map(x=>[x.k,x]));let tryRide=null;
 function addCoins(n){S=readS();S.coins=(S.coins||0)+n;try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}$('coins').textContent=S.coins}
@@ -201,7 +201,7 @@ hi:{title:'डिटेक्टिव सिटी',all:'पूरा शहर
  chaiP:'चाय वाले भैया: "सुना है हवेली में रात को कोई घूमता है…"',
  walking:'🚶 चल रहे हैं… (रुकने के लिए गोला छुओ)',
  coin:'🪙 छुपा सिक्का मिला! +10 ({n}/5)',coinsAll:'🎉 इस हफ़्ते के सारे 5 सिक्के मिल गए!',
- sus:'🕵️ संदिग्ध पकड़ा गया! +20 🪙',susP:'शाबाश जासूस! अब यह आपको फिर कभी नहीं दिखेगा।',susDone:'आज का संदिग्ध पकड़ लिया। कल फिर आना!',
+ sus:'🕵️ संदिग्ध पकड़ा गया! +20 🪙',susP:'शाबाश जासूस! आज के लिए यह गायब हो गया। कल यह शहर में किसी नई जगह छुपेगा, फिर से ढूँढना!',susDone:'आज का संदिग्ध पकड़ लिया। कल फिर आना!',
  hint:'▶ विज्ञापन देखो: सिक्के कहाँ हैं?',hintAd:'डेमो: असली ऐप में यहाँ विज्ञापन चलेगा।',hintOn:'💡 सिक्कों पर 30 सेकंड तक रोशनी है, ऊपर से देखो!',
  zoomTip:'🌆 पूरा शहर: खींचकर घूमो · कहीं छुओ तो वहाँ उतरोगे',
  houseT:'🏠 फ़ॉलोअर्स कॉलोनी',houseP:'अपना Instagram नाम लिखो और अपना घर ढूँढो।',find:'🔎 ढूँढो',
@@ -255,7 +255,7 @@ en:{title:'Detective City',all:'Whole city',street:'Go down',map:'Where to',hous
  chaiP:'Chai seller: "They say someone walks around the haveli at night…"',
  walking:'🚶 Walking… (touch the circle to stop)',
  coin:'🪙 Hidden coin found! +10 ({n}/5)',coinsAll:'🎉 You found all 5 coins this week!',
- sus:'🕵️ Suspect caught! +20 🪙',susP:'Well done, detective! He won\'t appear for you again.',susDone:'You caught today\'s suspect. Come back tomorrow!',
+ sus:'🕵️ Suspect caught! +20 🪙',susP:'Well done, detective! He is gone for today. Tomorrow he hides somewhere new in the city, so find him again!',susDone:'You caught today\'s suspect. Come back tomorrow!',
  hint:'▶ Watch an ad: where are the coins?',hintAd:'Demo: the real app plays an ad here.',hintOn:'💡 Coins glow for 30 seconds, look from above!',
  zoomTip:'🌆 Whole city: drag to move · tap anywhere to land there',
  houseT:'🏠 Followers Colony',houseP:'Type your Instagram name to find your house.',find:'🔎 Find',
@@ -698,6 +698,8 @@ const pickNext=window.__pickNext;
 /* the suspect */
 const SUSSPOTS=[[bc(1)+6.8,bc(2)-6.8],[bc(3)+.2,bc(3)+.2],[bc(2)-7,bc(1)-7],[RX0-3,-12],[bc(1),bc(3)-7.2],[bc(0)-7.3,bc(1)+.5]];
 const DAY=Math.floor((Date.now()+19800000)/86400000);
+/* the suspect can be caught once a day (India time); tomorrow he hides at a new spot */
+Object.defineProperty(C,'susCaught',{get(){return C.sus===DAY},set(v){},configurable:true,enumerable:false});
 const sus=person({coat:0x1a1a22,hat:0x0e0e12,skin:0x9c6b48});
 {const [x,z]=SUSSPOTS[DAY%SUSSPOTS.length];sus.position.set(x,0.3,z)}
 const q=labelSprite('❓',{w:2.4,bg:'rgba(255,214,120,.95)',fg:'#2a1a00',border:'#fff'});
@@ -967,7 +969,7 @@ function checkNear(){if(dist>OVER||path.length||inRoom||FUN)return;if(skipNear){
   if(!nearS||nearS.id!==best.id)showCard(best)}
 function catchSus(){if(nearS&&nearS.id==='sus')return;setTimeout(()=>{if(nearS&&nearS.id==='sus'){dismissed=nearS;hideCard()}},4500);
   if(C.susCaught)return;
-  C.susCaught=1;C.sus=DAY;saveC();addCoins(20);setTimeout(()=>{sus.visible=false;q.visible=false},4600);sfx(880);showCard({kind:'msg',id:'sus',title:t('sus'),sub:t('susP')})}
+  C.sus=DAY;saveC();addCoins(20);sus.visible=false;q.visible=false;sfx(880);showCard({kind:'msg',id:'sus',title:t('sus'),sub:t('susP')})}
 /* ---------- place sounds: made in code (no sound files, nothing to download, no licences) ---------- */
 const AMB={on:C.snd!==0,kind:'',master:null,bed:[],acc:{},noise:null,vol:1};
 function ambCtx(){try{AC=AC||new AudioContext()}catch(e){return null}if(!AMB.master){AMB.master=AC.createGain();AMB.master.gain.value=0;AMB.master.connect(AC.destination);
@@ -1326,7 +1328,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05),T=clock.elapsedTime;
   const hintOn=Date.now()<hintUntil;
   for(const c of COINS){c.m.rotation.y=T*3;c.m.position.y=1+Math.sin(T*3+c.x)*.15;c.beam.visible=hintOn&&!!c.m.parent;
     if(c.m.parent&&!over&&Math.hypot(c.x-P.x,c.z-P.z)<1.6){scene.remove(c.m);c.beam.visible=false;C.got[c.id]=1;saveC();addCoins(10);sfx(1320);const n=coinsFound();toast(n>=5?t('coinsAll'):t('coin',{n}))}}
-  q.position.set(sus.position.x,3.6+Math.sin(T*3)*.2,sus.position.z);sus.visible=!C.susCaught||(nearS&&nearS.id==='sus');q.visible=!C.susCaught&&!over&&Math.hypot(sus.position.x-P.x,sus.position.z-P.z)<26;sus.rotation.y+=dt*.4;
+  q.position.set(sus.position.x,3.6+Math.sin(T*3)*.2,sus.position.z);sus.visible=!C.susCaught;q.visible=!C.susCaught&&!over&&Math.hypot(sus.position.x-P.x,sus.position.z-P.z)<26;sus.rotation.y+=dt*.4;
   for(const o of CASEHOUSES)if(o.glow)o.glow.material.opacity=.6+Math.sin(T*3)*.3;
   if(DAILY.beam)DAILY.beam.material.opacity=.14+Math.sin(T*2)*.05;
   /* labels: big district names grow when zoomed out, house names only up close */
