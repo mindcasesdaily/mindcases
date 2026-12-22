@@ -734,7 +734,7 @@ async function scheduleNotifs(){
   if(!S.set.remind)return;
   const t0=nextRelease(),list=[];
   for(let i=0;i<14;i++){const at=t0+i*DAY,day=istDay(at),dc=CASES.find(c=>c.daily===day&&has(c.id));
-    list.push({id:100+i,title:dc?T("notifDailyT"):T("notifTitle"),body:dc?T("notifDaily",{t:C(dc.id).t}):T("notifBody"),schedule:{at:new Date(at),allowWhileIdle:true},smallIcon:"ic_stat_notify"})}
+    list.push({id:100+i,title:dc?T("notifDailyT"):T("notifTitle"),body:dc?T("notifDaily",{t:C(dc.id).t}):T("notifBody"),schedule:{at:new Date(at),allowWhileIdle:true},isExactNotification:false,smallIcon:"ic_stat_notify"})}
   try{await LN.schedule({notifications:list})}catch(e){console.log(e)}
 }
 

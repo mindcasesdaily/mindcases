@@ -984,18 +984,18 @@ function moveJoy(e){const r=J.getBoundingClientRect();let dx=e.clientX-(r.left+r
 let camYaw=SAVEDPOS?SAVEDPOS.yaw:0,camPitch=.6,dist=13,distT=13,camLift=0;const OVER=42;
 const V={x:0,z:0};               // what the camera looks at when zoomed out
 let wasOver=false,keepV=false;
-const ptr=new Map();let pinch0=0,dist0=0,tapStart=null;
+const ptr=new Map();let pinch0=0,dist0=0,tapStart=null,twA=null;   /* two fingers: pinch = zoom, twist = turn the camera all the way round */
 const cv=$('c');
 cv.addEventListener('pointerdown',e=>{(()=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}})();ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});tapStart={x:e.clientX,y:e.clientY,t:performance.now()};
-  if(ptr.size===2){const [a,b]=[...ptr.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);dist0=distT;tapStart=null}});
+  if(ptr.size===2){const [a,b]=[...ptr.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);dist0=distT;twA=Math.atan2(b.y-a.y,b.x-a.x);tapStart=null}});
 cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
-  if(ptr.size===2){const [a,b]=[...ptr.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0)setDist(dist0*pinch0/d);return}
+  if(ptr.size===2){const [a,b]=[...ptr.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0)setDist(dist0*pinch0/d);const an=Math.atan2(b.y-a.y,b.x-a.x);if(twA!==null){let da=an-twA;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;if(inRoom)roomYaw+=da;else camYaw+=da}twA=an;return}
   if(inRoom){roomYaw-=dx*.006;roomPitch=clamp(roomPitch+dy*.004,.12,1.35);return}
   if(dist>OVER){const s=dist/innerHeight*1.5;V.x-=(dx*Math.cos(camYaw)+dy*Math.sin(camYaw))*s;V.z-=(-dx*Math.sin(camYaw)+dy*Math.cos(camYaw))*s;V.x=clamp(V.x,BOUND.x0,BOUND.x1);V.z=clamp(V.z,BOUND.z0,BOUND.z1)}
   else{camYaw-=dx*.006;camPitch=clamp(camPitch+dy*.004,.12,1.2)}});
-const upP=e=>{ptr.delete(e.pointerId);if(ptr.size<2)pinch0=0;
+const upP=e=>{ptr.delete(e.pointerId);if(ptr.size<2){pinch0=0;twA=null}
   if(tapStart&&Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y)<8&&performance.now()-tapStart.t<400)onTap(e.clientX,e.clientY);tapStart=null};
-cv.addEventListener('pointerup',upP);cv.addEventListener('pointercancel',e=>{ptr.delete(e.pointerId);tapStart=null});
+cv.addEventListener('pointerup',upP);cv.addEventListener('pointercancel',e=>{ptr.delete(e.pointerId);if(ptr.size<2){pinch0=0;twA=null}tapStart=null});
 cv.addEventListener('wheel',e=>{setDist((inRoom?roomDist*3:distT)*(1+e.deltaY*.0012))},{passive:true});
 $('zIn').onclick=()=>setDist((inRoom?roomDist*3:distT)/1.5);$('zOut').onclick=()=>setDist((inRoom?roomDist*3:distT)*1.5);
 /* whole city on screen: seen almost straight down; screen height = city length (x), width = city width (z); keep room for the top bar and buttons */
@@ -1701,7 +1701,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)clock.getD
 setupVehicles();
 Promise.all([loadCases(),loadColony()]).finally(()=>{$('load').style.display='none';if(!C.seen){C.seen=1;saveC();$('ovHelp').classList.add('on')}});
 requestAnimationFrame(frame);
-window.__camDir=()=>{const v=new THREE.Vector3();cam.getWorldDirection(v);return [v.x,v.y,v.z]};window.__city={chaiTip,placeNear,collide,openNear,PLACES,MUS,GAMEF:()=>GAME,gameHit,wishThrow,FILLFROMF:()=>FILLFROM,misStart,misSend,MISF:()=>MIS,setMisNext:v=>MISNEXT=v,bumpPerson,sus,findPath,clearLine,freeAt,callEmerg,redeem,GOALF:()=>GOAL,PATHF:()=>path,funStart,funEnd,FUNF:()=>FUN,WHEEL,TOWER,BPOS:()=>BPOS,MTN:()=>MTN,BOUNDF:()=>BOUND,AMB,ambKind,stopAuto,OTHER,HOUSESF:()=>HOUSES,MYF:()=>MY,applyDecor,houseShape,openShop,C,roomKey,mySeat,liveHere,shareT,sitState:()=>({sitting,sitMode,mySwing,mySaw}),liveState:()=>liveState,HIDN:()=>HID.size,ghostOn:()=>ghostPairs.some(([,g])=>g.visible),setYaw:v=>{camYaw=v},SPOTS,updateRide,walkable,camLiftV:()=>camLift,RP,enterPlace,leaveRoom,PGs:()=>PG,RI:()=>RI,DOORS,MYID,BTYPE:()=>BTYPE,openShop,openMe,MYH:()=>MY,TOPL:()=>TOP,FLAGS:()=>FLAGS,collide,inCol,P,V,goTo,landAt,SPOTS,HOUSES,COINS,VEH,WALKERS,status,DAILY,meta,titles,near:()=>nearS,dist:()=>dist,setDist,room:()=>inRoom,enterRoom,leaveRoom,COINSPOTS,SUSSPOTS};
+window.__camDir=()=>{const v=new THREE.Vector3();cam.getWorldDirection(v);return [v.x,v.y,v.z]};window.__city={chaiTip,placeNear,collide,openNear,PLACES,MUS,GAMEF:()=>GAME,gameHit,wishThrow,FILLFROMF:()=>FILLFROM,misStart,misSend,MISF:()=>MIS,setMisNext:v=>MISNEXT=v,bumpPerson,sus,findPath,clearLine,freeAt,callEmerg,redeem,GOALF:()=>GOAL,PATHF:()=>path,funStart,funEnd,FUNF:()=>FUN,WHEEL,TOWER,BPOS:()=>BPOS,MTN:()=>MTN,BOUNDF:()=>BOUND,AMB,ambKind,stopAuto,OTHER,HOUSESF:()=>HOUSES,MYF:()=>MY,applyDecor,houseShape,openShop,C,roomKey,mySeat,liveHere,shareT,sitState:()=>({sitting,sitMode,mySwing,mySaw}),liveState:()=>liveState,HIDN:()=>HID.size,ghostOn:()=>ghostPairs.some(([,g])=>g.visible),setYaw:v=>{camYaw=v},yawNow:()=>camYaw,roomYawNow:()=>roomYaw,SPOTS,updateRide,walkable,camLiftV:()=>camLift,RP,enterPlace,leaveRoom,PGs:()=>PG,RI:()=>RI,DOORS,MYID,BTYPE:()=>BTYPE,openShop,openMe,MYH:()=>MY,TOPL:()=>TOP,FLAGS:()=>FLAGS,collide,inCol,P,V,goTo,landAt,SPOTS,HOUSES,COINS,VEH,WALKERS,status,DAILY,meta,titles,near:()=>nearS,dist:()=>dist,setDist,room:()=>inRoom,enterRoom,leaveRoom,COINSPOTS,SUSSPOTS};
 </script>
 </body>
 </html>
