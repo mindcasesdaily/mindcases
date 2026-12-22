@@ -80,6 +80,7 @@ input{width:100%;font-family:inherit;font-size:16px;padding:10px 12px;border-rad
   <div class="pill">🪙 <span id="coins">0</span></div>
 </div>
 <div id="walking"></div>
+<button id="funX" style="display:none;position:fixed;left:50%;transform:translateX(-50%);top:calc(104px + env(safe-area-inset-top));z-index:6;background:#ffd678;color:#2a1a00;border:0;border-radius:999px;padding:8px 18px;font:700 15px Mukta,sans-serif"></button>
 <div id="roomT"></div>
 
 <div id="joy"><div id="knob"></div></div>
@@ -208,7 +209,7 @@ hi:{title:'डिटेक्टिव सिटी',all:'पूरा शहर
  getHouse:'घर कैसे मिलेगा? @mindcasesdaily को फ़ॉलो करो और रील पर "मेरा घर" कमेंट करो। अगले अपडेट में आपका घर यहाँ होगा।',
  insta:'📸 Instagram खोलो',
  yourHouse:'🏠 @{n} का घर',yourHouseP:'🔓 मालिक ने घर सबके लिए खुला रखा है। अंदर जाकर देखो, सोफ़े पर बैठो!',goIn:'🚪 अंदर जाओ',closedP:'🔒 मालिक ने घर बंद रखा है। बाहर से देखो!',notAppP:'🔒 @{n} अभी ऐप पर नहीं है, इसलिए घर बंद है।',
- openQT:'🏡 आपका अपना घर तैयार है!',openQP:'क्या दूसरे खिलाड़ी आपके घर के अंदर आ सकते हैं? बाद में बाज़ार → घर सजाओ में बदल सकते हो।',openYes:'🔓 हाँ, सबके लिए खुला',openNo:'🔒 नहीं, बंद रखो',
+ openQT:'🏡 आपका अपना घर तैयार है!',neighbours:'🏘️ पड़ोसी: {n}',fairL:'🎪 मेला',towerT:'🗼 ऊँचा टावर',towerP:'लिफ़्ट से 45 मीटर ऊपर जाओ और पूरा शहर चारों तरफ़ से देखो! टिकट: {c} 🪙',wheelT:'🎡 बड़ा झूला',wheelP:'मेले के बड़े झूले में बैठो और ऊपर से नदी और कॉलोनी देखो! टिकट: {c} 🪙',boatT:'🚣 नाव की सैर',boatP:'नदी में नाव की सैर करो, दोनों पुलों के बीच! टिकट: {c} 🪙',funGo:'🎟️ {c} 🪙 देकर चलो',funX:'✕ उतरो',funEnd:'🎉 मज़ा आया? फिर आना!',openQP:'क्या दूसरे खिलाड़ी आपके घर के अंदर आ सकते हैं? बाद में बाज़ार → घर सजाओ में बदल सकते हो।',openYes:'🔓 हाँ, सबके लिए खुला',openNo:'🔒 नहीं, बंद रखो',
  guestsT:'मेहमान',guestsS:'दूसरे खिलाड़ी आपके घर के अंदर आ सकते हैं या नहीं',openNow:'🔓 खुला · बदलो',closedNow:'🔒 बंद · बदलो',openSet:'🔓 अब कोई भी आपके घर के अंदर आ सकता है',closedSet:'🔒 आपका घर अब मेहमानों के लिए बंद है',
  guestHouse:'🏠 अपना घर पाने के लिए साइन इन करो। हर खिलाड़ी को अपना एक घर मिलता है।',houseWait:'🏠 आपका घर बन रहा है… इंटरनेट चालू रखो',
  sit:'🛋️ बैठो',stand:'🧍 खड़े हो',out:'🚪 बाहर',roomOf:'@{n} का घर',
@@ -262,7 +263,7 @@ en:{title:'Detective City',all:'Whole city',street:'Go down',map:'Where to',hous
  getHouse:'How to get a house? Follow @mindcasesdaily and comment "my house" on the reel. Your house appears in the next update.',
  insta:'📸 Open Instagram',
  yourHouse:'🏠 @{n}\'s house',yourHouseP:'🔓 The owner keeps this house open. Go inside and sit on the sofa!',goIn:'🚪 Go inside',closedP:'🔒 The owner keeps this house closed. Look from outside!',notAppP:'🔒 @{n} is not on the app yet, so the house is closed.',
- openQT:'🏡 Your own house is ready!',openQP:'Can other players come inside your house? You can change this later in Market → Decorate.',openYes:'🔓 Yes, open to all',openNo:'🔒 No, keep it closed',
+ openQT:'🏡 Your own house is ready!',neighbours:'🏘️ Neighbours: {n}',fairL:'🎪 Fair',towerT:'🗼 Lookout tower',towerP:'Take the lift 45 m up and see the whole city all around! Ticket: {c} 🪙',wheelT:'🎡 Giant wheel',wheelP:'Ride the giant wheel and see the river and the colony from the top! Ticket: {c} 🪙',boatT:'🚣 Boat ride',boatP:'A boat ride on the river, between the two bridges! Ticket: {c} 🪙',funGo:'🎟️ Go for {c} 🪙',funX:'✕ Get off',funEnd:'🎉 Fun? Come again!',openQP:'Can other players come inside your house? You can change this later in Market → Decorate.',openYes:'🔓 Yes, open to all',openNo:'🔒 No, keep it closed',
  guestsT:'Visitors',guestsS:'Whether other players can come inside your house',openNow:'🔓 Open · change',closedNow:'🔒 Closed · change',openSet:'🔓 Anyone can now come inside your house',closedSet:'🔒 Your house is now closed to visitors',
  guestHouse:'🏠 Sign in to get your house. Every player gets one house of their own.',houseWait:'🏠 Your house is being built… keep the internet on',
  sit:'🛋️ Sit',stand:'🧍 Stand up',out:'🚪 Exit',roomOf:'@{n}\'s house',
@@ -493,7 +494,7 @@ for(const bz of BRIDGES){
 /* ================= FOLLOWERS COLONY (instanced, loaded from GitHub) ================= */
 const CB=18,CR=6,CP=CB+CR,PER=8;   // block 18, road 6, 8 houses per block (4x2)
 const CX0=RX1+4;                    // first colony road at x=84
-let COL_ROWS=5,COL_COLS=1,CZ0=0;
+let COL_ROWS=5,COL_COLS=1,CZ0=0,BPOS=[],BIDX=new Int32Array(0);
 const HOUSES=[];                    // {name,x,z,door,face}
 let colonyMeshes=[];
 function colonyRoadX(k){return CX0+k*CP}
@@ -504,13 +505,15 @@ function buildColony(names){
   const n=names.length,need=Math.max(1,Math.ceil(n/PER)),SP=['park','lake','hill','ground'];
   BSTART=[];BTYPE=[];let hb=0,nb=0;
   while(hb<need){const r=hash('blk'+nb)%100;if(nb>3&&r<15){BTYPE.push(SP[r%4]);BSTART.push(-1)}else{BTYPE.push('h');BSTART.push(hb*PER);hb++}nb++}
-  COL_ROWS=Math.max(5,Math.round(Math.sqrt(nb)));COL_COLS=Math.ceil(nb/COL_ROWS);
-  CZ0=-Math.round(COL_ROWS/2)*CP+CP/2;
+  /* ring k covers columns 0..2k and rows -k..k; block b always gets the same column/row */
+  let K=2;while((2*K+1)*(2*K+1)<nb)K++;COL_COLS=COL_ROWS=2*K+1;CZ0=-CP/2-K*CP;
+  BPOS=[];for(let k=0,b=0;b<nb;k++){const cells=k?[]:[[0,0]];if(k){for(let r=-k;r<=k;r++)cells.push([2*k-1,r],[2*k,r]);for(let c2=0;c2<=2*k-2;c2++)cells.push([c2,-k],[c2,k])}for(const q of cells){if(b>=nb)break;BPOS.push(q);b++}}
+  BIDX=new Int32Array(COL_COLS*COL_ROWS).fill(-1);BPOS.forEach(([ci,r],b)=>BIDX[ci*COL_ROWS+r+K]=b);
   const W=COL_COLS*CP+CR,H=COL_ROWS*CP+CR;
   const add=m=>{scene.add(m);colonyMeshes.push(m);return m};
   const rp=new THREE.Mesh(new THREE.PlaneGeometry(W,H),roadMat);rp.rotation.x=-Math.PI/2;rp.position.set(CX0-CR/2+W/2,0.01,CZ0-CR/2+H/2);add(rp);
   for(const bz of BRIDGES){const c=new THREE.Mesh(new THREE.PlaneGeometry(CX0-RX1+2,6),roadMat);c.rotation.x=-Math.PI/2;c.position.set((RX1+CX0)/2,0.012,bz);add(c)}
-  const bc2=b=>{const ci=Math.floor(b/COL_ROWS),cj=b%COL_ROWS;return [CX0+CB/2+CR/2+ci*CP,CZ0+CB/2+CR/2+cj*CP]};
+  const bc2=b=>{const [ci,r]=BPOS[b];return [CX0+CB/2+CR/2+ci*CP,CB/2+CR/2-CP/2+r*CP]};
   const o=new THREE.Object3D(),col=new THREE.Color();
   const bm=new THREE.InstancedMesh(new THREE.BoxGeometry(CB,.3,CB),M(0x5a5a66),nb),gm=new THREE.InstancedMesh(new THREE.PlaneGeometry(CB-1.6,CB-1.6),M(0xffffff),nb);
   const GC={h:0x2c5532,park:0x2f7a3a,lake:0x2f6a3a,hill:0x2a5a30,ground:0x8a7a4a};
@@ -551,19 +554,21 @@ function buildColony(names){
   const xs=[...Array(COL_COLS+1).keys()].map(colonyRoadX),zs=[...Array(COL_ROWS+1).keys()].map(colonyRoadZ);
   COLONY_XS=xs;COLONY_ZS=zs;
   for(const m of lamps(xs,zs))colonyMeshes.push(m);
-  BOUND={x0:-EXT-14,x1:xs[xs.length-1]+14,z0:Math.min(-EXT-14,zs[0]-14),z1:Math.max(EXT+14,zs[zs.length-1]+14)};
+  BOUND={x0:FX-30,x1:xs[xs.length-1]+14,z0:Math.min(-EXT-14,zs[0]-14),z1:Math.max(EXT+14,zs[zs.length-1]+14)};
   mountains();
   if(colonySign){scene.remove(colonySign);BIGLABELS.splice(BIGLABELS.indexOf(colonySign),1)}
   colonySign=labelSprite(t('colony'),{w:10,fg:'#fff'});colonySign.position.set(CX0+4,4,0);BIGLABELS.push(colonySign);
   setupVehicles();computeMy();buildFlags();applyDecor();liveHouses()}
 function mountains(){for(const m of MTN)scene.remove(m);MTN=[];const o=new THREE.Object3D();
   const cx=(BOUND.x0+BOUND.x1)/2,cz=(BOUND.z0+BOUND.z1)/2,rx=(BOUND.x1-BOUND.x0)/2,rz=(BOUND.z1-BOUND.z0)/2;
-  const g=new THREE.ConeGeometry(1,1,7),n=72;
+  const W=BOUND.x1-BOUND.x0,H=BOUND.z1-BOUND.z0,edge=(t,m)=>{const w=W+2*m,h=H+2*m,p=(t%1)*2*(w+h),x0=BOUND.x0-m,z0=BOUND.z0-m;
+    return p<w?[x0+p,z0]:p<w+h?[x0+w,z0+p-w]:p<2*w+h?[x0+w-(p-w-h),z0+h]:[x0,z0+h-(p-2*w-h)]};   // a point on a rectangle m units outside the city
+  const g=new THREE.ConeGeometry(1,1,7),n=Math.round(clamp((W+H)/12,72,320));
   const body=new THREE.InstancedMesh(g,new THREE.MeshLambertMaterial({color:0x263a52,fog:false}),n),snow=new THREE.InstancedMesh(g,new THREE.MeshLambertMaterial({color:0xcfdaea,fog:false}),n);
-  for(let k=0;k<n;k++){const a=k/n*Math.PI*2,h=45+rnd()*110,r=h*(.7+rnd()*.5),x=cx+Math.cos(a)*(rx+80+rnd()*50),z=cz+Math.sin(a)*(rz+80+rnd()*50);
+  for(let k=0;k<n;k++){const h=45+rnd()*110,r=h*(.7+rnd()*.5),[x,z]=edge(k/n,r+40+rnd()*60);
     o.position.set(x,h/2-1,z);o.scale.set(r,h,r);o.updateMatrix();body.setMatrixAt(k,o.matrix);o.position.set(x,h*.86-1,z);o.scale.set(r*.28,h*.28,r*.28);o.updateMatrix();snow.setMatrixAt(k,o.matrix)}
-  const hills=new THREE.InstancedMesh(new THREE.SphereGeometry(1,12,8),M(0x24502c),48);
-  for(let k=0;k<48;k++){const a=k/48*Math.PI*2,sc=16+rnd()*18;o.position.set(cx+Math.cos(a)*(rx+30),0,cz+Math.sin(a)*(rz+30));o.scale.set(sc,sc*.55,sc);o.updateMatrix();hills.setMatrixAt(k,o.matrix)}
+  const nh=Math.round(clamp((W+H)/14,48,280)),hills=new THREE.InstancedMesh(new THREE.SphereGeometry(1,12,8),M(0x24502c),nh);
+  for(let k=0;k<nh;k++){const sc=16+rnd()*18,[hx,hz]=edge((k+.5)/nh,sc+18);o.position.set(hx,0,hz);o.scale.set(sc,sc*.55,sc);o.updateMatrix();hills.setMatrixAt(k,o.matrix)}
   scene.add(body,snow,hills);MTN=[body,snow,hills]}
 let COLONY_XS=[],COLONY_ZS=[],colonySign=null,WALLS=null,NAME2IDX=new Map(),TOP=[],MY=null;
 
@@ -571,8 +576,52 @@ let COLONY_XS=[],COLONY_ZS=[],colonySign=null,WALLS=null,NAME2IDX=new Map(),TOP=
 function trees(){const n=TREEPOS.length;const trunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.18,.25,1.4,6),M(0x5a3a22),n);
  const top=new THREE.InstancedMesh(new THREE.ConeGeometry(1.3,3,7),M(0x1f5a2e),n);const o=new THREE.Object3D();
  TREEPOS.forEach(([x,z],i)=>{const s=.8+rnd()*.6;o.scale.set(s,s,s);o.position.set(x,.7*s+.3,z);o.updateMatrix();trunk.setMatrixAt(i,o.matrix);o.position.y=2.6*s+.3;o.updateMatrix();top.setMatrixAt(i,o.matrix)});scene.add(trunk,top)}
-for(let k=0;k<90;k++){const a=rnd()*Math.PI*2,r=EXT+8+rnd()*40;const x=Math.cos(a)*r,z=Math.sin(a)*r;if(x>RX0-6)continue;TREEPOS.push([x,z])}
+for(let k=0;k<90;k++){const a=rnd()*Math.PI*2,r=EXT+8+rnd()*40;const x=Math.cos(a)*r,z=Math.sin(a)*r;if(x>RX0-6||x<-EXT-2&&Math.abs(z)<48)continue;TREEPOS.push([x,z])}
 trees();
+/* ---------- 🎪 fair: pay coins and enjoy (tower, giant wheel, boat) ---------- */
+const FX=-EXT-30,FUNP={tower:20,wheel:30,boat:25},TOWER={x:FX,z:-22},WHEEL={x:FX,z:20,y:15,r:12,ang:0,cabs:[]},BOATHOME={x:RX0+4,z:8};let FBOAT=null,WHEELG=null,FUN=null;
+{const gp=new THREE.Mesh(new THREE.PlaneGeometry(50,82),M(0x3b2f22));gp.rotation.x=-Math.PI/2;gp.position.set(FX,.012,0);scene.add(gp);
+ const path=new THREE.Mesh(new THREE.PlaneGeometry(-EXT-(FX+20)+4,6),M(0x4a3d2c));path.rotation.x=-Math.PI/2;path.position.set((FX+20-EXT)/2,.013,0);scene.add(path);
+ const fl=labelSprite(t('fairL'),{w:9,fg:'#fff'});fl.position.set(FX+14,6,0);BIGLABELS.push(fl);
+ /* string lights over the path */
+ for(let k=0;k<14;k++){const b=new THREE.Mesh(new THREE.SphereGeometry(.22,6,5),new THREE.MeshBasicMaterial({color:[0xff5a5a,0xffd678,0x5ad1ff,0x9aff7a][k%4]}));b.position.set(FX+16-k*1.6,4.2+Math.sin(k)*.2,-3.2);scene.add(b);
+   const b2=b.clone();b2.position.z=3.2;scene.add(b2)}
+ /* observation tower */
+ const tg=new THREE.Group();tg.position.set(TOWER.x,0,TOWER.z);const steel=M(0x8a93a8);
+ for(const [a,b] of [[-2.5,-2.5],[2.5,-2.5],[-2.5,2.5],[2.5,2.5]])box(.5,44,.5,steel,a,22,b,tg);
+ for(let y=6;y<44;y+=7){box(5.5,.25,.25,steel,0,y,-2.5,tg);box(5.5,.25,.25,steel,0,y,2.5,tg);box(.25,.25,5.5,steel,-2.5,y,0,tg);box(.25,.25,5.5,steel,2.5,y,0,tg)}
+ box(9,.6,9,M(0x5a6275),0,44,0,tg);const cab=box(6,3,6,new THREE.MeshLambertMaterial({color:0x2a3350,emissive:0xffd27a,emissiveIntensity:.35}),0,45.8,0,tg);box(.2,6,.2,steel,0,50,0,tg);
+ const tl=new THREE.Mesh(new THREE.SphereGeometry(.45,8,6),new THREE.MeshBasicMaterial({color:0xff3344}));tl.position.set(0,53.2,0);tg.add(tl);TOWER.light=tl;scene.add(tg);
+ addCol(TOWER.x,TOWER.z,6.5,6.5,50);const ll=labelSprite(t('towerT'),{w:7});ll.position.set(TOWER.x,57,TOWER.z);BIGLABELS.push(ll);
+ addSpot({id:'f_tower',kind:'fun',type:'tower',x:TOWER.x+5,z:TOWER.z,r:2.6});doorMark(TOWER.x+4.2,TOWER.z);
+ /* giant wheel: wheel turns in the y-z plane, cabins stay upright */
+ const wg=new THREE.Group();wg.position.set(WHEEL.x,WHEEL.y,WHEEL.z);const ring=new THREE.Mesh(new THREE.TorusGeometry(WHEEL.r,.28,6,48),new THREE.MeshBasicMaterial({color:0xffd27a}));ring.rotation.y=Math.PI/2;wg.add(ring);
+ for(let k=0;k<8;k++){const sp=box(.15,WHEEL.r*2,.15,M(0xd8d8e8),0,0,0,wg);sp.rotation.x=k/8*Math.PI}
+ scene.add(wg);WHEELG=wg;
+ for(const sx of [-1.6,1.6]){const l1=box(.5,17,.5,M(0x9a9aa8),WHEEL.x+sx,7.4,WHEEL.z-3.6);l1.rotation.x=.24;const l2=box(.5,17,.5,M(0x9a9aa8),WHEEL.x+sx,7.4,WHEEL.z+3.6);l2.rotation.x=-.24}
+ box(3.6,.5,.5,M(0x9a9aa8),WHEEL.x,WHEEL.y,WHEEL.z);
+ const CC=[0xff5a5a,0x5ad1ff,0xffd678,0x9aff7a,0xd98cff];for(let k=0;k<10;k++){const c=box(1.4,1.3,1.4,new THREE.MeshLambertMaterial({color:CC[k%5],emissive:CC[k%5],emissiveIntensity:.25}),WHEEL.x,0,WHEEL.z);WHEEL.cabs.push(c)}
+ addCol(WHEEL.x,WHEEL.z,4,9,16);const wl=labelSprite(t('wheelT'),{w:7});wl.position.set(WHEEL.x,31,WHEEL.z);BIGLABELS.push(wl);
+ addSpot({id:'f_wheel',kind:'fun',type:'wheel',x:WHEEL.x+5.5,z:WHEEL.z,r:2.6});doorMark(WHEEL.x+4.6,WHEEL.z);
+ /* boat at a small jetty on the river */
+ const bg=new THREE.Group();box(1.8,.6,4.2,M(0x7a4a24),0,0,0,bg);box(1.9,.2,4.3,M(0xc98a4a),0,.35,0,bg);box(1.4,1.2,.12,M(0xffd678),0,.9,1.4,bg);bg.position.set(BOATHOME.x,.25,BOATHOME.z);scene.add(bg);FBOAT=bg;
+ box(5,.3,2.4,M(0x6b4a2a),RX0+.5,.2,BOATHOME.z-3.2);const bl=labelSprite(t('boatT'),{w:6});bl.position.set(RX0+2,4.6,BOATHOME.z);BIGLABELS.push(bl);
+ addSpot({id:'f_boat',kind:'fun',type:'boat',x:RX0-2.5,z:BOATHOME.z,r:2.4});doorMark(RX0-2,BOATHOME.z)}
+function funStart(type){const price=FUNP[type];S=readS();if((S.coins||0)<price){toast(t('noCoins'));return}addCoins(-price);hideCard();stopAuto();
+  FUN={type,t:0,dur:type==='boat'?28:30,px:P.x,pz:P.z,yaw:camYaw};$('funX').style.display='block';$('funX').textContent=t('funX');sfx(990)}
+function funEnd(){if(!FUN)return;P.x=FUN.px;P.z=FUN.pz;camYaw=FUN.yaw;if(FBOAT){FBOAT.position.set(BOATHOME.x,.25,BOATHOME.z);FBOAT.rotation.y=0}FUN=null;$('funX').style.display='none';skipNear={x:P.x,z:P.z};toast(t('funEnd'),2500)}
+function funFrame(dt,T){
+  /* wheel turns slowly all the time; while riding, cabin 0 carries the camera */
+  if(FUN&&FUN.type==='wheel')WHEEL.ang=-Math.PI/2+FUN.t/FUN.dur*Math.PI*2*1.25;else WHEEL.ang+=dt*.12;
+  if(WHEELG)WHEELG.rotation.x=-WHEEL.ang;
+  WHEEL.cabs.forEach((c,k)=>{const a=WHEEL.ang+k/10*Math.PI*2;c.position.set(WHEEL.x,WHEEL.y+Math.sin(a)*WHEEL.r-1,WHEEL.z+Math.cos(a)*WHEEL.r)});
+  if(TOWER.light)TOWER.light.material.color.set(Math.floor(T*1.5)%2?0xff3344:0x401014);
+  if(!FUN)return;FUN.t+=dt;const u=FUN.t;if(u>=FUN.dur){funEnd();return}
+  if(FUN.type==='tower'){const up=Math.min(1,u/4),e=up*up*(3-2*up),y=2+e*45,a=FUN.yaw+Math.max(0,u-4)/(FUN.dur-4)*Math.PI*2;
+    cam.position.set(TOWER.x+Math.cos(a)*3.4,y,TOWER.z+Math.sin(a)*3.4);cam.lookAt(TOWER.x+Math.cos(a)*80,y*.3,TOWER.z+Math.sin(a)*80)}
+  else if(FUN.type==='wheel'){const a=WHEEL.ang,y=WHEEL.y+Math.sin(a)*WHEEL.r,z=WHEEL.z+Math.cos(a)*WHEEL.r;cam.position.set(WHEEL.x+1.8,y+.6,z);cam.lookAt(WHEEL.x+70,y*.35,z*.5)}
+  else{const ph=u/FUN.dur*Math.PI*2,z=BOATHOME.z+Math.sin(ph)*22,dir=Math.cos(ph)>=0?1:-1,x=(RX0+RX1)/2;FBOAT.position.set(x,.25+Math.sin(u*2)*.05,z);FBOAT.rotation.y=dir>0?0:Math.PI;
+    cam.position.set(x,2.1,z-dir*2.6);cam.lookAt(x,1.2,z+dir*20)}}
 function lamps(xs,zs){const pts=[];for(const x of xs)for(const z of zs)pts.push([x+R/2+.4,z+R/2+.4]);
  const pole=new THREE.InstancedMesh(new THREE.CylinderGeometry(.08,.1,4,6),M(0x30323c),pts.length);const o=new THREE.Object3D();
  const gp=[];pts.forEach(([x,z],i)=>{o.position.set(x,2,z);o.updateMatrix();pole.setMatrixAt(i,o.matrix);gp.push(x,4.1,z)});scene.add(pole);
@@ -737,7 +786,7 @@ function nameTex(n){let tx=TEXC.get(n);if(tx){TEXC.delete(n);TEXC.set(n,tx);retu
   tx=labelTex('@'+n,{fg:'#f5ecd9',border:'rgba(255,214,120,.55)'});TEXC.set(n,tx);if(TEXC.size>160){const [k,v]=TEXC.entries().next().value;v.dispose();TEXC.delete(k)}return tx}
 function housesNear(x,z,r){const out=[];if(!HOUSES.length||x<CX0-r)return out;
   const ci0=Math.floor((x-r-CX0)/CP),ci1=Math.floor((x+r-CX0)/CP),cj0=Math.floor((z-r-CZ0)/CP),cj1=Math.floor((z+r-CZ0)/CP);
-  for(let ci=Math.max(0,ci0);ci<=Math.min(COL_COLS-1,ci1);ci++)for(let cj=Math.max(0,cj0);cj<=Math.min(COL_ROWS-1,cj1);cj++){const b=ci*COL_ROWS+cj,st=BSTART[b];if(st===undefined||st<0)continue;
+  for(let ci=Math.max(0,ci0);ci<=Math.min(COL_COLS-1,ci1);ci++)for(let cj=Math.max(0,cj0);cj<=Math.min(COL_ROWS-1,cj1);cj++){const b=BIDX[ci*COL_ROWS+cj],st=b>=0?BSTART[b]:-1;if(st===undefined||st<0)continue;
     for(let s=0;s<PER;s++){const h=HOUSES[st+s];if(h&&!h.empty&&Math.hypot(h.x-x,h.z-z)<r)out.push(h)}}return out}
 let labT=0;function updateLabels(cx,cz,show){for(const s of POOL)s.visible=false;if(!show)return;
   const hs=housesNear(cx,cz,30).sort((a,b)=>Math.hypot(a.x-cx,a.z-cz)-Math.hypot(b.x-cx,b.z-cz)).slice(0,POOL.length);
@@ -784,6 +833,7 @@ function onTap(cx,cy){if(inRoom)return;ndc.set(cx/innerWidth*2-1,-(cy/innerHeigh
   for(const h of housesNear(hit.x,hit.z,5)){const d=Math.hypot(h.x-hit.x,h.z-hit.z);if(d<bd*.7){bd=d;best={x:h.door.x,z:h.door.z}}}
   if(best)goTo(best.x,best.z)}
 function walkable(x,z){const m=EXT+10;if(Math.abs(x)<=m&&Math.abs(z)<=m)return true;
+  if(x>=FX-24&&x<-m+1&&Math.abs(z)<=40)return true;   // fair ground
   if(x>EXT&&x<CX0+1&&BRIDGES.some(bz=>Math.abs(z-bz)<3.3))return true;
   if(COLONY_XS.length){const x0=COLONY_XS[0]-CR/2-1,x1=COLONY_XS[COLONY_XS.length-1]+CR/2+1,z0=COLONY_ZS[0]-CR/2-1,z1=COLONY_ZS[COLONY_ZS.length-1]+CR/2+1;if(x>=x0&&x<=x1&&z>=z0&&z<=z1)return true}
   return false}
@@ -826,8 +876,9 @@ function showCard(s){nearS=s;let T='',Pp='',btn=t('enter'),act=null,b2=null;
   else if(s.kind==='place'){T=t(s.type+'T');Pp=t(s.type+'P');btn='🚪 '+t('goInShort');act=()=>enterPlace(s.type)}
   else if(s.kind==='chai'){T=t('chaiT');const done=C.chai===DAY;Pp=done?t('chaiDone'):t('chaiP');btn=done?null:t('chaiGo');
     act=()=>{C.chai=DAY;saveC();addCoins(5);sfx(990);const ls=t('chaiLines');showCard({kind:'msg',id:'chai',title:'☕ +5 🪙',sub:ls[DAY%ls.length]})}}
+  else if(s.kind==='fun'){T=t(s.type+'T');Pp=t(s.type+'P',{c:FUNP[s.type]});btn=t('funGo',{c:FUNP[s.type]});act=()=>funStart(s.type)}
   else if(s.kind==='fhouse'){const mine=s.h===MY;T=mine?t('myHouse')+' · @'+s.h.name:t('yourHouse',{n:s.h.name});
-    Pp=mine?t('myHouseP')+(SIGNED?'':' '+t('myHouseGuest')):t('yourHouseP');btn='🚪 '+t('goInShort');act=()=>enterRoom(s.h);if(!mine&&!s.h.open){Pp=s.h.app?t('closedP'):t('notAppP',{n:s.h.name});btn=null}
+    Pp=mine?t('myHouseP')+(SIGNED?'':' '+t('myHouseGuest')):t('yourHouseP');btn='🚪 '+t('goInShort');act=()=>enterRoom(s.h);if(mine){const nb=housesNear(s.h.x,s.h.z,10).filter(h=>h!==s.h).slice(0,4).map(h=>'@'+h.name);if(nb.length)Pp+=' '+t('neighbours',{n:nb.join(', ')})}if(!mine&&!s.h.open){Pp=s.h.app?t('closedP'):t('notAppP',{n:s.h.name});btn=null}
     if(mine)b2={l:t('decorate'),f:()=>openShop('home')}}
   else{T=s.title;Pp=s.sub;btn=null}
   $('cT').textContent=T;$('cP').textContent=Pp;$('cGo').style.display=btn?'block':'none';$('cGo').textContent=btn||'';$('cGo').onclick=act;
@@ -835,7 +886,7 @@ function showCard(s){nearS=s;let T='',Pp='',btn=t('enter'),act=null,b2=null;
   $('card').classList.add('on')}
 function hideCard(){$('card').classList.remove('on');nearS=null}
 $('cX').onclick=()=>{dismissed=nearS;hideCard()};
-function checkNear(){if(dist>OVER||path.length||inRoom)return;if(skipNear){if(Math.hypot(P.x-skipNear.x,P.z-skipNear.z)<3)return;skipNear=null}
+function checkNear(){if(dist>OVER||path.length||inRoom||FUN)return;if(skipNear){if(Math.hypot(P.x-skipNear.x,P.z-skipNear.z)<3)return;skipNear=null}
   let best=null,bd=1e9;for(const s of SPOTS){const d=Math.hypot(s.x-P.x,s.z-P.z);if(d<s.r&&d<bd){bd=d;best=s}}
   for(const h of housesNear(P.x,P.z,6))if(Math.hypot(h.door.x-P.x,h.door.z-P.z)<2.2)best={kind:'fhouse',x:h.door.x,z:h.door.z,h,id:'h_'+h.name};
   if(best&&best.kind==='sus'){if(C.susCaught&&!(nearS&&nearS.id==='sus'))best=null;else{catchSus();return}}
@@ -862,7 +913,6 @@ const AMBS={
   city:{bed:()=>{bed('lowpass',380,.7,.05,.08)},ev:{cricket:[.35,()=>{const f=4200+Math.random()*900;for(let k=0;k<3;k++)setTimeout(()=>blip(f,.05,.018),k*70)}],horn:[.012,()=>blip(420,.35,.02,'square',400)]}},
   sky:{bed:()=>{bed('lowpass',300,.6,.06,.05)},ev:{}},
   park:{bed:()=>{bed('lowpass',420,.7,.045,.1)},ev:{cricket:[.6,()=>{const f=4300+Math.random()*700;for(let k=0;k<3;k++)setTimeout(()=>blip(f,.05,.02),k*65)}],owl:[.02,()=>{blip(380,.35,.03,'sine',340);setTimeout(()=>blip(360,.5,.03,'sine',320),420)}]}},
-  market:{bed:()=>{bed('bandpass',520,.8,.07,.3);bed('bandpass',1100,1.2,.02,.5)},ev:{voice:[1.2,()=>burst('bandpass',300+Math.random()*700,.18,.05)],bell:[.05,()=>{blip(1320,.9,.025,'triangle');blip(1980,.6,.012)}]}},
   station:{bed:()=>{bed('lowpass',180,.7,.03,0)},ev:{type:[.5,()=>{for(let k=0;k<3+Math.random()*4;k++)setTimeout(()=>burst('highpass',2500,.03,.05),k*(90+Math.random()*60))}],radio:[.06,()=>{burst('highpass',1800,.5,.03);setTimeout(()=>blip(1000,.12,.02,'square'),520)}]}},
   chai:{bed:()=>{bed('bandpass',3200,2,.015,.15)},ev:{bubble:[1.5,()=>blip(500+Math.random()*500,.08,.02,'sine',200)],cup:[.08,()=>{blip(2400,.25,.02,'triangle');setTimeout(()=>blip(3100,.2,.012,'triangle'),60)}]}},
   home:{bed:()=>{bed('lowpass',140,.7,.025,0)},ev:{tick:[1,()=>burst('highpass',3000,.02,.04)]},fixed:{tick:1}},
@@ -870,7 +920,7 @@ const AMBS={
 function ambSet(kind){if(kind===AMB.kind)return;AMB.kind=kind;if(!AC||!AMB.master)return;const t=AC.currentTime;
   for(const b of AMB.bed){b.g.gain.cancelScheduledValues(t);b.g.gain.setValueAtTime(b.g.gain.value,t);b.g.gain.linearRampToValueAtTime(0,t+1);b.s.stop(t+1.1);if(b.o)b.o.stop(t+1.1)}AMB.bed=[];AMB.acc={};
   const A=AMBS[kind];if(A&&A.bed)A.bed()}
-function ambKind(){if(inRoom&&RI)return RI.type==='home'?'home':(AMBS[RI.type]?RI.type:'home');return dist>OVER?'sky':'city'}
+function ambKind(){if(inRoom&&RI)return RI.type==='home'?'home':(AMBS[RI.type]?RI.type:'');return dist>OVER?'sky':'city'}
 let susBeat=0;
 function ambFrame(dt){if(!AC||!AMB.master)return;const want=AMB.on&&!document.hidden?.9*AMB.vol:0;if(Math.abs(AMB.master.gain.value-want)>.001)AMB.master.gain.setTargetAtTime(want,AC.currentTime,.3);
   if(!AMB.on)return;ambSet(ambKind());const A=AMBS[AMB.kind];if(!A)return;
@@ -1005,13 +1055,14 @@ const DECO=[{k:'floor2',e:'🏢',c:2000},{k:'balcony',e:'🌇',c:800,need:'floor
 const SHARED=new Set(['floor2','balcony','garden','gate','paint','plants','diya','lights','dog','car']);   // owned items other players can see
 const PAINT=[0xf2a65a,0x7fb3d5,0xa3d9a5,0xf7c6d9,0xd9c2f0,0xfff3d6,0xe06666,0x9e9e9e];
 const HBASE=new Map(),OTHER=new Map();
-C.deco=C.deco||{};let preview=null,DGROUP=null,FIRE=null,myBeam=null,myLab=null,myDoor=null;
+C.deco=C.deco||{};let preview=null,DGROUP=null,FIRE=null,myBeam=null,myLab=null,myDoor=null,myRing=null;
 /* every player gets a house: the server will hand out house numbers; for now one is picked from the ID */
-function computeMy(){MY=null;for(const o of [myBeam,myLab,myDoor])if(o)scene.remove(o);{const bi=BIGLABELS.indexOf(myLab);if(bi>=0)BIGLABELS.splice(bi,1);const di=DOORS.indexOf(myDoor);if(di>=0)DOORS.splice(di,1)}myBeam=myLab=myDoor=null;
+function computeMy(){MY=null;for(const o of [myBeam,myLab,myDoor,myRing])if(o)scene.remove(o);myRing=null;{const bi=BIGLABELS.indexOf(myLab);if(bi>=0)BIGLABELS.splice(bi,1);const di=DOORS.indexOf(myDoor);if(di>=0)DOORS.splice(di,1)}myBeam=myLab=myDoor=null;
   const i=serverMine()?C.myHouse:LOCALIDX;if(i<0||!HOUSES[i]||HOUSES[i].empty)return;
   const h=HOUSES[i];if(h.name!==myName()){NAME2IDX.delete(h.name.toLowerCase());h.name=myName();NAME2IDX.set(h.name.toLowerCase(),i)}h.idx=i;h.open=C.open?1:0;h.app=1;MY=h;
   for(const o of [myBeam,myLab,myDoor])if(o)scene.remove(o);const bi=BIGLABELS.indexOf(myLab);if(bi>=0)BIGLABELS.splice(bi,1);const di=DOORS.indexOf(myDoor);if(di>=0)DOORS.splice(di,1);
   myBeam=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.3,160,16,1,true),new THREE.MeshBasicMaterial({color:0x4fc3ff,transparent:true,opacity:.28,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));myBeam.position.set(h.x,80,h.z);scene.add(myBeam);
+  myRing=new THREE.Mesh(new THREE.RingGeometry(2.6,3.4,40),new THREE.MeshBasicMaterial({color:0x4fc3ff,transparent:true,opacity:.8,depthWrite:false,depthTest:false,fog:false}));myRing.rotation.x=-Math.PI/2;myRing.position.set(h.x,.4,h.z);myRing.renderOrder=9;scene.add(myRing);
   myLab=labelSprite(t('myHouse'),{w:5,fg:'#001a33',bg:'rgba(122,208,255,.97)',border:'#fff'});myLab.material.fog=false;myLab.position.set(h.x,h.top+3.6,h.z);BIGLABELS.push(myLab);
   myDoor=doorMark(h.door.x,h.door.z-h.face*.6);myDoor.userData.y=2.6;
   if(!C.myHint){C.myHint=1;saveC();setTimeout(()=>toast(t('myHint'),5500),4200)}}
@@ -1098,7 +1149,7 @@ function openMe(){avSel=C.av||'m';$('avM').classList.toggle('on',avSel==='m');$(
   $('meId').textContent='@'+myName();$('meGuest').textContent=SIGNED?'':t('meGuest');$('meSign').style.display=SIGNED?'none':'block';$('meIgP').textContent=t('meIgP',{c:IGCODE});$('ovMe').classList.add('on')}
 $('avM').onclick=()=>{avSel='m';$('avM').classList.add('on');$('avF').classList.remove('on')};
 $('avF').onclick=()=>{avSel='f';$('avF').classList.add('on');$('avM').classList.remove('on')};
-$('meX').onclick=closeOv;sndBtn();$('bSnd').onclick=()=>{AMB.on=!AMB.on;C.snd=AMB.on?1:0;saveC();sndBtn();ambStart();toast(AMB.on?'🔊':'🔇',900)};$('oY').onclick=()=>setOpen(1);$('oN').onclick=()=>setOpen(0);$('bMe').onclick=openMe;$('meSign').onclick=()=>{savePos();location.href='index.html'};
+$('meX').onclick=closeOv;$('funX').onclick=funEnd;sndBtn();$('bSnd').onclick=()=>{AMB.on=!AMB.on;C.snd=AMB.on?1:0;saveC();sndBtn();ambStart();toast(AMB.on?'🔊':'🔇',900)};$('oY').onclick=()=>setOpen(1);$('oN').onclick=()=>setOpen(0);$('bMe').onclick=openMe;$('meSign').onclick=()=>{savePos();location.href='index.html'};
 $('meIg').onclick=()=>{try{navigator.clipboard.writeText(IGCODE)}catch(e){}window.open('https://ig.me/m/mindcasesdaily','_blank')};
 $('meGo').onclick=()=>{const ch=avSel!==(C.av||'m');C.av=avSel;saveC();if(ch){setAvatar();setMeLabel()}closeOv()};
 
@@ -1106,7 +1157,7 @@ $('meGo').onclick=()=>{const ch=avSel!==(C.av||'m');C.av=avSel;saveC();if(ch){se
 $('bAll').onclick=()=>{if(inRoom)return;if(dist>OVER){landAt(V.x,V.z)}else{V.x=(BOUND.x0+BOUND.x1)/2;V.z=(BOUND.z0+BOUND.z1)/2;keepV=true;camYaw=-Math.PI/2;distT=fitDist();stopAuto();hideCard();toast(t('zoomTip'),3500)}};
 let hintUntil=0;
 const PLACES=()=>[
- {n:t('myHouse'),x:MY?MY.door.x:CX0,z:MY?MY.door.z:0},{n:t('station'),x:0,z:2.2},{n:t('daily'),x:DAILY.x,z:DAILY.z},{n:t('haveli'),x:HAVELI.x,z:HAVELI.z},
+ {n:t('myHouse'),x:MY?MY.door.x:CX0,z:MY?MY.door.z:0},{n:t('station'),x:0,z:2.2},{n:t('fairL'),x:FX+14,z:0},{n:t('daily'),x:DAILY.x,z:DAILY.z},{n:t('haveli'),x:HAVELI.x,z:HAVELI.z},
  {n:t('alley'),x:bc(3)-4.5,z:bc(3)+7.6},{n:t('pro'),x:bc(3),z:bc(1)+5.4},{n:t('lane'),x:bc(2),z:bc(3)-7.6},
  {n:t('park'),x:bc(1),z:bc(3)-9},{n:t('market'),x:bc(0)+8.6,z:bc(2)},{n:t('chai'),x:5,z:6.9},
  {n:t('bridge'),x:(RX0+RX1)/2,z:BRIDGES[0]},{n:t('colony'),x:CX0+2,z:near(BRIDGES,0)}];
@@ -1141,6 +1192,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05),T=clock.elapsedTime;
   if(!over&&(mx||mz)){const fx=-Math.sin(camYaw),fz=-Math.cos(camYaw),rx=Math.cos(camYaw),rz=-Math.sin(camYaw);vx=(fx*-mz+rx*mx);vz=(fz*-mz+rz*mx);const m=Math.hypot(vx,vz);if(m>1){vx/=m;vz/=m}if(keys.shift)spd*=1.6}
   else if(!over&&path.length){const [tx,tz]=path[0];const dx=tx-P.x,dz=tz-P.z,d=Math.hypot(dx,dz);spd=clamp(ROUTE_LEN/5,RK?RK.sp:12,45);
     if(d<.6){path.shift();if(!path.length){$('walking').style.display='none';dismissed=null}}else{vx=dx/d;vz=dz/d}}
+  if(FUN){vx=vz=0}
   if(vx||vz){const [nx,nz]=collide(P.x+vx*spd*dt,P.z+vz*spd*dt);if(walkable(nx,nz)){P.x=nx;P.z=nz}else if(walkable(nx,P.z))P.x=nx;else if(walkable(P.x,nz))P.z=nz;P.yaw=Math.atan2(vx,vz);P.walk+=dt*spd*1.6}else P.walk*=.85;
   meLab.position.set(P.x,3.75,P.z);meLab.visible=!over;
   player.visible=!(rideG&&!rideG.userData.open);player.position.set(P.x,.3+(rideG&&rideG.userData.open?rideG.userData.seat:0),P.z);
@@ -1156,7 +1208,9 @@ function frame(){const dt=Math.min(clock.getDelta(),.05),T=clock.elapsedTime;
   else updateXray(null);
   if(intro){const e0=Math.min(1,(performance.now()-intro)/3500),e=1-Math.pow(1-e0,3);cx=cx*e+(1-e)*(-90);cz=cz*e+(1-e)*120;cy=cy*e+(1-e)*120;if(e0>=1)intro=0}
   cam.position.set(cx,cy,cz);cam.lookAt(tx,1.6,tz);
-  for(const m of MTN)m.visible=dist<OVER*2.5;   // mountains are for street level; from above they would cover the city
+  for(const m of MTN)m.visible=dist<OVER*2.5;
+  funFrame(dt,T);
+  if(myRing){const k=clamp(dist/90,1,9);myRing.scale.set(k,k,1);myRing.material.opacity=.55+.4*Math.sin(T*4)}   // mountains are for street level; from above they would cover the city
   HEMI.intensity=1.15+k*1.1;scene.fog.near=40+dist*.9;scene.fog.far=150+dist*2.6;
   /* animation */
   if(window.__siren){const on=Math.floor(T*3)%2;window.__siren[0].material.color.set(on?0xff3344:0x401014);window.__siren[1].material.color.set(on?0x10183a:0x3377ff)}
@@ -1322,7 +1376,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)clock.getD
 setupVehicles();
 Promise.all([loadCases(),loadColony()]).finally(()=>{$('load').style.display='none';if(!C.seen){C.seen=1;saveC();$('ovHelp').classList.add('on')}});
 requestAnimationFrame(frame);
-window.__city={AMB,ambKind,stopAuto,OTHER,HOUSESF:()=>HOUSES,MYF:()=>MY,applyDecor,houseShape,openShop,C,roomKey,mySeat,liveHere,shareT,sitState:()=>({sitting,sitMode,mySwing,mySaw}),liveState:()=>liveState,HIDN:()=>HID.size,ghostOn:()=>ghostPairs.some(([,g])=>g.visible),setYaw:v=>{camYaw=v},SPOTS,updateRide,walkable,camLiftV:()=>camLift,RP,enterPlace,leaveRoom,PGs:()=>PG,RI:()=>RI,DOORS,MYID,BTYPE:()=>BTYPE,openShop,openMe,MYH:()=>MY,TOPL:()=>TOP,FLAGS:()=>FLAGS,collide,inCol,P,V,goTo,landAt,SPOTS,HOUSES,COINS,VEH,WALKERS,status,DAILY,meta,titles,near:()=>nearS,dist:()=>dist,setDist,room:()=>inRoom,enterRoom,leaveRoom,COINSPOTS,SUSSPOTS};
+window.__city={funStart,funEnd,FUNF:()=>FUN,WHEEL,TOWER,BPOS:()=>BPOS,MTN:()=>MTN,BOUNDF:()=>BOUND,AMB,ambKind,stopAuto,OTHER,HOUSESF:()=>HOUSES,MYF:()=>MY,applyDecor,houseShape,openShop,C,roomKey,mySeat,liveHere,shareT,sitState:()=>({sitting,sitMode,mySwing,mySaw}),liveState:()=>liveState,HIDN:()=>HID.size,ghostOn:()=>ghostPairs.some(([,g])=>g.visible),setYaw:v=>{camYaw=v},SPOTS,updateRide,walkable,camLiftV:()=>camLift,RP,enterPlace,leaveRoom,PGs:()=>PG,RI:()=>RI,DOORS,MYID,BTYPE:()=>BTYPE,openShop,openMe,MYH:()=>MY,TOPL:()=>TOP,FLAGS:()=>FLAGS,collide,inCol,P,V,goTo,landAt,SPOTS,HOUSES,COINS,VEH,WALKERS,status,DAILY,meta,titles,near:()=>nearS,dist:()=>dist,setDist,room:()=>inRoom,enterRoom,leaveRoom,COINSPOTS,SUSSPOTS};
 </script>
 </body>
 </html>
