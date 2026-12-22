@@ -416,7 +416,7 @@ function home(){if(!L)return;
 const listenBtn=(lbl,file)=>`<button class="listen" data-label="${lbl}" data-say="${file}">${lbl}</button>`;
 function view(id){
   const c=C(id),m=meta(id),h=S.hint[id];
-  $("app").innerHTML=`<div class="casebar"><button class="back" data-home>${T("back")}</button>${S.set.timer&&res!=="win"&&res!=="lose"?`<span class="timer" id="timer" aria-label="${T("timer")}">0:00</span>`:""}</div>
+  $("app").innerHTML=`<div class="casebar"><button class="back" data-home>${FROM_CITY?"← "+CITY_BACK().slice(3):T("back")}</button>${S.set.timer&&res!=="win"&&res!=="lose"?`<span class="timer" id="timer" aria-label="${T("timer")}">0:00</span>`:""}</div>
   <div class="case">
    <div class="scene"><img src="${pic(id)}" alt="${esc(c.t)}"><div><div class="no">${label(m)} • <span class="diff ${m.d}">${T(m.d)}</span></div><h2>${c.t}</h2><div class="place">${c.place}</div></div></div>
    <div><p class="story">${c.story}</p>${listenBtn(T("listen"),`${id}_story`)}</div>
@@ -455,15 +455,20 @@ function result(id){
    <p>${c.why}</p>
    <div class="row">${listenBtn(T("listenWhy"),`${id}_why`)}
    ${canDbl?`<button class="adbtn" data-addbl="${id}">${S.pro?T("dblPro"):T("adDouble")}</button>`:""}
-   ${nx?`<button class="dark" data-go="${nx.id}">${T("next")}</button>`:`<button class="dark" data-home>${T("allCases")}</button>`}
+   ${FROM_CITY?`<button class="dark" data-home>${CITY_BACK()}</button>`:nx?`<button class="dark" data-go="${nx.id}">${T("next")}</button>`:`<button class="dark" data-home>${T("allCases")}</button>`}
    ${win?`<button class="ghost" data-card="${id}">📸 ${T("shareCard")}</button>`:`<button class="ghost" data-share="${id}">${T("challenge")}</button>`}</div></div>`;
 }
 function startTimer(){clearInterval(tick);const el=$("timer");if(!el)return;const f=()=>{el.textContent=mmss(Math.floor((Date.now()-t0)/1000))};f();tick=setInterval(f,1000)}
 function go(id){if(gated(id)){showGate(id);return}pick=null;cur=id;res=S.done[id]!==undefined?(S.done[id]?"win":"lose"):(S.lockR[id]?"retry":null);t0=Date.now();location.hash="case-"+id;view(id);scrollTo(0,0)}
+const FROM_CITY=new URLSearchParams(location.search).get("from")==="city";
+const CITY_BACK=()=>({hi:"🏙️ शहर में वापस",en:"🏙️ Back to the city"}[S.lang]||"🏙️ शहर / City");
+function toCity(){stopVoice();location.href="city.html"}
+function shareUser(){try{localStorage.setItem("mc_user",JSON.stringify(USER?{uid:USER.uid,name:USER.displayName||""}:null))}catch(e){}}
 function route(){
   stopVoice();clearInterval(tick);const m=/^#case-(\w+)$/.exec(location.hash),c=m&&meta(m[1]);
   if(c&&gated(c.id)){location.hash="";showGate(c.id);return}
   if(c&&has(c.id)&&isOpen(c)){if(cur!==c.id||!$("app").querySelector(".case")){cur=c.id;pick=null;t0=Date.now();res=S.done[c.id]!==undefined?(S.done[c.id]?"win":"lose"):(S.lockR[c.id]?"retry":null)}view(c.id)}
+  else if(FROM_CITY&&L&&!$("sheet").classList.contains("on")){toCity();return}
   else{cur=null;home()}stats()
 }
 
@@ -619,21 +624,21 @@ async function cloudPush(){
 }
 async function signIn(alerts){
   if(!AUTH)return toast(T("proAppOnly"));
-  try{const r=await AUTH.signInWithGoogle();USER=r&&r.user;if(!USER)throw 0;S.alerts=alerts;save();closeSheet();track("login",{method:"google"});
+  try{const r=await AUTH.signInWithGoogle();USER=r&&r.user;if(!USER)throw 0;shareUser();S.alerts=alerts;save();closeSheet();track("login",{method:"google"});
     await cloudLoad();toast(T("synced"));home();if(GATE_ID){const g=GATE_ID;GATE_ID=null;go(g)}}
   catch(e){toast(T("signFail"))}
 }
-async function signOut(){try{await cloudPush();await AUTH.signOut()}catch(e){}USER=null;showSettings();toast(T("signOut")+" ✓")}
+async function signOut(){try{await cloudPush();await AUTH.signOut()}catch(e){}USER=null;shareUser();showSettings();toast(T("signOut")+" ✓")}
 async function deleteAccount(){
   if(!USER)return;const uid=USER.uid;
   try{await DB.deleteDocument({reference:`players/${uid}`})}catch(e){}
   try{await AUTH.deleteUser()}catch(e){   // Google asks for a fresh sign-in before deleting an older session
     try{await AUTH.signInWithGoogle();await DB.deleteDocument({reference:`players/${uid}`}).catch(()=>{});await AUTH.deleteUser()}catch(_){toast(T("signFail"));return}}
-  try{await AUTH.signOut()}catch(e){}USER=null;S.alerts=false;save();closeSheet();toast(T("delDone"));
+  try{await AUTH.signOut()}catch(e){}USER=null;shareUser();S.alerts=false;save();closeSheet();toast(T("delDone"));
 }
 async function cloudInit(){
   if(!AUTH)return;
-  try{const r=await AUTH.getCurrentUser();USER=r&&r.user;if(USER)cloudLoad()}catch(e){}
+  try{const r=await AUTH.getCurrentUser();USER=r&&r.user;shareUser();if(USER)cloudLoad()}catch(e){}
   AUTH_OK=true;if(!cur)home();
   try{AUTH.addListener("authStateChange",ch=>{USER=ch&&ch.user||null})}catch(e){}
 }
@@ -708,7 +713,7 @@ async function scheduleNotifs(){
 
 /* ===== sheets: Pro, shop, settings, profile, reel code ===== */
 function sheet(html){$("sheetBox").innerHTML=html+`<button class="chip wide" data-closesheet>${T("close")}</button>`;$("sheet").classList.add("on");($("sheetBox").querySelector("input,button")).focus()}
-const closeSheet=()=>$("sheet").classList.remove("on");
+const closeSheet=()=>{$("sheet").classList.remove("on");if(FROM_CITY&&!cur&&!/^#case-/.test(location.hash))setTimeout(()=>{if(!$("sheet").classList.contains("on"))toCity()},60)};
 function showPay(){
   sheet(`<h2 id="sheeth">⭐ ${T("proTitle")}</h2><p>${T("proSub")}</p>
   <ul class="perks"><li>${T("proB1")}</li><li>${T("proB2")}</li><li>${T("proB5")}</li><li>${T("proB6")}</li><li>${T("proB4")}</li><li>${T("proB7")}</li></ul>
@@ -828,7 +833,7 @@ document.addEventListener("click",e=>{
   if("signout" in d){signOut();return}
   if("delacc" in d){showDelete();return}
   if("delyes" in d){deleteAccount();return}
-  if("home" in d){stopVoice();sfx("page");location.hash="";return}
+  if("home" in d){if(FROM_CITY){toCity();return}stopVoice();sfx("page");location.hash="";return}
   if(d.go!==undefined){const c=meta(d.go);if(!isOpen(c)){buzz("tap");if(c.pack)showShop();else if(c.pro)showPay();else toast(c.daily?T("dailySoonT"):T("locked"));return}
     stopVoice();sfx("page");if(cur&&S.done[cur]!==undefined)maybeInter();go(d.go);stats();return}
   if(d.tab){tab=d.tab;sfx("tap");home();return}
@@ -879,7 +884,7 @@ function backAction(){  // Escape on web, the phone's back button in the app
   if($("sheet").classList.contains("on")){closeSheet();return true}
   if($("picker").classList.contains("on")&&L){$("picker").classList.remove("on");return true}
   if($("rv")&&$("rv").classList.contains("fs")){roomFS();return true}
-  if(cur){stopVoice();location.hash="";return true}
+  if(cur){if(FROM_CITY){toCity();return true}stopVoice();location.hash="";return true}
   return false;
 }
 addEventListener("keydown",e=>{if(e.key==="Escape")backAction()});
