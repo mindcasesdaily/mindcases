@@ -926,7 +926,7 @@ if(P.App)P.App.addListener("pause",stopVoice);
   try{EN=await loadLang("en")}catch(e){}
   const qLang=new URLSearchParams(location.search).get("lang");
   if(qLang&&LANGS.some(([c])=>c===qLang)&&await setLang(qLang)){}
-  else if(!S.lang){if(!await setLang("en"))showPicker()}else if(!await setLang(S.lang))await setLang("en");
+  else if(!S.lang)showPicker();else if(!await setLang(S.lang))await setLang("en");
   if(P.SplashScreen)P.SplashScreen.hide().catch(()=>{});
   await iapRefresh();adsInit();cloudInit();track("app_open",{lang:S.lang||""});
   if(S.set.remind)scheduleNotifs();
