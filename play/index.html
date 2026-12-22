@@ -84,7 +84,7 @@ section h3{font-size:24px;margin-bottom:10px}
 .accuse:disabled{background:var(--line);color:var(--mute);cursor:not-allowed}
 .result{border-radius:16px;padding:20px;background:var(--paper);color:var(--pink)}
 .result h3{font-size:30px}
-.result.win h3{color:#1f7a4d}.result.lose h3{color:#b3202d}
+.result.win h3{color:#1f7a4d}.shabash{font:400 clamp(30px,9vw,46px) "Rozha One",serif;text-align:center;color:#ffd678;margin:6px 0 12px;text-shadow:0 3px 18px rgba(255,190,60,.55);animation:shb .7s cubic-bezier(.2,1.6,.4,1)}@keyframes shb{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}.drule{background:#fff4d6;color:#5a3d00;border-radius:12px;padding:10px 12px;font-weight:600;margin:10px 0}.result.lose h3{color:#b3202d}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .row button{padding:0 18px;font-weight:800}
 .dark{background:var(--pink);color:var(--paper)}
@@ -456,7 +456,8 @@ function result(id){
       ${S.pro?"":`<button class="ghost" data-coinretry="${id}">${T("coinRetry",{n:RETRY_COINS})}</button>`}
      </div></div>`}
   const nx=nextOf(id),canRetry=!win&&!S.extra[id],canDbl=win&&!S.dbl[id];
-  return `<div class="result ${win?"win":"lose"}"><h3>${win?T("correct"):T("closed",{name:c.sus[m.c][0]})}</h3>
+  return `${win?`<div class="shabash">${T("shabash")}</div>`:""}<div class="result ${win?"win":"lose"}"><h3>${win?T("correct"):T("closed",{name:c.sus[m.c][0]})}</h3>
+   <p class="drule">${T("dailyRule",{t:`<b data-cd="${nextRelease()}">--:--:--</b>`})}</p>
    ${win?`<p class="small" data-pct="${id}"></p>`:""}
    ${win&&S.fast[id]?`<p class="ok" style="color:#1f7a4d">⏱️ ${mmss(S.fast[id])}</p>`:""}
    ${canRetry?`<div class="row" style="margin:0 0 12px"><button class="adbtn" data-adretry="${id}">${S.pro?T("retryPro"):T("adRetry")}</button></div>`:""}
@@ -467,6 +468,7 @@ function result(id){
    ${win?`<button class="ghost" data-card="${id}">📸 ${T("shareCard")}</button>`:`<button class="ghost" data-share="${id}">${T("challenge")}</button>`}</div>
    ${win?`<button class="ytbtn" data-yt>▶️ ${YT_TXT()}</button>`:""}</div>`;
 }
+function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const cv=document.createElement("canvas");cv.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:99";document.body.appendChild(cv);const g=cv.getContext("2d"),W=cv.width=innerWidth,H=cv.height=innerHeight;const C=["#ffd678","#ff5a7a","#5ad1ff","#9aff7a","#c38bff","#ffffff"];const P=Array.from({length:140},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,s:5+Math.random()*7,c:C[Math.random()*C.length|0],a:Math.random()*6,va:(Math.random()-.5)*.4}));const t0=performance.now();(function f(t){const k=(t-t0)/1000;g.clearRect(0,0,W,H);for(const p of P){p.vy+=.38;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;g.save();g.translate(p.x,p.y);g.rotate(p.a);g.globalAlpha=Math.max(0,1-k/3);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);g.restore()}if(k<3)requestAnimationFrame(f);else cv.remove()})(t0)}
 function startTimer(){clearInterval(tick);const el=$("timer");if(!el)return;const f=()=>{el.textContent=mmss(Math.floor((Date.now()-t0)/1000))};f();tick=setInterval(f,1000)}
 function go(id){if(gated(id)){showGate(id);return}pick=null;cur=id;res=S.done[id]!==undefined?(S.done[id]?"win":"lose"):(S.lockR[id]?"retry":null);t0=Date.now();location.hash="case-"+id;view(id);scrollTo(0,0)}
 const LISTMODE=new URLSearchParams(location.search).has("list")||localStorage.getItem("mc_nogl")==="1";   // phones that cannot run the 3D city get the plain case list
@@ -896,7 +898,7 @@ document.addEventListener("click",e=>{
   if(d.accuse!==undefined){const id=d.accuse,m=meta(id),first=!S.tries[id]&&S.done[id]===undefined;if(!roomReady(id)){toast(T("roomNeed",{n:m.room.need}));return}stopVoice();clearInterval(tick);
     if(pick===m.c){const secs=Math.floor((Date.now()-t0)/1000);if(first)pctSend(id,true);S.done[id]=1;S.coins+=30;S.streak++;S.best=Math.max(S.best,S.streak);res="win";
       if(S.set.timer){S.fast[id]=Math.min(S.fast[id]||1e9,secs);if(secs<120){S.coins+=10;setTimeout(()=>toast(T("speedBonus")),400)}}
-      save();sfx("win");buzz("win");checkBadges(id,S.set.timer?secs:0);track("case_solved",{case_id:id});afterSolve()}
+      save();sfx("win");buzz("win");setTimeout(confetti,80);checkBadges(id,S.set.timer?secs:0);track("case_solved",{case_id:id});afterSolve()}
     else{if(first)pctSend(id,false);S.tries[id]=(S.tries[id]||0)+1;S.coins=Math.max(0,S.coins-10);sfx("lose");buzz("lose");
       if(S.tries[id]>=2){track("case_wrong_again",{case_id:id});S.streak=0;if(!S.pro)S.lockR[id]=1}
       res="retry";pick=null;save()}

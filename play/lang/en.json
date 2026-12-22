@@ -229,7 +229,9 @@
   "notifDailyT": "🔍 Today's new case is here!",
   "notifDaily": "{t} — can you solve it?",
   "runDays": "{n} days in a row",
-  "calDone": "✅ Today's reward is collected! Come back tomorrow."
+  "calDone": "✅ Today's reward is collected! Come back tomorrow.",
+  "shabash": "🎉 Well done, Detective!",
+  "dailyRule": "📅 A new case arrives every evening at 7 PM. The next new case opens in {t}. Come back then!"
  },
  "cases": {
   "c1": {
