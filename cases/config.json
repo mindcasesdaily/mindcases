@@ -1,3 +1,8 @@
 {
-  "missions": false
+  "missions": false,
+  "top": {
+    "add": [],
+    "hide": [],
+    "only": []
+  }
 }
