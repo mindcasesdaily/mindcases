@@ -1526,6 +1526,7 @@ $('bHelp').onclick=()=>$('ovHelp').classList.add('on');
 function gameSheet(k){savePos();location.replace('index.html?from=city#sheet-'+k)}
 /* Android back button: close what is open, leave a room, else press twice to exit */
 {const CAP=window.Capacitor&&window.Capacitor.Plugins;let backAt=0;
+  if(CAP&&CAP.App){const wl=u=>{if(u&&String(u).startsWith("mindcases-login://")){try{localStorage.setItem("mc_websign_url",u)}catch(_){}location.href="index.html"}};CAP.App.addListener("appUrlOpen",e=>wl(e&&e.url));CAP.App.getLaunchUrl&&CAP.App.getLaunchUrl().then(x=>x&&wl(x.url)).catch(()=>{})}
  if(CAP&&CAP.App)CAP.App.addListener('backButton',()=>{
    if(document.querySelector('.ov.on')){if($('ovGame').classList.contains('on'))GAME=null;closeOv();return}
    if(FUN){funEnd();return}

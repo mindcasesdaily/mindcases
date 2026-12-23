@@ -648,11 +648,23 @@ async function cloudPush(){
     await DB.setDocument({reference:`players/${USER.uid}`,data:{save:JSON.stringify(keep),updated:Date.now(),name:USER.displayName||"",email:USER.email||"",alerts:!!S.alerts},merge:false})}catch(e){}
   cloudBusy=false;
 }
+async function afterSignIn(r,alerts,method){USER=r&&r.user;if(!USER)throw 0;shareUser();S.alerts=alerts;save();SIGNING=true;closeSheet();track("login",{method});
+    await cloudLoad();toast(T("synced"));SIGNING=false;home();if(GATE_ID){const g=GATE_ID;GATE_ID=null;go(g)}else if(FROM_CITY&&!cur)setTimeout(toCity,1200)}
+/* Browser sign-in: used when the phone's own Google sign-in fails */
+function webSignIn(alerts){const st=Array.from(crypto.getRandomValues(new Uint8Array(18)),b=>"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"[b%62]).join("");
+  try{localStorage.setItem("mc_websign",JSON.stringify({s:st,a:!!alerts,t:Date.now()}))}catch(_){}
+  toast("🌐 Google…",3000);location.href="https://mindcasesdaily.github.io/mindcases/login.html?s="+st}
+async function webSignInReturn(url){try{if(!url||!url.startsWith("mindcases-login://")){SIGNING=false;return}const q=new URL(url.replace("mindcases-login://","https://x/")).searchParams;
+  let p=null;try{p=JSON.parse(localStorage.getItem("mc_websign")||"null")}catch(_){}localStorage.removeItem("mc_websign");
+  if(!p||p.s!==q.get("s")||Date.now()-p.t>15*60000||!q.get("gid")){SIGNING=false;return}
+  SIGNING=true;const r=await AUTH.signInWithCustomToken({token:"gid:"+q.get("gid")});await afterSignIn(r,p.a,"google_web")}
+  catch(e){SIGNING=false;const why=String(e&&(e.code||e.message)||e||"").replace(/\s+/g," ").slice(0,90);toast(T("signFail")+(why&&why!=="0"?" ("+why+")":""),7000)}}
+if(P.App){P.App.addListener("appUrlOpen",e=>webSignInReturn(e&&e.url));P.App.getLaunchUrl&&P.App.getLaunchUrl().then(u=>u&&webSignInReturn(u.url)).catch(()=>{})}
+{const hu=localStorage.getItem("mc_websign_url");if(hu){localStorage.removeItem("mc_websign_url");SIGNING=true;setTimeout(()=>webSignInReturn(hu),300)}}
 async function signIn(alerts){
   if(!AUTH)return toast(T("proAppOnly"));
-  try{const r=await AUTH.signInWithGoogle();USER=r&&r.user;if(!USER)throw 0;shareUser();S.alerts=alerts;save();SIGNING=true;closeSheet();track("login",{method:"google"});
-    await cloudLoad();toast(T("synced"));SIGNING=false;home();if(GATE_ID){const g=GATE_ID;GATE_ID=null;go(g)}else if(FROM_CITY&&!cur)setTimeout(toCity,1200)}
-  catch(e){SIGNING=false;const why=String(e&&(e.code||e.message)||e||"").replace(/\s+/g," ").slice(0,90);console.log("signIn failed:",why);toast(T("signFail")+(why&&why!=="0"?" ("+why+")":""),7000)}
+  try{const r=await AUTH.signInWithGoogle();await afterSignIn(r,alerts,"google")}
+  catch(e){SIGNING=false;if(!(e&&e.code==="SIGN_IN_CANCELED")&&!USER){webSignIn(alerts);return}const why=String(e&&(e.code||e.message)||e||"").replace(/\s+/g," ").slice(0,90);console.log("signIn failed:",why);toast(T("signFail")+(why&&why!=="0"?" ("+why+")":""),7000)}
 }
 async function signOut(){try{await cloudPush();await AUTH.signOut()}catch(e){}USER=null;shareUser();showSettings();toast(T("signOut")+" ✓")}
 async function deleteAccount(){
@@ -939,7 +951,7 @@ if(P.App)P.App.addListener("pause",stopVoice);
   if(S.set.remind)scheduleNotifs();
   setTimeout(()=>{BOOT=false;if(!S.lang||$("picker").classList.contains("on"))return;
     if(!$("sheet").classList.contains("on"))calCheck();   // daily reward first, then the city
-    if(!LISTMODE&&!cur&&!location.hash&&!$("sheet").classList.contains("on"))toCity()},1200);
+    if(!LISTMODE&&!cur&&!SIGNING&&!location.hash&&!$("sheet").classList.contains("on"))toCity()},1200);
 })();
 }
 </script>
