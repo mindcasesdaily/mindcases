@@ -809,7 +809,7 @@ function addEmerg(kind,hx,hz){const g=emergVeh(kind),i=ROADS.indexOf(near(ROADS,
 function callEmerg(k){const v=VEH.find(o=>o.emerg===k);if(!v)return;if(v.on>0){toast(t('emBusy',{n:Math.ceil(v.on)}));return}v.on=35;v.next=90;hideCard();toast(t(k==='amb'?'ambGo':'fireGo'),4500)}
 const SIREN={t:0,hi:0};
 /* ================= 🚨 EMERGENCY MISSIONS: up to 3 a day; reach the spot (or send the right vehicle) in time, then answer a clue ================= */
-const MISSIONS_ON=false; /* emergency popups paused until players learn the game; set true to bring back */
+let MISSIONS_ON=false; /* default off; online switch: cases/config.json "missions" */
 const MIS_TIME=30,MIS_DAY=3;let MIS=null,MISNEXT=40;
 const MIS_Q={fire:[0,1,2],amb:[0,1,2]};
 function misSpots(){const out=[];for(let i=0;i<N;i++)for(let j=0;j<N;j++)for(const a of [-1,1])for(const b of [-1,1]){const x=bc(i)+a*9.4,z=bc(j)+b*9.4;if(freeAt(x,z))out.push([x,z])}return out}
@@ -897,6 +897,7 @@ const meta={},titles={};
 async function j(u,ms=8000){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms);try{const r=await fetch(u,{signal:ac.signal});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(tm)}}
 const BASES=['../cases/','https://mindcasesdaily.github.io/mindcases/cases/'];
 async function remote(file){for(const b of BASES){try{return await j(b+file)}catch(e){}}return null}
+remote("config.json").then(c=>{if(c&&typeof c.missions==="boolean")MISSIONS_ON=c.missions}).catch(()=>{});
 async function loadCases(){
   try{const c=await j('content.json');for(const x of c.cases)meta[x.id]=x}catch(e){}
   try{const l=await j('lang/'+(S.lang||'en')+'.json');for(const k in l.cases)titles[k]=l.cases[k].t}catch(e){}
