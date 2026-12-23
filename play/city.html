@@ -1644,7 +1644,7 @@ function roomFrame(dt,T){let mx=joy.x,mz=joy.y;if(keys.w||keys.arrowup)mz=-1;if(
 const LIVE_URL=(location.port==='8766'&&new URLSearchParams(location.search).get('live'))||'wss://mindcases-live.mindcases.workers.dev/ws';   // free Cloudflare Workers server (live-server/)
 const LIVE_HTTP=LIVE_URL.replace(/^ws/,'http').replace(/\/ws$/,'');
 fetch(LIVE_HTTP+'/top?day=yesterday',{cache:'no-cache'}).then(r=>r.json()).then(a=>{const w=a&&a.top&&a.top[0];if(!w)return;const fl=String.fromCodePoint(...[...String(w[1])].map(c=>127397+c.charCodeAt(0)));
-  const lab=labelSprite(t('champ',{n:'@'+w[0]+' '+fl+' '+w[2]}),{w:13,bg:'rgba(70,45,0,.92)',fg:'#ffd678',border:'#ffd678'});lab.position.set(0,11.6,-3);scene.add(lab);BIGLABELS.push(lab)}).catch(()=>{});
+  const lab=labelSprite(t('champ',{n:'@'+w[0]+' '+fl+' '+w[2]}),{w:5.5,bg:'rgba(70,45,0,.9)',fg:'#ffd678',border:'#ffd678'});lab.position.set(CX0+1.5,2.9,1.2);scene.add(lab)}).catch(()=>{});
 let liveWs=null,liveSent=0,liveLast='',liveTry=0,liveState='off',liveHinted=false;
 const SEND_MS=2000,BEAT_MS=45000,STALE_MS=100000;   // few messages = stays inside the free daily limit
 const shareT=()=>(Date.now()/1000)%100000;          // same clock on every phone, so swings and seesaws move together
