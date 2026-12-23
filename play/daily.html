@@ -109,7 +109,7 @@ const saveC=()=>{try{localStorage.setItem(CSAVE,JSON.stringify(C))}catch(e){}};
 if(!C.gid){C.gid=String(1000+Math.floor(Math.random()*9000));saveC()}
 let MEU=null;try{MEU=JSON.parse(localStorage.getItem('mc_user')||'null')}catch(e){}
 const slugName=n=>String(n||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g,'').slice(0,12);
-const SIGNED=!!(MEU&&MEU.uid),MYID=SIGNED?(slugName(MEU.name)||'jasoos')+'_'+(hash(MEU.uid)%9000+1000):'guest_'+C.gid,myName=()=>C.igOk||MYID;
+const SIGNED=!!(MEU&&MEU.uid),MYID=SIGNED?(slugName(MEU.name)||('d'+hash('p:'+MEU.uid).toString(36).slice(0,7)))+'_'+(hash(MEU.uid)%9000+1000):'guest_'+C.gid,myName=()=>C.igOk||MYID;
 const addCoins=n=>{const S=readS();S.coins=(S.coins||0)+n;try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}$('coins').textContent='🪙 '+S.coins};
 $('coins').textContent='🪙 '+(readS().coins||0);
 const LANGS=['hi','en','mr','bn','gu','ur','ta','te','kn','ml'],L=LANGS.includes(readS().lang)?readS().lang:'en';
