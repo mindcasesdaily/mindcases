@@ -648,7 +648,7 @@ async function cloudPush(){
     await DB.setDocument({reference:`players/${USER.uid}`,data:{save:JSON.stringify(keep),updated:Date.now(),name:USER.displayName||"",email:USER.email||"",alerts:!!S.alerts},merge:false})}catch(e){}
   cloudBusy=false;
 }
-async function afterSignIn(r,alerts,method){USER=r&&r.user;if(!USER)throw 0;shareUser();S.alerts=alerts;save();SIGNING=true;closeSheet();track("login",{method});
+async function afterSignIn(r,alerts,method){try{localStorage.removeItem("mc_out")}catch(e){}USER=r&&r.user;if(!USER)throw 0;shareUser();S.alerts=alerts;save();SIGNING=true;closeSheet();track("login",{method});
     await cloudLoad();toast(T("synced"));SIGNING=false;home();if(GATE_ID){const g=GATE_ID;GATE_ID=null;go(g)}else if(FROM_CITY&&!cur)setTimeout(toCity,1200)}
 /* Browser sign-in: used when the phone's own Google sign-in fails */
 function webSignIn(alerts){const st=Array.from(crypto.getRandomValues(new Uint8Array(18)),b=>"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"[b%62]).join("");
@@ -663,10 +663,11 @@ if(P.App){P.App.addListener("appUrlOpen",e=>webSignInReturn(e&&e.url));P.App.get
 {const hu=localStorage.getItem("mc_websign_url");if(hu){localStorage.removeItem("mc_websign_url");SIGNING=true;setTimeout(()=>webSignInReturn(hu),300)}}
 async function signIn(alerts){
   if(!AUTH)return toast(T("proAppOnly"));
+  if(AUTH.signInWithPlayGames){try{const r=await AUTH.signInWithPlayGames();if(r&&r.user){await afterSignIn(r,alerts,"playgames");return}}catch(e){console.log("playgames:",e&&(e.code||e.message))}}
   try{const r=await AUTH.signInWithGoogle();await afterSignIn(r,alerts,"google")}
   catch(e){SIGNING=false;if(!(e&&e.code==="SIGN_IN_CANCELED")&&!USER){webSignIn(alerts);return}const why=String(e&&(e.code||e.message)||e||"").replace(/\s+/g," ").slice(0,90);console.log("signIn failed:",why);toast(T("signFail")+(why&&why!=="0"?" ("+why+")":""),7000)}
 }
-async function signOut(){try{await cloudPush();await AUTH.signOut()}catch(e){}USER=null;shareUser();showSettings();toast(T("signOut")+" ✓")}
+async function signOut(){try{await cloudPush();await AUTH.signOut()}catch(e){}try{localStorage.setItem("mc_out","1")}catch(e){}USER=null;shareUser();showSettings();toast(T("signOut")+" ✓")}
 async function deleteAccount(){
   if(!USER)return;const uid=USER.uid;
   try{await DB.deleteDocument({reference:`players/${uid}`})}catch(e){}
@@ -677,6 +678,7 @@ async function deleteAccount(){
 async function cloudInit(){
   if(!AUTH)return;
   try{const r=await AUTH.getCurrentUser();USER=r&&r.user;shareUser();if(USER)cloudLoad()}catch(e){}
+  if(!USER&&AUTH.signInWithPlayGames&&!localStorage.getItem("mc_out")){try{const r=await AUTH.signInWithPlayGames();if(r&&r.user){USER=r.user;shareUser();cloudLoad();track("login",{method:"playgames_auto"})}}catch(e){console.log("auto playgames:",e&&(e.code||e.message))}}   // silent Play Games sign-in, no button needed
   AUTH_OK=true;if(!cur)home();
   else if(gated(cur)){const g=cur;cur=null;stopVoice();history.replaceState(null,"",location.pathname+location.search);home();showGate(g)}   // case page opened before sign-in status was known
   try{AUTH.addListener("authStateChange",ch=>{USER=ch&&ch.user||null})}catch(e){}
