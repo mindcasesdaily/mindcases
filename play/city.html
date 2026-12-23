@@ -809,6 +809,7 @@ function addEmerg(kind,hx,hz){const g=emergVeh(kind),i=ROADS.indexOf(near(ROADS,
 function callEmerg(k){const v=VEH.find(o=>o.emerg===k);if(!v)return;if(v.on>0){toast(t('emBusy',{n:Math.ceil(v.on)}));return}v.on=35;v.next=90;hideCard();toast(t(k==='amb'?'ambGo':'fireGo'),4500)}
 const SIREN={t:0,hi:0};
 /* ================= 🚨 EMERGENCY MISSIONS: up to 3 a day; reach the spot (or send the right vehicle) in time, then answer a clue ================= */
+const MISSIONS_ON=false; /* emergency popups paused until players learn the game; set true to bring back */
 const MIS_TIME=30,MIS_DAY=3;let MIS=null,MISNEXT=40;
 const MIS_Q={fire:[0,1,2],amb:[0,1,2]};
 function misSpots(){const out=[];for(let i=0;i<N;i++)for(let j=0;j<N;j++)for(const a of [-1,1])for(const b of [-1,1]){const x=bc(i)+a*9.4,z=bc(j)+b*9.4;if(freeAt(x,z))out.push([x,z])}return out}
@@ -836,7 +837,7 @@ function misDone(by){const m=MIS;scene.remove(m.g);MIS=null;$('mis').style.displ
     const x=document.createElement('button');x.className='go';x.style.cssText='width:100%;margin-top:10px';x.textContent='👍';x.onclick=closeOv;$('mqO').appendChild(x);sfx(ok?1300:300)};$('mqO').appendChild(b)});
   $('ovMis').classList.add('on')}
 function misFrame(dt){
-  if(!MIS){if(inRoom||FUN||dist>OVER||document.hidden)return;if((C.misD===DAY?C.misN||0:0)>=MIS_DAY)return;MISNEXT-=dt;if(MISNEXT<=0)misStart();return}
+  if(!MIS){if(!MISSIONS_ON||inRoom||FUN||dist>OVER||document.hidden)return;if((C.misD===DAY?C.misN||0:0)>=MIS_DAY)return;MISNEXT-=dt;if(MISNEXT<=0)misStart();return}
   MIS.t-=dt;const T2=performance.now()/1000;
   MIS.g.children.forEach(o=>{if(o.isSprite&&o.userData.k!==undefined){const u=(T2*.5+o.userData.k/6)%1;o.position.set(Math.sin(o.userData.k)*.4,1.4+u*5,0);o.scale.setScalar(1+u*2.5);o.material.opacity=.5*(1-u)}
     else if(o.geometry&&o.geometry.type==='ConeGeometry')o.scale.y=.8+Math.sin(T2*12+o.position.x*9)*.25});
