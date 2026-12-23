@@ -370,7 +370,7 @@ const A=$("voice");let playing=null;
 function stopVoice(){A.pause();playing=null;document.querySelectorAll(".listen.on").forEach(b=>{b.classList.remove("on");b.textContent=b.dataset.label})}
 function playVoice(b,file){
   if(playing===file){stopVoice();return}
-  stopVoice();A.src=`${base(meta(cur))}audio/${L.code}/${file}.mp3`;playing=file;b.classList.add("on");b.textContent=T("stop");
+  stopVoice();{const m=meta(cur);A.src=`${m&&m.remote?base(m):"https://mindcasesdaily.github.io/mindcases/play/"}audio/${L.code}/${file}.mp3`};playing=file;b.classList.add("on");b.textContent=T("stop");
   A.play().catch(()=>{stopVoice();toast(T("noAudio"))});
 }
 A.addEventListener("ended",stopVoice);
