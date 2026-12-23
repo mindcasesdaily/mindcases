@@ -93,6 +93,7 @@ h1{font-family:"Rozha One",serif;font-weight:400;color:#ffd678;font-size:26px;ma
   <div class="tabs"><button id="tbT" class="on"></button><button id="tbY"></button></div>
   <div class="stats" id="lbStats"></div><div id="lbList"></div></div></div>
 <div class="ov" id="ccOv"><div class="box"><h2 id="ccT"></h2><div class="cgrid" id="ccList"></div></div></div>
+<script src="ads.js"></script>
 <script type="importmap">{"imports":{"https://mindcasesdaily.github.io/mindcases/play/three.module.min.js":"./three.module.min.js"}}</script>
 <script type="module">
 const $=id=>document.getElementById(id);
@@ -107,6 +108,7 @@ const readS=()=>{try{return JSON.parse(localStorage.getItem(SAVE))||{}}catch(e){
 let C={};try{C=JSON.parse(localStorage.getItem(CSAVE))||{}}catch(e){}
 try{const k=localStorage.getItem("mc_cc");if(k&&!C.cc)C.cc=k;else if(C.cc&&!k)localStorage.setItem("mc_cc",C.cc)}catch(e){}   // the chosen country never gets lost
 const MAXP=3,playsUsed=()=>C.dcPlays&&C.dcPlays.d===DAY?C.dcPlays.n:0;
+const EXTRA_MAX=2,extraP=()=>C.dcExtra&&C.dcExtra.d===DAY?C.dcExtra.n:0,maxP=()=>MAXP+extraP(),canExtra=()=>!!(window.MCAds&&window.MCAds.has)&&extraP()<EXTRA_MAX;   // after 3 free plays: watch an ad for +1 play, twice a day
 const saveC=()=>{try{localStorage.setItem(CSAVE,JSON.stringify(C))}catch(e){}};
 if(!C.gid){C.gid=String(1000+Math.floor(Math.random()*9000));saveC()}
 let MEU=null;try{MEU=JSON.parse(localStorage.getItem('mc_user')||'null')}catch(e){}
@@ -152,7 +154,7 @@ function paintHome(){$('back').textContent=t('city');$('ccB').textContent=flag(C
   const ch=[];ch.push(CH.night?t('night'):t('clear'));if(CH.rain)ch.push(t('rain'));if(CH.fog)ch.push(t('fog'));if(CH.wind)ch.push(t('wind'));if(CH.traffic>=2)ch.push(t('traffic'));if(CH.wet)ch.push(t('wet'));if(CH.gaps==='wide')ch.push(t('wide'));
   $('chips').innerHTML='';for(const c of ch){const s=document.createElement('span');s.className='chip';s.textContent=c;$('chips').appendChild(s)}
   $('ruleT').textContent='🎯 '+t('chal')+': '+t(RULES[CH.game][CH.rule]||'rClean');$('howT').textContent=t(HOW[CH.game]);
-  const lf=MAXP-playsUsed();$('play').textContent=lf>0?t('play'):'🔒 '+t('noLeftB');$('play').disabled=lf<=0;$('play').style.opacity=lf>0?1:.55;$('leftT').textContent=lf>0?t('leftN',{n:lf}):t('noLeft');const cn=(CC.find(x=>x[0]===(C.cc||guessCC()))||['','?'])[1];$('ccLine').textContent=t('playFor',{f:flag(C.cc||guessCC()),c:cn});$('lbB').textContent=t('lb');$('nextT').textContent='⏰ '+t('next');
+  const lf=maxP()-playsUsed(),ex=lf<=0&&canExtra();$('play').textContent=lf>0?t('play'):ex?t('adPlay'):'🔒 '+t('noLeftB');$('play').disabled=lf<=0&&!ex;$('play').style.opacity=(lf>0||ex)?1:.55;$('leftT').textContent=lf>0?t('leftN',{n:lf}):t('noLeft');const cn=(CC.find(x=>x[0]===(C.cc||guessCC()))||['','?'])[1];$('ccLine').textContent=t('playFor',{f:flag(C.cc||guessCC()),c:cn});$('lbB').textContent=t('lb');$('nextT').textContent='⏰ '+t('next');
   const b=C.dcBest&&C.dcBest.d===DAY?C.dcBest.s:null;$('bestT').textContent=b===null?t('notYet'):t('best',{s:b})}
 paintHome();
 async function stats(){try{const [a,y]=await Promise.all([fetch(LIVE+'/top?day=today').then(r=>r.json()),fetch(LIVE+'/top?day=yesterday').then(r=>r.json())]);
@@ -165,7 +167,8 @@ $('ccB').onclick=$('ccLine').onclick=()=>showCC(()=>{paintHome()});
 let GAME=null,RUN=null,t0=0,PID=0;
 async function loadGame(g){if(GAME&&GAME.k===g)return GAME.f;const urls=TEST?['./games/'+g+'.js']:[GH+'play/games/'+g+'.js?d='+DAY,'./games/'+g+'.js'];
   for(const u of urls){try{const m=await import(u);GAME={k:g,f:m.default};return m.default}catch(e){}}throw new Error('game')}
-async function play(){if(!C.cc){showCC(play);return}if(playsUsed()>=MAXP){$('res').classList.remove('on');$('game').classList.remove('on');$('home').classList.add('on');paintHome();return}C.dcPlays={d:DAY,n:playsUsed()+1};saveC();const my=++PID;if(RUN){RUN.stop();RUN=null}
+let adBusy=false;
+async function play(){if(!C.cc){showCC(play);return}if(playsUsed()>=maxP()&&canExtra()){if(adBusy)return;adBusy=true;let ok=false;try{ok=await window.MCAds.reward(()=>{C.dcExtra={d:DAY,n:extraP()+1};saveC()},m=>{const e=$('leftT');if(e)e.textContent=m})}finally{adBusy=false}if(!ok){paintHome();const e=$('leftT');if(e)e.textContent=window.MCAds.tx('fail');return}}if(playsUsed()>=maxP()){$('res').classList.remove('on');$('game').classList.remove('on');$('home').classList.add('on');paintHome();return}C.dcPlays={d:DAY,n:playsUsed()+1};saveC();const my=++PID;if(RUN){RUN.stop();RUN=null}
   const f=await loadGame(CH.game);$('home').classList.remove('on');$('res').classList.remove('on');$('game').classList.add('on');
   const cd=$('cd');cd.style.display='flex';for(const n of ['3','2','1']){cd.textContent=n;await new Promise(r=>setTimeout(r,650));if(my!==PID)return}cd.style.display='none';if(RUN){RUN.stop();RUN=null}
   {const o=$('cv'),n=o.cloneNode();o.replaceWith(n)}
@@ -175,11 +178,12 @@ $('quit').onclick=()=>{PID++;$('cd').style.display='none';RUN&&RUN.stop();RUN=nu
 async function onEnd(r){RUN&&RUN.stop();RUN=null;$('game').classList.remove('on');$('res').classList.add('on');
   $('whyT').textContent=t(r.reason);$('scoreL').textContent=t('total')+' / 1000';$('partsT').innerHTML='';
   for(const [k,v] of r.parts){const d=document.createElement('div');d.innerHTML='<span></span><b></b>';d.children[0].textContent=t(k);d.children[1].textContent=v;$('partsT').appendChild(d)}
-  $('ruleOkT').textContent=r.rule?t('ruleDone'):'';{const lf=MAXP-playsUsed();$('again').textContent=lf>0?t('again')+' ('+t('leftN',{n:lf})+')':'🔒 '+t('noLeftB');$('again').disabled=lf<=0;$('again').style.opacity=lf>0?1:.55}$('lbB2').textContent=t('lb');$('back2').textContent=t('city');
+  $('ruleOkT').textContent=r.rule?t('ruleDone'):'';{const lf=maxP()-playsUsed(),ex=lf<=0&&canExtra();$('again').textContent=lf>0?t('again')+' ('+t('leftN',{n:lf})+')':ex?t('adPlay'):'🔒 '+t('noLeftB');$('again').disabled=lf<=0&&!ex;$('again').style.opacity=(lf>0||ex)?1:.55}$('lbB2').textContent=t('lb');$('back2').textContent=t('city');
   let s=0;const sc=$('scoreT'),tick=()=>{s=Math.min(r.score,s+Math.max(7,r.score/40|0));sc.textContent=s;if(s<r.score)requestAnimationFrame(tick)};tick();
   if(!C.dcBest||C.dcBest.d!==DAY||r.score>C.dcBest.s){C.dcBest={d:DAY,s:r.score}}
   $('coinT').textContent='';if(C.dcCoin!==DAY){C.dcCoin=DAY;const c=Math.max(2,Math.min(20,Math.round(r.score/50)));addCoins(c);$('coinT').textContent=t('coinsT',{c})}
   saveC();paintHome();
+  if(playsUsed()>1)setTimeout(()=>{try{window.MCAds&&window.MCAds.inter()}catch(e){}},2200);   // full-screen ad after the 2nd+ game of the day (max once per 3 min, never Pro)
   $('signT').textContent=SIGNED?'':t('signLb');$('rankT').textContent='';
   try{const q=await fetch(LIVE+'/score?day='+DAY,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({s:r.score,ms:r.ms,ok:!!r.ok,cc:C.cc||guessCC(),uid:SIGNED?MEU.uid:'',n:MYID,g:C.gid})}).then(x=>x.json());
     if(q&&q.rank)$('rankT').textContent='🌍 '+t('rankT',{r:q.rank})}catch(e){$('rankT').textContent=t('noNet')}

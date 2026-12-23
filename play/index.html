@@ -206,12 +206,12 @@ details.past{margin:0 0 18px}details.past summary{cursor:pointer;color:var(--gol
 const REMOTE="https://mindcasesdaily.github.io/mindcases/cases";                 // e.g. "https://mindcasesdaily.github.io/cases" — new cases are downloaded from here (empty = only built-in cases)
 const PRIVACY_URL="https://mindcasesdaily.github.io/mindcases/privacy.html";            // your privacy policy page
 const APP_VER="1.0.0";
-const TRIAL=true;                // true only if the Play Console base plan has a 3-day free-trial offer
-/* Google's public TEST ad units. Replace with your own AdMob ids and set testing:false before release. */
-const IDS={banner:"ca-app-pub-3940256099942544/6300978111",inter:"ca-app-pub-3940256099942544/1033173712",reward:"ca-app-pub-3940256099942544/5224354917",testing:true};
-/* Google Play products: subscription "mindcases_pro" (base plans "monthly" ₹199, "yearly" ₹999); one-time "pack_murder" ₹99. */
-const PRO={id:"mindcases_pro",plans:{monthly:"₹199",yearly:"₹999"}};
-const PACKS={murder:{id:"pack_murder",price:"₹99",emoji:"🩸"}};
+const TRIAL=false;               // true only if the Play Console base plan has a 3-day free-trial offer (none yet)
+/* Mind Cases AdMob units (also in ads.js). testing=true makes the plugin show Google test ads instead. */
+const IDS={banner:"ca-app-pub-5697535841849939/6826745601",inter:"ca-app-pub-5697535841849939/3054508205",reward:"ca-app-pub-5697535841849939/5322092243",testing:(()=>{try{return localStorage.getItem("mc_ads_live")!=="1"}catch(e){return true}})()};   // real AdMob units; Google TEST ads until cases/config.json says "adsLive": true
+/* Google Play products: subscription "mindcases_pro" (base plans "monthly" ₹200, "yearly" ₹1,000); one-time "pack_murder" ₹99. */
+const PRO={id:"mindcases_pro",plans:{monthly:"₹200",yearly:"₹1,000"}};   // same as Play Console (Google rounds Indian prices)
+const PACKS={murder:{id:"pack_murder",price:"₹100",emoji:"🩸"}};
 
 const LANGS=[["en","English"],["hi","हिन्दी"],["mr","मराठी"],["bn","বাংলা"],["gu","ગુજરાતી"],["ta","தமிழ்"],["te","తెలుగు"],["kn","ಕನ್ನಡ"],["ml","മലയാളം"],["ur","اردو"]];
 const RANKS=[0,3,6,10,15,20,28];                       // solved cases needed for each rank (names: r0..r6)
