@@ -120,14 +120,15 @@ const DAY0=19*3600000-19800000,dayKey=(o=0)=>new Date(Date.now()-DAY0+o*86400000
 const DAY=dayKey(0),NUM=Math.round((Date.parse(DAY)-Date.parse('2026-12-22'))/86400000)+1;
 const SCHED=await getJ(TEST?['../cases/daily.json']:[GH+'cases/daily.json','../cases/daily.json'])||{};
 const CITIES=['Mumbai','Delhi','Kolkata','Chennai','Bengaluru','Pune','Hyderabad','Jaipur','Lucknow','Ahmedabad','Varanasi','Goa','Indore','Nagpur','Surat','Kochi'];
-function autoDay(n){const r=mulberry(hash('mc'+n));const game=['chase','drone','roof'][(n-1)%3];const c={game,city:CITIES[(r()*CITIES.length)|0],seed:(r()*1e9)|0,night:r()<.5};
+function autoDay(n){const r=mulberry(hash('mc'+n));const game=['land','chase','drone','roof'][(n-1)%4];const c={game,city:CITIES[(r()*CITIES.length)|0],seed:(r()*1e9)|0,night:r()<.5};
+  if(game==='land'){c.wind=r()<.55?[Math.round((r()-.5)*90),0]:null;c.fog=r()<.2;c.rule=['center','soft','zone'][(r()*3)|0]}
   if(game==='chase'){c.rain=r()<.4;c.traffic=r()<.4?2:1;c.rule=['clean','fast','nitro'][(r()*3)|0]}
   if(game==='drone'){c.fog=r()<.35;c.wind=r()<.5?[Math.round((r()-.5)*70),Math.round((r()-.5)*70)]:null;c.rule=['green','photos','nolost'][(r()*3)|0]}
   if(game==='roof'){c.wet=r()<.45;c.gaps=r()<.35?'wide':'';c.wind=r()<.3?1:0;c.rule=['nofall','fast','coins'][(r()*3)|0]}
   return c}
 const CH=Object.assign(autoDay(NUM),(SCHED.days&&SCHED.days[DAY])||{});
-const RULES={chase:{clean:'rClean',fast:'rFast',nitro:'rNitro'},drone:{green:'rGreen',photos:'rPhotos',nolost:'rNoLost'},roof:{nofall:'rNoFall',fast:'rRoofFast',coins:'rCoins'}};
-const HOW={chase:'howChase',drone:'howDrone',roof:'howRoof'};
+const RULES={land:{center:'rCenter',soft:'rSoft',zone:'rZone'},chase:{clean:'rClean',fast:'rFast',nitro:'rNitro'},drone:{green:'rGreen',photos:'rPhotos',nolost:'rNoLost'},roof:{nofall:'rNoFall',fast:'rRoofFast',coins:'rCoins'}};
+const HOW={land:'howLand',chase:'howChase',drone:'howDrone',roof:'howRoof'};
 /* countries */
 const CC=[['IN','India'],['PK','Pakistan'],['BD','Bangladesh'],['NP','Nepal'],['LK','Sri Lanka'],['AE','UAE'],['SA','Saudi Arabia'],['QA','Qatar'],['KW','Kuwait'],['OM','Oman'],['BH','Bahrain'],['US','USA'],['GB','UK'],['CA','Canada'],['AU','Australia'],['NZ','New Zealand'],['SG','Singapore'],['MY','Malaysia'],['ID','Indonesia'],['PH','Philippines'],['TH','Thailand'],['JP','Japan'],['KR','South Korea'],['CN','China'],['DE','Germany'],['FR','France'],['IT','Italy'],['ES','Spain'],['NL','Netherlands'],['IE','Ireland'],['ZA','South Africa'],['NG','Nigeria'],['KE','Kenya'],['EG','Egypt'],['MU','Mauritius'],['FJ','Fiji'],['TT','Trinidad & Tobago'],['GY','Guyana'],['RU','Russia'],['TR','Turkey'],['BR','Brazil'],['MX','Mexico'],['AF','Afghanistan'],['MV','Maldives'],['BT','Bhutan'],['MM','Myanmar'],['IR','Iran'],['IQ','Iraq'],['IL','Israel'],['SE','Sweden']];
 const flag=cc=>String.fromCodePoint(...[...cc].map(c=>127397+c.charCodeAt(0)));
@@ -153,15 +154,16 @@ stats();
 $('back').onclick=$('back2').onclick=()=>{location.href='city.html'};
 $('ccB').onclick=()=>showCC();
 /* play */
-let GAME=null,RUN=null,t0=0;
+let GAME=null,RUN=null,t0=0,PID=0;
 async function loadGame(g){if(GAME&&GAME.k===g)return GAME.f;const urls=TEST?['./games/'+g+'.js']:[GH+'play/games/'+g+'.js?d='+DAY,'./games/'+g+'.js'];
   for(const u of urls){try{const m=await import(u);GAME={k:g,f:m.default};return m.default}catch(e){}}throw new Error('game')}
-async function play(){if(!C.cc){showCC(play);return}
+async function play(){if(!C.cc){showCC(play);return}const my=++PID;if(RUN){RUN.stop();RUN=null}
   const f=await loadGame(CH.game);$('home').classList.remove('on');$('res').classList.remove('on');$('game').classList.add('on');
-  const cd=$('cd');cd.style.display='flex';for(const n of ['3','2','1']){cd.textContent=n;await new Promise(r=>setTimeout(r,650))}cd.style.display='none';
+  const cd=$('cd');cd.style.display='flex';for(const n of ['3','2','1']){cd.textContent=n;await new Promise(r=>setTimeout(r,650));if(my!==PID)return}cd.style.display='none';if(RUN){RUN.stop();RUN=null}
+  {const o=$('cv'),n=o.cloneNode();o.replaceWith(n)}
   RUN=f({canvas:$('cv'),cfg:CH,rnd:mulberry(CH.seed||NUM),end:onEnd})}
 $('play').onclick=play;$('again').onclick=play;
-$('quit').onclick=()=>{RUN&&RUN.stop();RUN=null;$('game').classList.remove('on');$('home').classList.add('on')};
+$('quit').onclick=()=>{PID++;$('cd').style.display='none';RUN&&RUN.stop();RUN=null;$('game').classList.remove('on');$('home').classList.add('on')};
 async function onEnd(r){RUN&&RUN.stop();RUN=null;$('game').classList.remove('on');$('res').classList.add('on');
   $('whyT').textContent=t(r.reason);$('scoreL').textContent=t('total')+' / 1000';$('partsT').innerHTML='';
   for(const [k,v] of r.parts){const d=document.createElement('div');d.innerHTML='<span></span><b></b>';d.children[0].textContent=t(k);d.children[1].textContent=v;$('partsT').appendChild(d)}

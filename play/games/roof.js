@@ -1,70 +1,75 @@
-// Mind Cases · Daily Challenge · Rooftop Run (original game). Tap to jump, hold to jump higher, catch the thief.
-export default function start(o){
-  const {canvas:cv,cfg,rnd,end}=o,g=cv.getContext('2d');
-  let W=0,H=0,GY=0;function rs(){const d=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);GY=H*.62}rs();addEventListener('resize',rs);
-  const night=cfg.night!==false,wet=!!cfg.wet,head=cfg.wind?40:0,rule=cfg.rule||'nofall',wide=cfg.gaps==='wide';
-  const L=9000,GRAV=2300,JV=-800;
-  // level: rooftops with gaps, boxes and coins (same for everyone: comes from the daily seed)
-  const roofs=[],boxes=[],coins=[];let x=-400;
-  while(x<L+900){const w=x<0?900:260+rnd()*420,h=(rnd()-.5)*110,isWet=wet&&rnd()<.45;roofs.push({x,w,h,wet:isWet,c:['#3a3346','#2e3a4a','#463a33','#33463d'][rnd()*4|0]});
-    if(x>300&&w>330&&rnd()<.75)boxes.push({x:x+w*(.35+rnd()*.3),w:34+rnd()*20,h:30+rnd()*26,k:rnd()<.5?'tank':'ac'});
-    if(x>200)for(let k=0;k<(rnd()<.5?1:2);k++)coins.push({x:x+40+rnd()*(w-80),y:-70-rnd()*60,got:0,h});
-    x+=w+(x<0?0:(wide?120:85)+rnd()*(wide?90:75))}
-  const roofAt=px=>roofs.find(r=>px>=r.x&&px<=r.x+r.w);
-  const topY=r=>GY+r.h;
-  let p={x:60,y:GY,vy:0,on:true,vx:300,hold:0,pressed:false,stum:0},t=0,falls=0,stumbles=0,coinsGot=0,done=false,freeze=0,lastSafe=60;
-  const th={x:1100,y:GY,vy:0};
-  const press=()=>{p.pressed=true;if(p.on&&freeze<=0){p.vy=JV;p.on=false;p.hold=0}};
-  const release=()=>{p.pressed=false};
-  const pd=e=>{e.preventDefault();press()};cv.addEventListener('pointerdown',pd);addEventListener('pointerup',release);addEventListener('pointercancel',release);
-  const kd=e=>{if(e.key===' '||e.key==='ArrowUp'){if(!p.pressed)press()}},ku=e=>{if(e.key===' '||e.key==='ArrowUp')release()};addEventListener('keydown',kd);addEventListener('keyup',ku);
-  const stars=[];for(let i=0;i<70;i++)stars.push([rnd(),rnd()*.5,rnd()]);
-  const sky=[];for(let i=0;i<40;i++)sky.push([i*140+rnd()*60,90+rnd()*160,60+rnd()*70]);
-  let last=performance.now(),raf=0;
-  function step(now){raf=requestAnimationFrame(step);const dt=Math.min(.04,(now-last)/1000);last=now;if(done)return;t+=dt;
-    if(freeze>0){freeze-=dt;draw();return}
-    // player
-    const r=roofAt(p.x);let base=330-head;if(p.stum>0){p.stum-=dt;base=140}if(r&&r.wet&&p.on)base+=70;
-    p.vx+=(base-p.vx)*Math.min(1,dt*2.5);p.x+=p.vx*dt;
-    const gr=p.pressed&&p.vy<0&&p.hold<.24?GRAV*.42:GRAV;if(p.pressed)p.hold+=dt;p.vy+=gr*dt;p.y+=p.vy*dt;
-    const r2=roofAt(p.x);
-    if(r2&&p.vy>=0&&p.y>=topY(r2)&&p.y-p.vy*dt<=topY(r2)+18){p.y=topY(r2);p.vy=0;p.on=true;lastSafe=r2.x+40}
-    else if(!r2||p.y<topY(r2)-2)p.on=false;
-    if(r2&&p.on&&p.y>topY(r2))p.y=topY(r2);
-    // walls: running into a taller roof edge
-    if(r2&&!p.on&&p.y>topY(r2)+18&&p.y<topY(r2)+120&&p.x-r2.x<20){p.x=r2.x-2;p.vx=60}
-    if(p.y>H+80){falls++;freeze=1.1;p.x=lastSafe;const rs2=roofAt(lastSafe);p.y=rs2?topY(rs2):GY;p.vy=0;p.on=true;navigator.vibrate&&navigator.vibrate(90)}
-    for(const b of boxes){if(!b.hit&&p.x>b.x-12&&p.x<b.x+b.w&&p.y>topY(roofAt(b.x))-b.h+6){b.hit=1;p.stum=.55;stumbles++;navigator.vibrate&&navigator.vibrate(40)}}
-    for(const c of coins){if(!c.got&&Math.abs(p.x-c.x)<26&&Math.abs((p.y-34)-(GY+c.h+c.y))<34){c.got=1;coinsGot++}}
-    // thief: steady runner that hops every gap
-    const tv=285+Math.sin(t*.9)*15;th.x+=tv*dt;const tr=roofAt(th.x),tn=roofAt(th.x+70);
-    if(tr&&th.y>=topY(tr)-1&&!tn){th.vy=-760}th.vy+=GRAV*dt;th.y+=th.vy*dt;const tr2=roofAt(th.x);if(tr2&&th.y>=topY(tr2)&&th.vy>=0){th.y=topY(tr2);th.vy=0}if(!tr2&&th.y>GY+70){const nx=roofs.find(r=>r.x>th.x);if(nx){th.x=nx.x+4;th.y=topY(nx);th.vy=0}}
-    if(p.x>=th.x-24&&Math.abs(p.y-th.y)<70)finish(true);else if(th.x>=L)finish(false);
-    draw()}
-  function man(x,y,col,run,hat){const k=Math.sin(run)*10;g.strokeStyle=col;g.lineWidth=6;g.lineCap='round';g.beginPath();g.moveTo(x,y-26);g.lineTo(x-k*.6,y-2);g.moveTo(x,y-26);g.lineTo(x+k*.6,y-2);g.moveTo(x,y-26);g.lineTo(x+2,y-50);g.moveTo(x+1,y-44);g.lineTo(x+k,y-30);g.moveTo(x+1,y-44);g.lineTo(x-k,y-32);g.stroke();
-    g.fillStyle='#e8b98a';g.beginPath();g.arc(x+3,y-58,8,0,7);g.fill();if(hat){g.fillStyle=hat;g.fillRect(x-7,y-68,20,5);g.fillRect(x-3,y-75,12,8)}}
-  function draw(){const cam=p.x-W*.28;
-    const sk=g.createLinearGradient(0,0,0,H);sk.addColorStop(0,night?'#0b0f2e':'#7ab8e8');sk.addColorStop(1,night?'#3a2a4a':'#f3d9a8');g.fillStyle=sk;g.fillRect(0,0,W,H);
-    if(night){g.fillStyle='#fff';for(const s of stars)g.fillRect(s[0]*W,s[1]*H,s[2]*2,s[2]*2);g.fillStyle='#f5e9c0';g.beginPath();g.arc(W*.8,H*.15,26,0,7);g.fill()}
-    g.fillStyle=night?'#1a1830':'#8aa0b8';for(const s of sky){const xx=((s[0]-cam*.3)%(40*140)+40*140)%(40*140)-200;g.fillRect(xx,GY-s[1]+40,s[2],H);if(night){g.fillStyle='rgba(255,210,120,.35)';for(let k=0;k<4;k++)g.fillRect(xx+10+(k%2)*24,GY-s[1]+60+k*22,8,10);g.fillStyle='#1a1830'}}
-    for(const r of roofs){const sx=r.x-cam;if(sx>W||sx+r.w<0)continue;const y=topY(r);g.fillStyle=r.c;g.fillRect(sx,y,r.w,H-y);g.fillStyle=r.wet?'#7fb3d9':'#6b6070';g.fillRect(sx,y,r.w,8);
-      g.fillStyle=night?'rgba(255,210,120,.5)':'rgba(40,50,70,.35)';for(let k=20;k<r.w-20;k+=46)for(let m=40;m<H-y;m+=50)g.fillRect(sx+k,y+m,14,18);
-      if(r.wet){g.fillStyle='rgba(180,220,255,.5)';g.fillRect(sx+10,y+2,r.w-20,3)}}
-    for(const b of boxes){const sx=b.x-cam,r=roofAt(b.x);if(!r||sx>W||sx<-80)continue;const y=topY(r);if(b.k==='tank'){g.fillStyle='#2a2a2a';g.fillRect(sx,y-b.h,b.w,b.h);g.fillStyle='#444';g.fillRect(sx-3,y-b.h-5,b.w+6,6)}else{g.fillStyle='#b8bcc4';g.fillRect(sx,y-b.h,b.w,b.h);g.strokeStyle='#777';g.lineWidth=2;g.beginPath();g.arc(sx+b.w/2,y-b.h/2,b.h*.32,0,7);g.stroke()}}
-    g.font='22px serif';g.textAlign='center';for(const c of coins){if(c.got)continue;const sx=c.x-cam;if(sx<-30||sx>W+30)continue;g.fillText('🪙',sx,GY+c.h+c.y-26)}
-    const lx=L-cam;if(lx<W+60){g.fillStyle='#b08040';g.fillRect(lx,GY-120,8,H);g.fillRect(lx+36,GY-120,8,H);for(let k=0;k<12;k++)g.fillRect(lx,GY-110+k*26,44,5);g.font='30px serif';g.fillText('🪜',lx+22,GY-130)}
-    man(th.x-cam,th.y,'#1a1a1a',t*14,'#1a1a1a');g.font='20px serif';g.fillText('🦹',th.x-cam,th.y-84);
-    if(!(freeze>0&&(t*10|0)%2))man(p.x-cam,p.y,'#7a4a2a',p.on?t*16:1,'#c49a3a');
-    // HUD
-    g.fillStyle='rgba(10,14,40,.78)';g.beginPath();g.roundRect(10,10,W-20,44,12);g.fill();
-    const gap=Math.max(0,Math.round((th.x-p.x)/10));g.font='700 18px Mukta,system-ui';g.fillStyle='#ffd678';g.textAlign='left';g.fillText('🦹 '+gap+' m',20,39);
-    g.textAlign='right';g.fillText('🪙'+coinsGot+'  💥'+falls,W-20,39);
-    const bw=W*.3,bx=W/2-bw/2;g.fillStyle='rgba(255,255,255,.15)';g.fillRect(bx,28,bw,8);g.fillStyle='#ffd678';g.fillRect(bx,28,bw*Math.min(1,th.x/L),8);g.font='12px serif';g.textAlign='center';g.fillText('🪜',bx+bw+12,37);
-    if(t<2.5){g.fillStyle='rgba(10,14,40,.7)';g.beginPath();g.roundRect(W/2-120,H*.8-24,240,40,12);g.fill();g.fillStyle='#fff';g.font='700 16px Mukta,system-ui';g.fillText('👆 = ⤴',W/2,H*.8+2)}}
-  function finish(ok){if(done)return;done=true;const ruleOk=ok&&(rule==='nofall'?falls===0:rule==='fast'?t<28:coinsGot>=5);let parts;
-    if(ok)parts=[['pCatch',400],['pTime',Math.round(300*Math.max(0,Math.min(1,(40-t)/16)))],['pClean',Math.max(0,200-70*falls-25*stumbles)],['pRule',ruleOk?100:0]];
-    else parts=[['pDist',Math.round(300*Math.max(0,Math.min(1,p.x/L)))],['pClean',Math.max(0,100-35*falls)]];
-    const score=parts.reduce((a,b)=>a+b[1],0);setTimeout(()=>end({ok,score,reason:ok?'roofOk':'roofEsc',parts,ms:Math.round(t*1000),rule:ruleOk}),500)}
-  raf=requestAnimationFrame(step);
-  return {stop(){done=true;cancelAnimationFrame(raf);removeEventListener('resize',rs);removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('pointerup',release);removeEventListener('pointercancel',release);cv.removeEventListener('pointerdown',pd)}};
+// 🏃 Rooftop Run — 3D. Tap to jump (hold = higher). Leap the rooftops and catch the thief before the ladder.
+import {THREE,view,stars,building,person,hud,pill,mat,winTex} from './g3d.js';
+export default function start({canvas,cfg,rnd,end}){
+  const night=!!cfg.night,wet=!!cfg.wet,V=view(canvas,{night,dusk:!night&&rnd()<.5,far:1400,near:300,fov:60}),{S,cam}=V;
+  if(night){stars(S,600);const moon=new THREE.Mesh(new THREE.SphereGeometry(30,20,14),new THREE.MeshBasicMaterial({color:0xfff6dd,fog:false}));moon.position.set(300,260,-700);S.add(moon)}
+  const L=420,wide=cfg.gaps==='wide';
+  /* roofs along +x. each: [x0,x1,top] */
+  const roofs=[];let x=-20;while(x<L+40){const w=x<10?40:14+rnd()*22,top=roofs.length?Math.max(14,Math.min(34,roofs[roofs.length-1][2]+(rnd()-.5)*5)):22;roofs.push([x,x+w,top]);x+=w+(x<10?3:(wide?4.5+rnd()*3.2:2.8+rnd()*2.6))}
+  const facM=[];for(let i=0;i<6;i++){const t=winTex(night,i).clone();t.needsUpdate=true;t.repeat.set(2,8);facM.push(new THREE.MeshStandardMaterial({map:t,roughness:.85,emissive:night?0xffffff:0,emissiveMap:night?t:null,emissiveIntensity:night?.5:0}))}
+  const roofM=new THREE.MeshStandardMaterial({color:night?0x3a3b42:0x7a756c,roughness:wet?.22:.9,metalness:wet?.35:0});
+  const obst=[],coins=[];
+  roofs.forEach(([a,b,top],i)=>{const w=b-a;const m=new THREE.Mesh(new THREE.BoxGeometry(w,top+60,16),[facM[i%6],facM[i%6],roofM,roofM,facM[(i+2)%6],facM[(i+3)%6]]);m.position.set(a+w/2,(top-60)/2,0);m.castShadow=m.receiveShadow=true;S.add(m);
+    const lip=new THREE.Mesh(new THREE.BoxGeometry(w,.6,.5),mat(0x55555c));lip.position.set(a+w/2,top+.3,7.8);S.add(lip);
+    if(i>0&&w>16&&rnd()<.7&&a<L-20){const ox=a+5+rnd()*(w-10),tank=rnd()<.5;const o=tank?new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,2.2,14),mat(0x1d1f24,{r:.6})):new THREE.Mesh(new THREE.BoxGeometry(2,1.4,1.6),mat(0xb8bcc4,{m:.5,r:.4}));o.position.set(ox,top+(tank?1.1:.7),0);o.castShadow=true;S.add(o);obst.push({x:ox,top,h:tank?2.2:1.4,m:o,hit:false})}
+    if(i%2===0&&a<L-10)for(let k=0;k<3;k++){const c=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.12,16),new THREE.MeshStandardMaterial({color:0xffd24a,emissive:0xffa400,emissiveIntensity:.8,metalness:.7,roughness:.3}));c.rotation.x=Math.PI/2;c.position.set(b+.6+k*1.1,top+3.2,0);S.add(c);coins.push(c)}});
+  /* distant skyline */
+  for(let i=0;i<70;i++){const b=building(20+rnd()*30,20,30+rnd()*80,night,i%6);b.position.set(-100+i*9+rnd()*6,-40,-170-rnd()*160);S.add(b)}
+  const ladder=new THREE.Group();for(let k=0;k<2;k++){const r=new THREE.Mesh(new THREE.BoxGeometry(.15,8,.15),mat(0xd0a040,{m:.6}));r.position.set(0,4,k?.8:-.8);ladder.add(r)}for(let k=0;k<9;k++){const r=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,1.6),mat(0xd0a040,{m:.6}));r.position.set(0,k*.9+.4,0);ladder.add(r)}
+  const lr=roofs.find(r=>r[1]>L)||roofs[roofs.length-1];ladder.position.set(L,lr[2],-2);S.add(ladder);
+  const flag=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.3),new THREE.MeshStandardMaterial({color:0x4fe08a,emissive:0x1f8a3a,side:THREE.DoubleSide}));flag.position.set(L,lr[2]+9,-2);S.add(flag);
+  /* runners */
+  const me=person(0xc8742a,0x3a2a1a);const pl=new THREE.PointLight(0xfff0d0,night?420:90,34,1.4);S.add(pl);me.scale.setScalar(1.3);me.rotation.y=Math.PI/2;S.add(me);
+  const th=person(0x1a1a1a,0);th.scale.setScalar(1.3);th.rotation.y=Math.PI/2;S.add(th);
+  const mask=new THREE.Mesh(new THREE.BoxGeometry(.6,.14,.62),mat(0xc0392b));mask.position.y=2.2;th.add(mask);
+  const roofAt=x=>roofs.find(r=>x>=r[0]&&x<=r[1]);
+  const SP=(wet?10.6:9.8),TSP=(wet?9.3:8.6)+(cfg.wind?.2:0);
+  const st={t:0,x:0,y:22,vy:0,ground:true,hold:0,stum:0,freeze:0,falls:0,stumbles:0,coins:0,lastSafe:0,tx:30,ty:22,tvy:0,over:null,gap0:30,minGap:30};
+  st.y=roofAt(0)[2];st.ty=roofAt(30)[2];
+  /* input */
+  let pressed=false;const press=()=>{pressed=true;if(st.ground&&!st.freeze&&!st.over){st.vy=11.5;st.ground=false;st.hold=.24}},rel=()=>{pressed=false};
+  const pd=e=>{press()},pu=()=>rel(),kd=e=>{if(e.key===' '||e.key==='ArrowUp')press()},ku=e=>{if(e.key===' '||e.key==='ArrowUp')rel()};
+  canvas.addEventListener('pointerdown',pd);addEventListener('pointerup',pu);addEventListener('keydown',kd);addEventListener('keyup',ku);
+  /* HUD */
+  const hd=hud(canvas);hd.innerHTML=`<div style="position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:8px;align-items:center">
+   <span id="rG" style="${pill}">🦹 30 m</span><div style="flex:1;height:12px;border-radius:7px;background:rgba(10,14,40,.6);position:relative"><div id="rB" style="position:absolute;inset:0 auto 0 0;border-radius:7px;background:linear-gradient(90deg,#ffd678,#ff7a3a)"></div><span style="position:absolute;right:-4px;top:-6px">🪜</span></div>
+   <span id="rC" style="${pill}">🪙 0</span><span id="rF" style="${pill}">💥 0</span></div>
+   <div id="rM" style="position:absolute;left:0;right:0;top:26%;text-align:center;font:800 32px 'Rozha One',serif;color:#ffd678;text-shadow:0 3px 14px #000;opacity:0;transition:opacity .3s"></div>
+   <div id="rS" style="position:absolute;left:0;right:0;bottom:calc(100px + env(safe-area-inset-bottom));text-align:center;font-weight:800;font-size:20px;text-shadow:0 2px 8px #000">👆 = ⤴</div>`;
+  const q=id=>hd.querySelector('#'+id);let mT=0;const msg=(s,ms=800)=>{q('rM').textContent=s;q('rM').style.opacity=1;mT=ms/1000};
+  let raf=0,last=performance.now(),done=false,endT=0,shake=0;const cp=new THREE.Vector3(4,30,27);
+  function frame(now){raf=requestAnimationFrame(frame);const dt=Math.min(.04,(now-last)/1000);last=now;
+    if(!st.over){st.t+=dt;
+      if(st.freeze>0){st.freeze-=dt}else{
+        const sp=st.stum>0?SP*.45:SP;st.stum=Math.max(0,st.stum-dt);st.x+=sp*dt;
+        const g=pressed&&st.hold>0?-14:-32;st.hold-=dt;st.vy+=g*dt;st.y+=st.vy*dt;
+        const r=roofAt(st.x);if(r&&st.vy<=0&&st.y<=r[2]&&st.y>r[2]-1.2){st.y=r[2];st.vy=0;if(!st.ground){st.ground=true}st.lastSafe=Math.max(r[0]+1,Math.min(r[1]-1,st.x))}
+        else if(st.ground&&(!r||st.y>r[2]+.05))st.ground=false;
+        if(r&&!st.ground&&st.y<r[2]-1.2&&st.vy<0&&st.x-r[0]<.6){st.x=r[0]-.35}
+        if(st.y<-6){st.falls++;st.freeze=1.1;shake=.5;msg('💥',800);const rr=roofs.filter(q=>q[0]<=st.lastSafe).pop();st.x=st.lastSafe;st.y=rr[2];st.vy=0;st.ground=true;navigator.vibrate?.(150)}
+        for(const o of obst)if(!o.hit&&Math.abs(o.x-st.x)<1&&st.y<o.top+o.h-.2){o.hit=true;st.stumbles++;st.stum=.8;shake=.3;msg('😵',600)}
+        for(const c of coins)if(c.visible&&Math.abs(c.position.x-st.x)<1&&Math.abs(c.position.y-(st.y+1.4))<1.6){c.visible=false;st.coins++}}
+      /* thief: perfect runner, auto-jumps */
+      st.tx+=TSP*dt;const tr=roofAt(st.tx),nr=roofs.find(r=>r[0]>st.tx);
+      if(tr){st.ty+=(tr[2]-st.ty)*Math.min(1,dt*10)}else if(nr){const pr=roofs.filter(r=>r[1]<st.tx).pop();const k=(st.tx-pr[1])/(nr[0]-pr[1]);st.ty=pr[2]+(nr[2]-pr[2])*k+Math.sin(k*Math.PI)*3}
+      const gap=st.tx-st.x;st.minGap=Math.min(st.minGap,gap);
+      if(gap<1.3){st.over='roofOk';msg('🫵 ✋',1800);endT=2}else if(st.tx>=L){st.over='roofEsc';msg('🪜💨',1800);endT=2}
+    }
+    me.position.set(st.x,st.y,0);th.position.set(st.tx,st.ty,0);pl.position.set(st.x+3,st.y+6,7);
+    me.userData.run(st.t*(st.ground?14:0),st.freeze>0?0:1);th.userData.run(st.t*13,st.over==='roofOk'?0:1);
+    if(!st.ground){me.userData.legs[0].rotation.x=-.9;me.userData.legs[1].rotation.x=.6}
+    for(const c of coins)c.rotation.z+=dt*4;flag.rotation.y=Math.sin(now/300)*.3;
+    cp.lerp(new THREE.Vector3(st.x+4.5,st.y+9.5,27),Math.min(1,dt*4));cam.position.copy(cp);if(shake>0){shake-=dt;cam.position.x+=(rnd()-.5)*shake;cam.position.y+=(rnd()-.5)*shake}cam.lookAt(st.x+6.5,st.y+1,0);V.follow(st.x,st.y,0);
+    const gap=Math.max(0,st.tx-st.x);q('rG').textContent='🦹 '+Math.round(gap)+' m';q('rB').style.width=Math.min(100,st.tx/L*100)+'%';q('rC').textContent='🪙 '+st.coins;q('rF').textContent='💥 '+(st.falls+st.stumbles);
+    if(st.t>3)q('rS').style.opacity=0;if(mT>0){mT-=dt;if(mT<=0)q('rM').style.opacity=0}
+    V.render();
+    if(st.over&&!done){endT-=dt;if(endT<=0){done=true;report()}}
+  }
+  function report(){const ms=Math.round(st.t*1000);
+    if(st.over==='roofOk'){const pC=400,pT=Math.round(300*Math.max(0,Math.min(1,(46-st.t)/16))),pK=Math.max(0,200-70*st.falls-25*st.stumbles);
+      const rule=cfg.rule==='fast'?st.t<34:cfg.rule==='coins'?st.coins>=5:st.falls===0;const pR=rule?100:0;
+      end({ok:true,score:pC+pT+pK+pR,reason:'roofOk',parts:[['pCatch',pC],['pTime',pT],['pClean',pK],['pRule',pR]],ms,rule})}
+    else{const pD=Math.round(300*Math.max(0,Math.min(1,(st.gap0-st.minGap)/st.gap0))),pK=Math.max(0,100-30*st.falls);end({ok:false,score:pD+pK,reason:'roofEsc',parts:[['pDist',pD],['pClean',pK]],ms,rule:false})}}
+  raf=requestAnimationFrame(frame);
+  return {stop(){cancelAnimationFrame(raf);canvas.removeEventListener('pointerdown',pd);removeEventListener('pointerup',pu);removeEventListener('keydown',kd);removeEventListener('keyup',ku);hd.remove();V.dispose()}};
 }

@@ -1,83 +1,99 @@
-// Mind Cases · Daily Challenge · Drone Tail (original game). Drag to fly; keep the suspect inside the green ring.
-export default function start(o){
-  const {canvas:cv,cfg,rnd,end}=o,g=cv.getContext('2d');
-  let W=0,H=0;function rs(){const d=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)}rs();addEventListener('resize',rs);
-  const night=!!cfg.night,fog=!!cfg.fog,wind=cfg.wind?[cfg.wind[0]||0,cfg.wind[1]||0]:[0,0],rule=cfg.rule||'green';
-  const B=230,S=74,CELL=B+S,DUR=50,NEAR=95,FAR=235,VIS=fog?270:9999;
-  const h2=(a,b)=>{let h=(a*73856093)^(b*19349663);h=(h^(h>>>13))*1274126177;return ((h^(h>>>16))>>>0)/4294967295};
-  // suspect walks street to street
-  const sus={x:S/2,y:S/2,tx:S/2,ty:S/2,dir:[1,0],v:78,pause:0},dr={x:S/2-150,y:S/2+60,vx:0,vy:0};
-  function nextNode(){const opts=[[1,0],[-1,0],[0,1],[0,-1]].filter(d=>!(d[0]===-sus.dir[0]&&d[1]===-sus.dir[1]));const d=opts[rnd()*opts.length|0];sus.dir=d;sus.tx=sus.x+d[0]*CELL;sus.ty=sus.y+d[1]*CELL;if(rnd()<.25)sus.pause=.6+rnd()*1.2}
-  nextNode();
-  let t=0,green=0,spot=0,lost=0,photos=0,done=false,look=0,warn=0,nextLook=6+rnd()*3,flash=0,touch=null;
-  const meets=[12,25,38].map(x=>x+rnd()*3);let meet=-1,meetT=0,taken={};
-  const btn={x:0,y:0,r:38};
-  const pd=e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;btn.x=W-60;btn.y=H-80;
-    if(Math.hypot(x-btn.x,y-btn.y)<btn.r+8){shoot();return}touch={x,y}};
-  const pm=e=>{if(!touch)return;const r=cv.getBoundingClientRect();touch.x=e.clientX-r.left;touch.y=e.clientY-r.top};
-  const pu=()=>{touch=null};
-  cv.addEventListener('pointerdown',pd);cv.addEventListener('pointermove',pm);addEventListener('pointerup',pu);addEventListener('pointercancel',pu);
-  const keys={};const kd=e=>{keys[e.key]=1;if(e.key===' ')shoot()},ku=e=>{keys[e.key]=0};addEventListener('keydown',kd);addEventListener('keyup',ku);
-  function shoot(){if(meet<0||taken[meet])return;const d=Math.hypot(dr.x-sus.x,dr.y-sus.y);if(d>=NEAR&&d<=FAR){taken[meet]=1;photos++;flash=.35;navigator.vibrate&&navigator.vibrate(30)}}
-  let last=performance.now(),raf=0;
-  function step(now){raf=requestAnimationFrame(step);const dt=Math.min(.05,(now-last)/1000);last=now;if(done)return;t+=dt;flash=Math.max(0,flash-dt);
-    // suspect
-    if(sus.pause>0)sus.pause-=dt;else{const dx=sus.tx-sus.x,dy=sus.ty-sus.y,dd=Math.hypot(dx,dy);if(dd<2){sus.x=sus.tx;sus.y=sus.ty;nextNode()}else{const s=Math.min(dd,sus.v*dt);sus.x+=dx/dd*s;sus.y+=dy/dd*s}}
-    // drone: fly toward the finger (screen centre = drone)
-    let ax=0,ay=0;if(touch){ax=(touch.x-W/2);ay=(touch.y-H/2);const m=Math.hypot(ax,ay)||1,k=Math.min(1,m/120);ax=ax/m*k;ay=ay/m*k}
-    if(keys.ArrowLeft)ax=-1;if(keys.ArrowRight)ax=1;if(keys.ArrowUp)ay=-1;if(keys.ArrowDown)ay=1;
-    dr.vx+=(ax*240-dr.vx)*Math.min(1,dt*3);dr.vy+=(ay*240-dr.vy)*Math.min(1,dt*3);dr.x+=(dr.vx+wind[0])*dt;dr.y+=(dr.vy+wind[1])*dt;
-    // look-back
-    nextLook-=dt;if(nextLook<=0&&warn<=0&&look<=0){warn=1.3}
-    if(warn>0){warn-=dt;if(warn<=0){look=2.1}}if(look>0){look-=dt;if(look<=0)nextLook=5.5+rnd()*3.5}
-    // meetings for photos
-    meet=-1;meets.forEach((m,i)=>{if(t>=m&&t<m+3.2)meet=i});
-    const d=Math.hypot(dr.x-sus.x,dr.y-sus.y),inG=d>=NEAR&&d<=FAR;
-    if(inG&&!(look>0&&d<170))green+=dt;
-    if(d<NEAR)spot+=45*dt;else if(look>0&&d<170)spot+=70*dt;else spot=Math.max(0,spot-12*dt);
-    if(d>FAR)lost+=(d>FAR+80?40:22)*dt;else lost=Math.max(0,lost-15*dt);
-    if(spot>=100)finish(false,'spotted');else if(lost>=100)finish(false,'lost');else if(t>=DUR)finish(true,'tailOk');
-    draw(d,inG)}
-  function draw(d,inG){const cx=dr.x-W/2,cy=dr.y-H/2;
-    g.fillStyle=night?'#1b1f2c':'#55585f';g.fillRect(0,0,W,H);
-    const i0=Math.floor(cx/CELL)-1,i1=Math.floor((cx+W)/CELL)+1,j0=Math.floor(cy/CELL)-1,j1=Math.floor((cy+H)/CELL)+1;
-    for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const x=i*CELL+S-cx,y=j*CELL+S-cy,r=h2(i,j);
-      if(r<.12){g.fillStyle=night?'#163018':'#3e8a46';g.fillRect(x,y,B,B);g.fillStyle=night?'#0f2412':'#2f6f36';for(let k=0;k<6;k++){g.beginPath();g.arc(x+20+h2(i+k,j)*190,y+20+h2(i,j+k)*190,16,0,7);g.fill()}continue}
-      const cols=night?['#2a2f45','#2f2a40','#263240','#33303a']:['#b98d6a','#c7b38a','#9aa3b5','#c28a7a','#a7b59a'];
-      const n=1+(r*3|0);const w=B/n;for(let k=0;k<n;k++){g.fillStyle=cols[(h2(i*7+k,j)*cols.length)|0];g.fillRect(x+k*w+3,y+3,w-6,B-6);g.fillStyle=night?'rgba(255,220,140,.25)':'rgba(255,255,255,.18)';g.fillRect(x+k*w+10,y+12,14,10);
-        g.fillStyle=night?'#3a4a6a':'#6b8ab0';g.beginPath();g.arc(x+k*w+w*.6,y+B*.6,10,0,7);g.fill()}}
-    // zebra crossings at junctions
-    g.fillStyle='rgba(255,255,255,.35)';for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const x=i*CELL-cx,y=j*CELL-cy;for(let k=0;k<5;k++)g.fillRect(x+8+k*12,y-6,6,6)}
-    const sx=sus.x-cx,sy=sus.y-cy;
-    // green ring helper
-    g.lineWidth=FAR-NEAR;g.strokeStyle=look>0?'rgba(255,80,80,.12)':'rgba(80,230,140,.13)';g.beginPath();g.arc(sx,sy,(NEAR+FAR)/2,0,7);g.stroke();
-    g.lineWidth=2;g.strokeStyle=look>0?'rgba(255,90,90,.6)':'rgba(80,230,140,.6)';for(const rr of [NEAR,FAR]){g.beginPath();g.arc(sx,sy,rr,0,7);g.stroke()}
-    // contact person during a photo moment
-    if(meet>=0){g.fillStyle='#e0c050';g.beginPath();g.arc(sx+20,sy-6,9,0,7);g.fill();g.font='22px serif';g.textAlign='center';g.fillText('🤝',sx+10,sy-26)}
-    // suspect (top view)
-    g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(sx+3,sy+4,12,9,0,0,7);g.fill();g.fillStyle='#8a1f2a';g.beginPath();g.ellipse(sx,sy,12,9,0,0,7);g.fill();g.fillStyle='#2a1a14';g.beginPath();g.arc(sx,sy,6,0,7);g.fill();
-    if(warn>0||look>0){g.font=(look>0?34:26)+'px serif';g.textAlign='center';g.fillText('👀',sx,sy-30)}
-    // drone
-    const X=W/2,Y=H/2;g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(X+18,Y+26,22,12,0,0,7);g.fill();
-    g.strokeStyle='#ddd';g.lineWidth=4;g.beginPath();g.moveTo(X-16,Y-16);g.lineTo(X+16,Y+16);g.moveTo(X+16,Y-16);g.lineTo(X-16,Y+16);g.stroke();
-    for(const [a,b] of [[-16,-16],[16,-16],[-16,16],[16,16]]){g.strokeStyle='rgba(220,230,255,.7)';g.lineWidth=2;g.beginPath();g.arc(X+a,Y+b,9,t*30,t*30+4.5);g.stroke()}
-    g.fillStyle='#ffd678';g.beginPath();g.arc(X,Y,7,0,7);g.fill();g.fillStyle=(t*4|0)%2?'#ff3030':'#300';g.beginPath();g.arc(X,Y,2.5,0,7);g.fill();
-    if(fog){const gr=g.createRadialGradient(X,Y,VIS*.45,X,Y,VIS);gr.addColorStop(0,'rgba(200,205,215,0)');gr.addColorStop(1,'rgba(200,205,215,.95)');g.fillStyle=gr;g.fillRect(0,0,W,H)}
-    if(night){const gr=g.createRadialGradient(X,Y,80,X,Y,Math.max(W,H)*.7);gr.addColorStop(0,'rgba(0,0,10,0)');gr.addColorStop(1,'rgba(0,0,14,.6)');g.fillStyle=gr;g.fillRect(0,0,W,H)}
-    // arrow to suspect when off screen / in fog
-    if(sx<20||sy<70||sx>W-20||sy>H-20||(fog&&d>VIS*.9)){const a=Math.atan2(sy-Y,sx-X);g.save();g.translate(X+Math.cos(a)*90,Y+Math.sin(a)*90);g.rotate(a);g.fillStyle='#ffd678';g.beginPath();g.moveTo(16,0);g.lineTo(-8,-10);g.lineTo(-8,10);g.fill();g.restore()}
-    if(flash>0){g.fillStyle='rgba(255,255,255,'+flash*2+')';g.fillRect(0,0,W,H)}
-    // HUD
-    g.fillStyle='rgba(10,14,40,.78)';g.beginPath();g.roundRect(10,10,W-20,52,12);g.fill();
-    g.font='700 18px Mukta,system-ui';g.fillStyle='#ffd678';g.textAlign='left';g.fillText('⏱ '+Math.max(0,Math.ceil(DUR-t)),20,42);g.textAlign='right';g.fillText('📸 '+photos+'/3',W-20,42);
-    const bw=W*.34,bx=W/2-bw/2;g.fillStyle='rgba(255,255,255,.15)';g.fillRect(bx,20,bw,8);g.fillRect(bx,40,bw,8);g.fillStyle='#ff5a5a';g.fillRect(bx,20,bw*Math.min(1,spot/100),8);g.fillStyle='#ffb347';g.fillRect(bx,40,bw*Math.min(1,lost/100),8);
-    g.font='12px serif';g.textAlign='right';g.fillStyle='#fff';g.fillText('👀',bx-4,29);g.fillText('❓',bx-4,49);
-    g.fillStyle=inG?'#4fe08a':d<NEAR?'#ff5a5a':'#ffb347';g.beginPath();g.arc(W/2+bw/2+16,34,7,0,7);g.fill();
-    // photo button
-    btn.x=W-60;btn.y=H-80;const can=meet>=0&&!taken[meet];g.fillStyle=can?'rgba(255,214,120,'+(.6+Math.sin(t*10)*.3)+')':'rgba(255,255,255,.18)';g.beginPath();g.arc(btn.x,btn.y,btn.r,0,7);g.fill();g.font='30px serif';g.textAlign='center';g.fillText('📸',btn.x,btn.y+11)}
-  function finish(ok,why){if(done)return;done=true;const ratio=green/Math.max(1,t),ruleOk=ok&&(rule==='green'?ratio>=.8:rule==='photos'?photos>=3:lost<1);
-    const parts=[['pGreen',Math.round(450*Math.min(1,green/DUR*1.05))],['pPhoto',80*photos],['pTail',ok?210:0],['pRule',ruleOk?100:0]];
-    const score=Math.min(1000,parts.reduce((a,b)=>a+b[1],0));setTimeout(()=>end({ok,score,reason:why,parts,ms:Math.round(t*1000),rule:ruleOk}),500)}
-  raf=requestAnimationFrame(step);
-  return {stop(){done=true;cancelAnimationFrame(raf);removeEventListener('resize',rs);removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('pointerup',pu);removeEventListener('pointercancel',pu);cv.removeEventListener('pointerdown',pd);cv.removeEventListener('pointermove',pm)}};
+// 🚁 Drone Tail — 3D. Drag to fly the drone, keep the suspect inside the green ring, snap 📸 when he meets someone.
+import {THREE,view,stars,building,car,person,hud,pill,mat} from './g3d.js';
+export default function start({canvas,cfg,rnd,end}){
+  const night=!!cfg.night,V=view(canvas,{night,dusk:!night&&rnd()<.4,fog:!!cfg.fog,fogFar:170,far:900,near:260,fov:55}),{S,cam}=V;
+  if(night)stars(S,400);
+  const B=60,ST=16,CELL=B+ST,N=7,DUR=50,NEAR=14,FAR=38,ALT=24;
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(1400,1400),mat(night?0x23252b:0x55585e,{r:.95}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;S.add(ground);
+  const lineM=mat(0xd8d2b0,{r:.9});
+  /* blocks: pavement + buildings + parks */
+  const half=(N*CELL)/2;
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){const cx=-half+ST/2+i*CELL+B/2,cz=-half+ST/2+j*CELL+B/2;
+    const pv=new THREE.Mesh(new THREE.BoxGeometry(B,.4,B),mat(night?0x3d3f46:0x9c978c,{r:.95}));pv.position.set(cx,.2,cz);pv.receiveShadow=true;S.add(pv);
+    if(rnd()<.16){const pk=new THREE.Mesh(new THREE.BoxGeometry(B-6,.5,B-6),mat(night?0x1d3a22:0x4f8a3a,{r:1}));pk.position.set(cx,.3,cz);S.add(pk);
+      for(let k=0;k<6;k++){const tr=new THREE.Mesh(new THREE.ConeGeometry(2.6,7,7),mat(night?0x1f4a2a:0x2f7a3a,{flat:true}));tr.position.set(cx+(rnd()-.5)*(B-14),4,cz+(rnd()-.5)*(B-14));tr.castShadow=true;S.add(tr)}continue}
+    const n=rnd()<.5?1:2;for(let k=0;k<n;k++){const w=n===1?B-12:B/2-8,d=B-14,h=7+rnd()*(rnd()<.2?26:14);const b=building(w,d,h,night,(i*N+j+k)%6);b.position.set(n===1?cx:cx+(k?1:-1)*(B/4),0,cz);S.add(b)}}
+  for(let k=0;k<=N;k++){const p=-half+k*CELL;for(let m=0;m<N*6;m++){const a=new THREE.Mesh(new THREE.BoxGeometry(.4,.05,4),lineM);a.position.set(p,.03,-half+m*CELL/6+5);S.add(a);const b=new THREE.Mesh(new THREE.BoxGeometry(4,.05,.4),lineM);b.position.set(-half+m*CELL/6+5,.03,p);S.add(b)}}
+  /* a few parked/moving cars for life */
+  const cars=[];for(let i=0;i<14;i++){const c=car(['sedan','taxi','auto'][i%3],[0x2f6fd0,0xf2c230,0x1f7a3a,0xc0392b,0xdddddd][i%5]);const vert=i%2===0;const k=1+((rnd()*(N-1))|0);c.userData.vert=vert;c.userData.k=k;c.userData.p=(rnd()-.5)*N*CELL;c.userData.v=(rnd()<.5?-1:1)*(8+rnd()*6);S.add(c);cars.push(c)}
+  /* suspect walks street to street */
+  const sus=person(0x7a1f2a,0x1a1a1a);sus.scale.setScalar(2.8);S.add(sus);
+  const mark=new THREE.Mesh(new THREE.ConeGeometry(1.2,2.4,4),new THREE.MeshStandardMaterial({color:0xff3b3b,emissive:0xff2020,emissiveIntensity:1.2}));mark.rotation.x=Math.PI;S.add(mark);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(NEAR,FAR,56),new THREE.MeshBasicMaterial({color:0x4fe08a,transparent:true,opacity:.18,depthWrite:false,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.5;S.add(ring);
+  const ringE=new THREE.Mesh(new THREE.RingGeometry(FAR-.6,FAR,56),new THREE.MeshBasicMaterial({color:0x4fe08a,transparent:true,opacity:.6,depthWrite:false,side:THREE.DoubleSide}));ringE.rotation.x=-Math.PI/2;ringE.position.y=.55;S.add(ringE);
+  const contact=person(0x2a4a7a,0);contact.scale.setScalar(2.8);contact.visible=false;S.add(contact);
+  const node=(i,j)=>new THREE.Vector2(-half+i*CELL,-half+j*CELL);
+  const st={t:0,gi:3,gj:3,ti:3,tj:4,sp:3.4,pause:0,look:0,lookWarn:0,nextLook:5+rnd()*3,spot:0,lost:0,green:0,photos:0,meet:[12+rnd()*3,26+rnd()*3,39+rnd()*3],meetOn:-1,shot:false,over:null,maxLost:0};
+  const pos=node(3,3);sus.position.set(pos.x,0,pos.y);
+  function nextTarget(){const o=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>{const i=st.gi+a,j=st.gj+b;return i>=1&&i<N&&j>=1&&j<N&&!(i===st.pi&&j===st.pj)});const [a,b]=o[(rnd()*o.length)|0];st.pi=st.gi;st.pj=st.gj;st.ti=st.gi+a;st.tj=st.gj+b}
+  nextTarget();
+  /* drone */
+  const drone=new THREE.Group();{const body=new THREE.Mesh(new THREE.BoxGeometry(1.6,.5,1.6),mat(0x2a2d35,{m:.5,r:.4}));drone.add(body);const cam0=new THREE.Mesh(new THREE.SphereGeometry(.35,10,8),mat(0x111111,{m:.8,r:.2}));cam0.position.set(0,-.35,-.5);drone.add(cam0);
+    for(const [x,z] of [[1,1],[1,-1],[-1,1],[-1,-1]]){const arm=new THREE.Mesh(new THREE.BoxGeometry(.2,.15,1.6),mat(0x3a3d44));arm.position.set(x*.6,0,z*.6);arm.rotation.y=Math.atan2(x,z);drone.add(arm);
+      const rot=new THREE.Mesh(new THREE.CylinderGeometry(.75,.75,.04,14),new THREE.MeshBasicMaterial({color:0xcfd6e0,transparent:true,opacity:.35}));rot.position.set(x*1.15,.3,z*1.15);drone.add(rot);
+      const led=new THREE.Mesh(new THREE.SphereGeometry(.12,6,6),new THREE.MeshBasicMaterial({color:z<0?0x30ff60:0xff3030}));led.position.set(x*1.15,-.1,z*1.15);drone.add(led)}}
+  drone.scale.setScalar(1.6);S.add(drone);
+  const dsh=new THREE.Mesh(new THREE.CircleGeometry(2.4,20),new THREE.MeshBasicMaterial({color:0x4fe08a,transparent:true,opacity:.55,depthWrite:false}));dsh.rotation.x=-Math.PI/2;dsh.position.y=.6;S.add(dsh);
+  const dr={x:pos.x,z:pos.y+26,vx:0,vz:0};
+  const wind=Array.isArray(cfg.wind)?[cfg.wind[0]/12,cfg.wind[1]/12]:[0,0];
+  /* input: virtual joystick */
+  let down=null,jx=0,jz=0;const keys={};
+  const pd=e=>{if(e.target.id==='dPh')return;down={x:e.clientX,y:e.clientY}},pm=e=>{if(!down)return;const s=Math.min(canvas.clientWidth,canvas.clientHeight)*.18;jx=Math.max(-1,Math.min(1,(e.clientX-down.x)/s));jz=Math.max(-1,Math.min(1,(e.clientY-down.y)/s))},pu=()=>{down=null;jx=jz=0};
+  const kd=e=>{keys[e.key]=1;if(e.key===' ')photo()},ku=e=>{keys[e.key]=0};
+  canvas.addEventListener('pointerdown',pd);addEventListener('pointermove',pm);addEventListener('pointerup',pu);addEventListener('keydown',kd);addEventListener('keyup',ku);
+  /* HUD */
+  const hd=hud(canvas);hd.innerHTML=`<div style="position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:8px;align-items:center">
+   <span id="dT" style="${pill}">⏱ 50</span><div style="flex:1"><div style="height:9px;border-radius:6px;background:rgba(10,14,40,.6);margin-bottom:4px;position:relative"><div id="dSp" style="position:absolute;inset:0 auto 0 0;border-radius:6px;background:#ff4d4d;width:0"></div><span style="position:absolute;left:-2px;top:-5px;font-size:12px">👀</span></div>
+   <div style="height:9px;border-radius:6px;background:rgba(10,14,40,.6);position:relative"><div id="dLo" style="position:absolute;inset:0 auto 0 0;border-radius:6px;background:#ffb43a;width:0"></div><span style="position:absolute;left:-2px;top:-5px;font-size:12px">❓</span></div></div>
+   <span id="dP" style="${pill}">📷 0/3</span></div>
+   <div id="dM" style="position:absolute;left:0;right:0;top:26%;text-align:center;font:800 32px 'Rozha One',serif;color:#ffd678;text-shadow:0 3px 14px #000;opacity:0;transition:opacity .3s"></div>
+   <div id="dS" style="position:absolute;left:0;right:0;bottom:calc(150px + env(safe-area-inset-bottom));text-align:center;font-weight:800;font-size:17px;text-shadow:0 2px 8px #000">👆 ✥</div>
+   <button id="dPh" style="pointer-events:auto;position:absolute;right:18px;bottom:calc(70px + env(safe-area-inset-bottom));width:74px;height:74px;border-radius:50%;border:3px solid #fff;background:rgba(10,14,40,.6);font-size:30px;opacity:.45">📸</button>`;
+  const q=id=>hd.querySelector('#'+id);let mT=0;const msg=(s,ms=900)=>{q('dM').textContent=s;q('dM').style.opacity=1;mT=ms/1000};
+  const flash=document.createElement('div');flash.style.cssText='position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .25s;pointer-events:none';hd.appendChild(flash);
+  function photo(){if(st.over)return;flash.style.opacity=.85;setTimeout(()=>flash.style.opacity=0,90);const d=Math.hypot(dr.x-sus.position.x,dr.z-sus.position.z);
+    if(st.meetOn>=0&&!st.shot&&d<=FAR+4){st.shot=true;st.photos++;msg('📸 ✅',900)}else msg('📸 ✖',600)}
+  q('dPh').addEventListener('click',photo);
+  let raf=0,last=performance.now(),done=false,endT=0;const cp=new THREE.Vector3(dr.x,96,dr.z+38);
+  function frame(now){raf=requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;
+    if(!st.over){st.t+=dt;
+      /* suspect */
+      if(st.meetOn<0){for(let k=0;k<3;k++)if(st.meet[k]&&st.t>st.meet[k]){st.meetOn=k;st.meet[k]=0;st.pause=3.6;st.shot=false;contact.visible=true;contact.position.set(sus.position.x+3.2,0,sus.position.z+1);contact.lookAt(sus.position);msg('🤝 📸!',1200);break}}
+      if(st.pause>0){st.pause-=dt;sus.userData.run(0,0);if(st.pause<=0){st.meetOn=-1;contact.visible=false}}
+      else{const tg=node(st.ti,st.tj),dx=tg.x-sus.position.x,dz=tg.y-sus.position.z,dd=Math.hypot(dx,dz);const sp=st.look>0?0:st.sp;
+        if(dd<.3){st.gi=st.ti;st.gj=st.tj;nextTarget()}else{sus.position.x+=dx/dd*Math.min(dd,sp*dt);sus.position.z+=dz/dd*Math.min(dd,sp*dt);if(st.look<=0)sus.rotation.y=Math.atan2(dx,dz)}
+        sus.userData.run(st.t*7,sp?1:0)}
+      /* look back */
+      st.nextLook-=dt;if(st.nextLook<0&&st.look<=0&&st.lookWarn<=0){st.lookWarn=.9;msg('👀 !',900)}
+      if(st.lookWarn>0){st.lookWarn-=dt;if(st.lookWarn<=0){st.look=1.6;st.nextLook=5+rnd()*4}}
+      if(st.look>0){st.look-=dt;sus.rotation.y=Math.atan2(dr.x-sus.position.x,dr.z-sus.position.z)}
+      /* drone flight */
+      const kx=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),kz=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);const ax=kx||jx,az=kz||jz;
+      dr.vx+=(ax*15+wind[0]-dr.vx)*Math.min(1,dt*2.2);dr.vz+=(az*15+wind[1]-dr.vz)*Math.min(1,dt*2.2);dr.x+=dr.vx*dt;dr.z+=dr.vz*dt;
+      dr.x=Math.max(-half,Math.min(half,dr.x));dr.z=Math.max(-half,Math.min(half,dr.z));
+      const d=Math.hypot(dr.x-sus.position.x,dr.z-sus.position.z),inG=d>=NEAR&&d<=FAR;
+      if(inG)st.green+=dt;
+      if(d<NEAR&&st.look>0){st.spot=Math.min(1,st.spot+dt*.9)}else if(d<NEAR*.6){st.spot=Math.min(1,st.spot+dt*.25)}else st.spot=Math.max(0,st.spot-dt*.12);
+      if(d>FAR)st.lost=Math.min(1,st.lost+dt*(d>FAR*1.6?.45:.22));else st.lost=Math.max(0,st.lost-dt*.15);st.maxLost=Math.max(st.maxLost,st.lost);
+      dsh.material.color.setHex(inG?0x4fe08a:d<NEAR?0xff4d4d:0xffb43a);ringE.material.color.setHex(inG?0x4fe08a:0xffb43a);
+      if(st.spot>=1){st.over='spotted';msg('👀 ✖',2000);endT=1.8}else if(st.lost>=1){st.over='lost';msg('❓',2000);endT=1.8}else if(st.t>=DUR){st.over='tailOk';msg('✅',1600);endT=1.6}
+    }
+    for(const c of cars){c.userData.p+=c.userData.v*dt;if(c.userData.p>half)c.userData.p=-half;if(c.userData.p<-half)c.userData.p=half;const lane=-half+c.userData.k*CELL+(c.userData.v>0?3:-3);
+      if(c.userData.vert){c.position.set(lane,0,c.userData.p);c.rotation.y=c.userData.v>0?Math.PI:0}else{c.position.set(c.userData.p,0,lane);c.rotation.y=c.userData.v>0?-Math.PI/2:Math.PI/2}}
+    drone.position.set(dr.x,ALT+Math.sin(now/300)*.4,dr.z);drone.rotation.set(dr.vz*.025,0,-dr.vx*.025);dsh.position.set(dr.x,.6,dr.z);
+    drone.children.forEach((c,i)=>{if(c.geometry&&c.geometry.type==='CylinderGeometry')c.rotation.y+=dt*40});
+    mark.position.set(sus.position.x,9+Math.sin(now/250)*.4,sus.position.z);ring.position.set(sus.position.x,.5,sus.position.z);ringE.position.set(sus.position.x,.55,sus.position.z);
+    cp.lerp(new THREE.Vector3(dr.x,96,dr.z+38),Math.min(1,dt*3));cam.position.copy(cp);cam.lookAt(dr.x,0,dr.z-6);V.follow(dr.x,0,dr.z);
+    q('dT').textContent='⏱ '+Math.max(0,Math.ceil(DUR-st.t));q('dSp').style.width=(st.spot*100)+'%';q('dLo').style.width=(st.lost*100)+'%';q('dP').textContent='📷 '+st.photos+'/3';
+    q('dPh').style.opacity=st.meetOn>=0&&!st.shot?1:.45;q('dPh').style.borderColor=st.meetOn>=0&&!st.shot?'#ffd678':'#fff';
+    if(st.t>3)q('dS').style.opacity=0;if(mT>0){mT-=dt;if(mT<=0)q('dM').style.opacity=0}
+    V.render();
+    if(st.over&&!done){endT-=dt;if(endT<=0){done=true;report()}}
+  }
+  function report(){const ms=Math.round(st.t*1000),gf=st.green/Math.max(1,st.t),pG=Math.round(450*Math.min(1,st.green/(DUR*.9))),pP=80*st.photos;
+    if(st.over==='tailOk'){const rule=cfg.rule==='photos'?st.photos>=3:cfg.rule==='nolost'?st.maxLost<.5:gf>.8;const pR=rule?100:0,pT=210;
+      end({ok:true,score:Math.min(1000,pG+pP+pT+pR),reason:'tailOk',parts:[['pGreen',pG],['pPhoto',pP],['pTail',pT],['pRule',pR]],ms,rule})}
+    else end({ok:false,score:pG+pP,reason:st.over,parts:[['pGreen',pG],['pPhoto',pP]],ms,rule:false})}
+  raf=requestAnimationFrame(frame);
+  return {stop(){cancelAnimationFrame(raf);canvas.removeEventListener('pointerdown',pd);removeEventListener('pointermove',pm);removeEventListener('pointerup',pu);removeEventListener('keydown',kd);removeEventListener('keyup',ku);hd.remove();V.dispose()}};
 }
