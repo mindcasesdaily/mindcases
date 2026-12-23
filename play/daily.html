@@ -104,6 +104,7 @@ const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+M
 const SAVE='mindcases_demo_v1',CSAVE='mc_city_v1';
 const readS=()=>{try{return JSON.parse(localStorage.getItem(SAVE))||{}}catch(e){return{}}};
 let C={};try{C=JSON.parse(localStorage.getItem(CSAVE))||{}}catch(e){}
+try{const k=localStorage.getItem("mc_cc");if(k&&!C.cc)C.cc=k;else if(C.cc&&!k)localStorage.setItem("mc_cc",C.cc)}catch(e){}   // the chosen country never gets lost
 const MAXP=3,playsUsed=()=>C.dcPlays&&C.dcPlays.d===DAY?C.dcPlays.n:0;
 const saveC=()=>{try{localStorage.setItem(CSAVE,JSON.stringify(C))}catch(e){}};
 if(!C.gid){C.gid=String(1000+Math.floor(Math.random()*9000));saveC()}
@@ -138,12 +139,15 @@ const flag=cc=>String.fromCodePoint(...[...cc].map(c=>127397+c.charCodeAt(0)));
 function guessCC(){const tz=(Intl.DateTimeFormat().resolvedOptions().timeZone||'');const m={Kolkata:'IN',Calcutta:'IN',Karachi:'PK',Dhaka:'BD',Kathmandu:'NP',Colombo:'LK',Dubai:'AE',Riyadh:'SA',Qatar:'QA',Kuwait:'KW',Muscat:'OM',Bahrain:'BH',London:'GB',Singapore:'SG',Kuala_Lumpur:'MY',Toronto:'CA',Sydney:'AU',Melbourne:'AU',Auckland:'NZ',Tokyo:'JP',Berlin:'DE',Paris:'FR'};for(const k in m)if(tz.includes(k))return m[k];
   if(tz.startsWith('America/'))return 'US';const reg=(navigator.language||'').split('-')[1];return CC.some(c=>c[0]===reg)?reg:'IN'}
 const ccName=cc=>(CC.find(c=>c[0]===cc)||[cc,cc])[1];
+/* the city shown follows the player's country; changes every day */
+const CC_CITIES={"IN":"Mumbai,Delhi,Kolkata,Chennai,Bengaluru,Hyderabad,Pune,Jaipur,Lucknow,Ahmedabad","PK":"Karachi,Lahore,Islamabad","BD":"Dhaka,Chittagong,Sylhet","NP":"Kathmandu,Pokhara,Lalitpur","LK":"Colombo,Kandy,Galle","AE":"Dubai,Abu Dhabi,Sharjah","SA":"Riyadh,Jeddah,Dammam","QA":"Doha,Al Wakrah,Lusail","KW":"Kuwait City,Hawalli,Salmiya","OM":"Muscat,Salalah,Sohar","BH":"Manama,Muharraq,Riffa","US":"New York,Chicago,Los Angeles,Houston","GB":"London,Manchester,Birmingham,Leicester","CA":"Toronto,Vancouver,Brampton,Montreal","AU":"Sydney,Melbourne,Brisbane,Perth","NZ":"Auckland,Wellington,Christchurch","SG":"Singapore,Little India,Jurong","MY":"Kuala Lumpur,Penang,Johor Bahru","ID":"Jakarta,Surabaya,Bali","PH":"Manila,Cebu,Davao","TH":"Bangkok,Chiang Mai,Phuket","JP":"Tokyo,Osaka,Kyoto","KR":"Seoul,Busan,Incheon","CN":"Beijing,Shanghai,Shenzhen","DE":"Berlin,Munich,Frankfurt","FR":"Paris,Lyon,Marseille","IT":"Rome,Milan,Naples","ES":"Madrid,Barcelona,Valencia","NL":"Amsterdam,Rotterdam,The Hague","IE":"Dublin,Cork,Galway","ZA":"Johannesburg,Cape Town,Durban","NG":"Lagos,Abuja,Kano","KE":"Nairobi,Mombasa,Kisumu","EG":"Cairo,Alexandria,Giza","MU":"Port Louis,Curepipe,Quatre Bornes","FJ":"Suva,Nadi,Lautoka","TT":"Port of Spain,San Fernando,Chaguanas","GY":"Georgetown,Linden,New Amsterdam","RU":"Moscow,St Petersburg,Kazan","TR":"Istanbul,Ankara,Izmir","BR":"Sao Paulo,Rio de Janeiro,Brasilia","MX":"Mexico City,Guadalajara,Monterrey","AF":"Kabul,Herat,Kandahar","MV":"Male,Addu City,Hulhumale","BT":"Thimphu,Paro,Phuntsholing","MM":"Yangon,Mandalay,Naypyidaw","IR":"Tehran,Isfahan,Mashhad","IQ":"Baghdad,Basra,Erbil","IL":"Tel Aviv,Jerusalem,Haifa","SE":"Stockholm,Gothenburg,Malmo"};
+function cityFor(){const cc=C.cc||guessCC();if(cc==="IN")return CH.city;const l=(CC_CITIES[cc]||"").split(",").filter(Boolean);return l.length?l[(NUM*7+3)%l.length]:CH.city}
 function showCC(after){$('ccT').textContent=t('pickC');const box=$('ccList');box.innerHTML='';const cur=C.cc||guessCC();
-  for(const [k,n] of CC){const b=document.createElement('button');b.textContent=flag(k)+' '+n;if(k===cur)b.className='on';b.onclick=()=>{C.cc=k;saveC();$('ccOv').classList.remove('on');paintHome();after&&after()};box.appendChild(b)}
+  for(const [k,n] of [...CC].sort((x,y)=>x[1].localeCompare(y[1]))){const b=document.createElement('button');b.textContent=flag(k)+' '+n;if(k===cur)b.className='on';b.onclick=()=>{C.cc=k;saveC();try{localStorage.setItem("mc_cc",k)}catch(e){}$('ccOv').classList.remove('on');paintHome();after&&after()};box.appendChild(b)}
   $('ccOv').classList.add('on');setTimeout(()=>{const on=box.querySelector('.on');on&&on.scrollIntoView({block:'center'})},50)}
 /* home screen */
 function paintHome(){$('back').textContent=t('city');$('ccB').textContent=flag(C.cc||guessCC())+' '+t('country');$('dcT').textContent=t('dc');$('numT').textContent=t('num',{n:NUM})+' · '+DAY;
-  $('gName').textContent=t(CH.game);$('cityT').textContent='📍 '+CH.city;
+  $('gName').textContent=t(CH.game);$('cityT').textContent='📍 '+cityFor();
   const ch=[];ch.push(CH.night?t('night'):t('clear'));if(CH.rain)ch.push(t('rain'));if(CH.fog)ch.push(t('fog'));if(CH.wind)ch.push(t('wind'));if(CH.traffic>=2)ch.push(t('traffic'));if(CH.wet)ch.push(t('wet'));if(CH.gaps==='wide')ch.push(t('wide'));
   $('chips').innerHTML='';for(const c of ch){const s=document.createElement('span');s.className='chip';s.textContent=c;$('chips').appendChild(s)}
   $('ruleT').textContent='🎯 '+t('chal')+': '+t(RULES[CH.game][CH.rule]||'rClean');$('howT').textContent=t(HOW[CH.game]);

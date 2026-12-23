@@ -190,6 +190,7 @@ details.past{margin:0 0 18px}details.past summary{cursor:pointer;color:var(--gol
   <div class="stats"><span id="stats" class="stats"></span><button class="probtn" id="probtn" data-pro>⭐ Pro</button><button class="chip" id="langbtn" data-lang-open>हिन्दी</button></div>
 </div></header>
 <main class="wrap" id="app"><p class="note">Loading…</p></main>
+<script>/* never leave a player stuck on Loading: after 8 s offer a way back */setTimeout(()=>{const m=document.getElementById("app");if(m&&/^\s*Loading…\s*$/.test(m.innerText)){m.innerHTML='<p class="note">⚠️ Could not load. Check your internet.</p><p style="display:flex;gap:10px;justify-content:center"><button class="chip" onclick="location.reload()">🔄 Try again</button><button class="chip" onclick="location.replace(\'city.html\')">← Back to the city</button></p>'}},8000)</script>
 <div class="picker" id="picker" role="dialog" aria-modal="true" aria-labelledby="pickh"><div>
   <img src="img/logo.png" alt="Mind Cases" width="96" height="96" style="display:block;margin:0 auto 10px;border-radius:50%">
   <h2 id="pickh">भाषा चुनें • Choose language</h2>
@@ -616,7 +617,7 @@ function setUser(u){PKU=u;USER={uid:u.uid};try{localStorage.setItem("mc_user",JS
 function shareUser(){}
 async function keyInit(){
   if(PKU&&PKU.uid&&PKU.uid.length>=16){setUser(PKU);if(BS)BS.save({key:PKU.uid,name:PKU.name||""}).catch(()=>{});return}
-  if(BS){try{const r=await BS.load();if(r&&r.key&&r.key.length>=16){setUser({uid:r.key,name:r.name||""});track("key_restored");return}}catch(e){}}
+  if(BS){try{const r=await Promise.race([BS.load(),new Promise(z=>setTimeout(()=>z(null),2500))]);if(r&&r.key&&r.key.length>=16){setUser({uid:r.key,name:r.name||""});track("key_restored");return}}catch(e){}}
   setUser({uid:newKey(),name:""});if(BS)BS.save({key:PKU.uid,name:""}).catch(()=>{});
 }
 function cloudBlock(){return `<button class="chip wide" data-delacc>🗑️ ${T("delAcc")}</button>`}
@@ -659,6 +660,49 @@ async function cloudInit(){
   if(USER)cloudLoad();
   if(AUTH&&DB){try{const r=await AUTH.getCurrentUser();if(!(r&&r.user))await AUTH.signInAnonymously()}catch(e){}}   // hidden, only for the "% solved" numbers
 }
+/* ===== daily reward calendar + streak freeze ===== */
+const REWARDS=[20,20,20,20,20,20,100],FREEZE_COINS=100;
+const hintLbl=()=>S.pro?T("hintPro"):(S.hintTok||0)>0?T("hintTok",{n:S.hintTok}):T("adHint");
+function calState(){S.cal=S.cal||{day:0,last:null,run:0};return S.cal}
+function calCheck(){   // once per India day, on opening the app
+  const c=calState(),today=istDay();if(c.last===today)return;
+  const gap=c.last?dayDiff(c.last,today):1;
+  if(gap===2&&c.run>=2){showFreeze();return}          // missed exactly one day: offer to save the run
+  if(gap>1){c.day=0;c.run=0;save()}
+  showCal();
+}
+function showCal(){
+  const c=calState(),got=c.last===istDay(),i=got?(c.day-1+7)%7:c.day%7,r=REWARDS[i];
+  sheet(`<h2 id="sheeth">🎁 ${T("calTitle")}</h2><p>${T("calSub")}${c.run?" • 🔥 "+T("runDays",{n:c.run}):""}</p>
+   <div class="cal">${REWARDS.map((x,k)=>`<div class="${k<i||(got&&k===i)?"got":k===i?"now":""}">${T("calDay",{n:k+1})}<b>${k===6?"🎟️":"🪙"}${x}</b></div>`).join('')}</div>
+   ${i===6?`<p class="small">${T("calHintTok")}</p>`:""}
+   ${got?`<p style="font-weight:800;text-align:center">${T("calDone")}</p>`:`<button class="probtn wide" data-claim>${T("calClaim",{n:r})}</button>`}`);
+}
+function claimCal(){
+  const c=calState(),today=istDay();if(c.last===today){closeSheet();return}
+  const i=c.day%7,r=REWARDS[i];c.day=i+1;c.run=(c.run||0)+1;c.last=today;S.coins+=r;
+  if(i===6)S.hintTok=(S.hintTok||0)+1;
+  save();stats();closeSheet();sfx("coin");buzz("win");toast(T("calGot",{n:r})+(i===6?" + 🎟️":""));if(!cur)home();
+}
+function showFreeze(){
+  const c=calState();
+  sheet(`<h2 id="sheeth">🔥 ${T("freezeTitle",{n:c.run})}</h2><p>${T("freezeText")}</p>
+   <button class="probtn wide" data-freeze="ad">${S.pro?T("freezePro"):T("freezeAd")}</button>
+   ${S.pro?"":`<button class="chip wide" data-freeze="coins">${T("freezeCoins",{n:FREEZE_COINS})} (🪙 ${S.coins})</button>`}
+   <button class="link" data-freeze="skip">${T("freezeSkip")}</button>`);
+}
+function doFreeze(how){
+  const c=calState(),yest=istDay(Date.now()-DAY);
+  const keep=()=>{c.last=yest;save();toast(T("freezeDone"));sfx("badge");showCal()};
+  if(how==="skip"){c.day=0;c.run=0;c.last=yest;save();showCal();return}   // start again from day 1
+  if(how==="coins"){if(S.coins<FREEZE_COINS){toast(T("lowCoins"));buzz("lose");return}S.coins-=FREEZE_COINS;stats();keep();return}
+  rewarded(keep);
+}
+
+/* ===== "X% got it right" (public counts in Firestore; only signed-in app players add to them) ===== */
+const SROOT="https://firestore.googleapis.com/v1/projects/mind-cases/databases/(default)/documents/stats/";
+const num=f=>f?+(f.integerValue??f.doubleValue??0):0;
+/* counts are split over 10 shard docs (<id>s0..s9) so millions of players can add at once; one batchGet reads them all */
 const SHARDS=10,DOCROOT="projects/mind-cases/databases/(default)/documents/stats/";
 async function pctGet(id){try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),4000);
   const r=await fetch("https://firestore.googleapis.com/v1/projects/mind-cases/databases/(default)/documents:batchGet",{method:"POST",signal:ac.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({documents:[id,...Array.from({length:SHARDS},(_,k)=>id+"s"+k)].map(x=>DOCROOT+x)})});
