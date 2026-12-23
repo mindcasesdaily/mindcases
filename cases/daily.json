@@ -1,0 +1,4 @@
+{
+  "_help": "Optional. Every day picks a game by itself. To set a day yourself, add it under days, e.g. \"2026-12-25\": {\"game\":\"chase\",\"city\":\"Mumbai\",\"night\":true,\"rain\":true,\"traffic\":2,\"rule\":\"clean\"}. game: chase / drone / roof. chase rules: clean, fast, nitro. drone rules: green, photos, nolost (extras: fog true, wind [30,-20]). roof rules: nofall, fast, coins (extras: wet true, gaps \"wide\", wind 1). The day changes at 7 PM India time.",
+  "days": {}
+}

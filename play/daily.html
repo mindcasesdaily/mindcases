@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1030">
+<title>Daily Challenge · Mind Cases</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:#0b1030;font-family:Mukta,system-ui,sans-serif;color:#f5ecd9;overflow:hidden}
+button{font-family:inherit;cursor:pointer}
+.scr{position:fixed;inset:0;display:none;overflow-y:auto;padding:calc(12px + env(safe-area-inset-top)) 14px 24px}
+.scr.on{display:block}
+#home{background:radial-gradient(circle at 50% 0,#28306a,#0b1030 70%)}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.ib{background:rgba(14,18,44,.82);border:1px solid rgba(255,214,120,.35);color:#f5ecd9;border-radius:12px;padding:7px 11px;font-size:15px;font-weight:700}
+.coins{margin-left:auto}
+h1{font-family:"Rozha One",serif;font-weight:400;color:#ffd678;font-size:26px;margin:4px 0 0;text-align:center}
+.num{text-align:center;opacity:.75;font-size:14px}
+.card{background:rgba(14,18,44,.85);border:1px solid rgba(255,214,120,.3);border-radius:18px;padding:16px;margin:12px auto;max-width:460px}
+.game{font-family:"Rozha One",serif;font-size:30px;color:#fff;text-align:center;line-height:1.2}
+.city{text-align:center;font-size:18px;font-weight:700;color:#ffd678;margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
+.chip{background:rgba(255,255,255,.08);border-radius:999px;padding:4px 10px;font-size:14px;font-weight:700}
+.rule{background:linear-gradient(90deg,rgba(255,214,120,.18),rgba(255,214,120,.05));border-left:4px solid #ffd678;border-radius:10px;padding:8px 10px;font-weight:700;margin:8px 0}
+.how{font-size:15px;opacity:.9;line-height:1.45}
+.big{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-size:21px;font-weight:800;background:linear-gradient(#ffd678,#e0a93a);color:#2a1a05;margin-top:12px;box-shadow:0 6px 20px rgba(224,169,58,.35)}
+.row{display:flex;gap:8px;margin-top:8px}.row .ib{flex:1;padding:10px}
+.small{font-size:14px;opacity:.85;text-align:center;margin-top:8px}
+#game{padding:0;background:#000}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#quit{position:absolute;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:3;opacity:.7}
+#cd{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-family:"Rozha One",serif;font-size:110px;color:#ffd678;text-shadow:0 6px 30px #000;z-index:4;pointer-events:none}
+#res{background:radial-gradient(circle at 50% 0,#2b3a2a,#0b1030 70%)}
+.why{font-family:"Rozha One",serif;font-size:30px;text-align:center;margin-top:16px}
+.score{font-size:76px;font-weight:800;text-align:center;color:#ffd678;line-height:1}
+.parts div{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px solid rgba(255,255,255,.08);font-size:16px}
+.badge{text-align:center;font-weight:800;color:#4fe08a;margin-top:8px}
+.ov{position:fixed;inset:0;background:rgba(5,8,25,.88);display:none;z-index:9;padding:calc(14px + env(safe-area-inset-top)) 12px 14px;overflow-y:auto}
+.ov.on{display:block}
+.box{max-width:480px;margin:0 auto;background:#121735;border:1px solid rgba(255,214,120,.3);border-radius:18px;padding:14px}
+.box h2{font-family:"Rozha One",serif;font-weight:400;color:#ffd678;margin:0 0 8px;font-size:24px}
+.tabs{display:flex;gap:6px;margin-bottom:8px}.tabs button{flex:1;border-radius:10px;border:1px solid rgba(255,214,120,.35);background:transparent;color:#f5ecd9;padding:8px;font-weight:700}
+.tabs button.on{background:#ffd678;color:#2a1a05}
+.lbr{display:flex;align-items:center;gap:8px;padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.07);font-size:15px}
+.lbr .r{width:28px;text-align:right;opacity:.7;font-weight:700}.lbr .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.lbr .s{font-weight:800;color:#ffd678}
+.lbr .t{opacity:.55;font-size:12px}
+.lbr.me{background:rgba(255,214,120,.14);border-radius:10px}
+.stats{display:flex;gap:6px;margin-bottom:8px}.stats div{flex:1;background:rgba(255,255,255,.06);border-radius:10px;padding:6px;text-align:center;font-size:12px;opacity:.9}.stats b{display:block;font-size:18px;color:#fff}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:60vh;overflow-y:auto}
+.cgrid button{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#f5ecd9;border-radius:10px;padding:9px;text-align:left;font-size:15px}
+.cgrid button.on{border-color:#ffd678;background:rgba(255,214,120,.18)}
+.x{float:right}
+</style>
+</head>
+<body>
+<div class="scr on" id="home">
+  <div class="top"><button class="ib" id="back"></button><button class="ib" id="ccB"></button><span class="ib coins" id="coins">🪙 0</span></div>
+  <h1 id="dcT"></h1><div class="num" id="numT"></div>
+  <div class="card">
+    <div class="game" id="gName"></div><div class="city" id="cityT"></div>
+    <div class="chips" id="chips"></div>
+    <div class="rule" id="ruleT"></div>
+    <div class="how" id="howT"></div>
+    <button class="big" id="play"></button>
+    <div class="small" id="bestT"></div>
+  </div>
+  <div class="card">
+    <div class="small" id="pplT" style="margin-top:0"></div>
+    <div class="small" id="yTopT"></div>
+    <div class="row"><button class="ib" id="lbB"></button></div>
+    <div class="small" id="nextT" style="opacity:.6"></div>
+  </div>
+</div>
+<div class="scr" id="game"><canvas id="cv"></canvas><div id="cd"></div><button class="ib" id="quit">✕</button></div>
+<div class="scr" id="res">
+  <div class="why" id="whyT"></div>
+  <div class="score" id="scoreT">0</div><div class="num" id="scoreL"></div>
+  <div class="card parts" id="partsT"></div>
+  <div class="badge" id="ruleOkT"></div>
+  <div class="small" id="rankT"></div>
+  <div class="small" id="coinT"></div>
+  <div style="max-width:460px;margin:0 auto">
+    <button class="big" id="again"></button>
+    <div class="row"><button class="ib" id="lbB2"></button><button class="ib" id="back2"></button></div>
+    <div class="small" id="signT"></div>
+  </div>
+</div>
+<div class="ov" id="lbOv"><div class="box"><button class="ib x" id="lbX">✕</button><h2 id="lbT"></h2>
+  <div class="tabs"><button id="tbT" class="on"></button><button id="tbY"></button></div>
+  <div class="stats" id="lbStats"></div><div id="lbList"></div></div></div>
+<div class="ov" id="ccOv"><div class="box"><h2 id="ccT"></h2><div class="cgrid" id="ccList"></div></div></div>
+<script type="module">
+const $=id=>document.getElementById(id);
+const TEST=location.port==='8766';
+const GH='https://mindcasesdaily.github.io/mindcases/';
+const LIVE=(TEST&&new URLSearchParams(location.search).get('live'))||'https://mindcases-live.mindcases.workers.dev';
+const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+/* who is playing: same saved data as the city */
+const SAVE='mindcases_demo_v1',CSAVE='mc_city_v1';
+const readS=()=>{try{return JSON.parse(localStorage.getItem(SAVE))||{}}catch(e){return{}}};
+let C={};try{C=JSON.parse(localStorage.getItem(CSAVE))||{}}catch(e){}
+const saveC=()=>{try{localStorage.setItem(CSAVE,JSON.stringify(C))}catch(e){}};
+if(!C.gid){C.gid=String(1000+Math.floor(Math.random()*9000));saveC()}
+let MEU=null;try{MEU=JSON.parse(localStorage.getItem('mc_user')||'null')}catch(e){}
+const slugName=n=>String(n||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g,'').slice(0,12);
+const SIGNED=!!(MEU&&MEU.uid),MYID=SIGNED?(slugName(MEU.name)||'jasoos')+'_'+(hash(MEU.uid)%9000+1000):'guest_'+C.gid,myName=()=>C.igOk||MYID;
+const addCoins=n=>{const S=readS();S.coins=(S.coins||0)+n;try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}$('coins').textContent='🪙 '+S.coins};
+$('coins').textContent='🪙 '+(readS().coins||0);
+const LANGS=['hi','en','mr','bn','gu','ur','ta','te','kn','ml'],L=LANGS.includes(readS().lang)?readS().lang:'en';
+if(L==='ur')document.documentElement.dir='rtl';
+/* online files: GitHub first (so new games and days need no app update), the copy inside the app if offline */
+async function getJ(urls){for(const u of urls){try{const r=await fetch(u,{cache:'no-cache'});if(r.ok)return await r.json()}catch(e){}}return null}
+const TX=await getJ(TEST?['games/text.json']:[GH+'play/games/text.json','games/text.json'])||{en:{}};
+const t=(k,v)=>{let s=(TX[L]&&TX[L][k])??TX.en[k]??k;if(v)for(const x in v)s=s.replace('{'+x+'}',v[x]);return s};
+/* the day changes at 7 PM India time, like the cases */
+const DAY0=19*3600000-19800000,dayKey=(o=0)=>new Date(Date.now()-DAY0+o*86400000).toISOString().slice(0,10);
+const DAY=dayKey(0),NUM=Math.round((Date.parse(DAY)-Date.parse('2026-12-22'))/86400000)+1;
+const SCHED=await getJ(TEST?['../cases/daily.json']:[GH+'cases/daily.json','../cases/daily.json'])||{};
+const CITIES=['Mumbai','Delhi','Kolkata','Chennai','Bengaluru','Pune','Hyderabad','Jaipur','Lucknow','Ahmedabad','Varanasi','Goa','Indore','Nagpur','Surat','Kochi'];
+function autoDay(n){const r=mulberry(hash('mc'+n));const game=['chase','drone','roof'][(n-1)%3];const c={game,city:CITIES[(r()*CITIES.length)|0],seed:(r()*1e9)|0,night:r()<.5};
+  if(game==='chase'){c.rain=r()<.4;c.traffic=r()<.4?2:1;c.rule=['clean','fast','nitro'][(r()*3)|0]}
+  if(game==='drone'){c.fog=r()<.35;c.wind=r()<.5?[Math.round((r()-.5)*70),Math.round((r()-.5)*70)]:null;c.rule=['green','photos','nolost'][(r()*3)|0]}
+  if(game==='roof'){c.wet=r()<.45;c.gaps=r()<.35?'wide':'';c.wind=r()<.3?1:0;c.rule=['nofall','fast','coins'][(r()*3)|0]}
+  return c}
+const CH=Object.assign(autoDay(NUM),(SCHED.days&&SCHED.days[DAY])||{});
+const RULES={chase:{clean:'rClean',fast:'rFast',nitro:'rNitro'},drone:{green:'rGreen',photos:'rPhotos',nolost:'rNoLost'},roof:{nofall:'rNoFall',fast:'rRoofFast',coins:'rCoins'}};
+const HOW={chase:'howChase',drone:'howDrone',roof:'howRoof'};
+/* countries */
+const CC=[['IN','India'],['PK','Pakistan'],['BD','Bangladesh'],['NP','Nepal'],['LK','Sri Lanka'],['AE','UAE'],['SA','Saudi Arabia'],['QA','Qatar'],['KW','Kuwait'],['OM','Oman'],['BH','Bahrain'],['US','USA'],['GB','UK'],['CA','Canada'],['AU','Australia'],['NZ','New Zealand'],['SG','Singapore'],['MY','Malaysia'],['ID','Indonesia'],['PH','Philippines'],['TH','Thailand'],['JP','Japan'],['KR','South Korea'],['CN','China'],['DE','Germany'],['FR','France'],['IT','Italy'],['ES','Spain'],['NL','Netherlands'],['IE','Ireland'],['ZA','South Africa'],['NG','Nigeria'],['KE','Kenya'],['EG','Egypt'],['MU','Mauritius'],['FJ','Fiji'],['TT','Trinidad & Tobago'],['GY','Guyana'],['RU','Russia'],['TR','Turkey'],['BR','Brazil'],['MX','Mexico'],['AF','Afghanistan'],['MV','Maldives'],['BT','Bhutan'],['MM','Myanmar'],['IR','Iran'],['IQ','Iraq'],['IL','Israel'],['SE','Sweden']];
+const flag=cc=>String.fromCodePoint(...[...cc].map(c=>127397+c.charCodeAt(0)));
+function guessCC(){const tz=(Intl.DateTimeFormat().resolvedOptions().timeZone||'');const m={Kolkata:'IN',Calcutta:'IN',Karachi:'PK',Dhaka:'BD',Kathmandu:'NP',Colombo:'LK',Dubai:'AE',Riyadh:'SA',Qatar:'QA',Kuwait:'KW',Muscat:'OM',Bahrain:'BH',London:'GB',Singapore:'SG',Kuala_Lumpur:'MY',Toronto:'CA',Sydney:'AU',Melbourne:'AU',Auckland:'NZ',Tokyo:'JP',Berlin:'DE',Paris:'FR'};for(const k in m)if(tz.includes(k))return m[k];
+  if(tz.startsWith('America/'))return 'US';const reg=(navigator.language||'').split('-')[1];return CC.some(c=>c[0]===reg)?reg:'IN'}
+const ccName=cc=>(CC.find(c=>c[0]===cc)||[cc,cc])[1];
+function showCC(after){$('ccT').textContent=t('pickC');const box=$('ccList');box.innerHTML='';const cur=C.cc||guessCC();
+  for(const [k,n] of CC){const b=document.createElement('button');b.textContent=flag(k)+' '+n;if(k===cur)b.className='on';b.onclick=()=>{C.cc=k;saveC();$('ccOv').classList.remove('on');paintHome();after&&after()};box.appendChild(b)}
+  $('ccOv').classList.add('on');setTimeout(()=>{const on=box.querySelector('.on');on&&on.scrollIntoView({block:'center'})},50)}
+/* home screen */
+function paintHome(){$('back').textContent=t('city');$('ccB').textContent=flag(C.cc||guessCC())+' '+t('country');$('dcT').textContent=t('dc');$('numT').textContent=t('num',{n:NUM})+' · '+DAY;
+  $('gName').textContent=t(CH.game);$('cityT').textContent='📍 '+CH.city;
+  const ch=[];ch.push(CH.night?t('night'):t('clear'));if(CH.rain)ch.push(t('rain'));if(CH.fog)ch.push(t('fog'));if(CH.wind)ch.push(t('wind'));if(CH.traffic>=2)ch.push(t('traffic'));if(CH.wet)ch.push(t('wet'));if(CH.gaps==='wide')ch.push(t('wide'));
+  $('chips').innerHTML='';for(const c of ch){const s=document.createElement('span');s.className='chip';s.textContent=c;$('chips').appendChild(s)}
+  $('ruleT').textContent='🎯 '+t('chal')+': '+t(RULES[CH.game][CH.rule]||'rClean');$('howT').textContent=t(HOW[CH.game]);
+  $('play').textContent=t('play');$('lbB').textContent=t('lb');$('nextT').textContent='⏰ '+t('next');
+  const b=C.dcBest&&C.dcBest.d===DAY?C.dcBest.s:null;$('bestT').textContent=b===null?t('notYet'):t('best',{s:b})}
+paintHome();
+async function stats(){try{const [a,y]=await Promise.all([fetch(LIVE+'/top?day=today').then(r=>r.json()),fetch(LIVE+'/top?day=yesterday').then(r=>r.json())]);
+  $('pplT').textContent='👥 '+t('ppl',{n:(a.p||0).toLocaleString()});
+  const w=y.top&&y.top[0];$('yTopT').textContent=w?'🏆 '+t('yTop')+': '+flag(w[1])+' @'+w[0]+' ('+w[2]+')':''}catch(e){}}
+stats();
+$('back').onclick=$('back2').onclick=()=>{location.href='city.html'};
+$('ccB').onclick=()=>showCC();
+/* play */
+let GAME=null,RUN=null,t0=0;
+async function loadGame(g){if(GAME&&GAME.k===g)return GAME.f;const urls=TEST?['./games/'+g+'.js']:[GH+'play/games/'+g+'.js?d='+DAY,'./games/'+g+'.js'];
+  for(const u of urls){try{const m=await import(u);GAME={k:g,f:m.default};return m.default}catch(e){}}throw new Error('game')}
+async function play(){if(!C.cc){showCC(play);return}
+  const f=await loadGame(CH.game);$('home').classList.remove('on');$('res').classList.remove('on');$('game').classList.add('on');
+  const cd=$('cd');cd.style.display='flex';for(const n of ['3','2','1']){cd.textContent=n;await new Promise(r=>setTimeout(r,650))}cd.style.display='none';
+  RUN=f({canvas:$('cv'),cfg:CH,rnd:mulberry(CH.seed||NUM),end:onEnd})}
+$('play').onclick=play;$('again').onclick=play;
+$('quit').onclick=()=>{RUN&&RUN.stop();RUN=null;$('game').classList.remove('on');$('home').classList.add('on')};
+async function onEnd(r){RUN&&RUN.stop();RUN=null;$('game').classList.remove('on');$('res').classList.add('on');
+  $('whyT').textContent=t(r.reason);$('scoreL').textContent=t('total')+' / 1000';$('partsT').innerHTML='';
+  for(const [k,v] of r.parts){const d=document.createElement('div');d.innerHTML='<span></span><b></b>';d.children[0].textContent=t(k);d.children[1].textContent=v;$('partsT').appendChild(d)}
+  $('ruleOkT').textContent=r.rule?t('ruleDone'):'';$('again').textContent=t('again');$('lbB2').textContent=t('lb');$('back2').textContent=t('city');
+  let s=0;const sc=$('scoreT'),tick=()=>{s=Math.min(r.score,s+Math.max(7,r.score/40|0));sc.textContent=s;if(s<r.score)requestAnimationFrame(tick)};tick();
+  if(!C.dcBest||C.dcBest.d!==DAY||r.score>C.dcBest.s){C.dcBest={d:DAY,s:r.score}}
+  $('coinT').textContent='';if(C.dcCoin!==DAY){C.dcCoin=DAY;const c=Math.max(2,Math.min(20,Math.round(r.score/50)));addCoins(c);$('coinT').textContent=t('coinsT',{c})}
+  saveC();paintHome();
+  $('signT').textContent=SIGNED?'':t('signLb');$('rankT').textContent='';
+  try{const q=await fetch(LIVE+'/score?day='+DAY,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({s:r.score,ms:r.ms,ok:!!r.ok,cc:C.cc||guessCC(),uid:SIGNED?MEU.uid:'',n:MYID,g:C.gid})}).then(x=>x.json());
+    if(q&&q.rank)$('rankT').textContent='🌍 '+t('rankT',{r:q.rank})}catch(e){$('rankT').textContent=t('noNet')}
+  stats()}
+/* leaderboard */
+let LBD='today';
+async function showLB(){$('lbT').textContent=t('lb');$('tbT').textContent=t('today');$('tbY').textContent=t('yest');$('tbT').className=LBD==='today'?'on':'';$('tbY').className=LBD==='yesterday'?'on':'';
+  $('lbList').innerHTML='<div class="small">…</div>';$('lbOv').classList.add('on');
+  try{const a=await fetch(LIVE+'/top?day='+LBD).then(r=>r.json());
+    $('lbStats').innerHTML='';for(const [v,lab] of [[a.p,'👥'],[a.a,'🎮'],[a.w,'✅']]){const d=document.createElement('div');d.innerHTML='<b></b>';d.children[0].textContent=(v||0).toLocaleString();d.append(lab);$('lbStats').appendChild(d)}
+    $('lbList').innerHTML='';(a.top||[]).forEach((x,i)=>{const d=document.createElement('div');d.className='lbr'+(x[0]===myName()||x[0]===MYID?' me':'');
+      d.innerHTML='<span class="r"></span><span></span><span class="n"></span><span class="t"></span><span class="s"></span>';d.children[0].textContent=(i+1);d.children[1].textContent=flag(x[1]);d.children[2].textContent='@'+x[0];d.children[3].textContent=x[3]+' '+t('tries');d.children[4].textContent=x[2];$('lbList').appendChild(d)});
+    if(!(a.top||[]).length)$('lbList').innerHTML='<div class="small">—</div>'}catch(e){$('lbList').innerHTML='<div class="small"></div>';$('lbList').firstChild.textContent=t('noNet')}}
+$('lbB').onclick=$('lbB2').onclick=()=>{LBD='today';showLB()};$('tbT').onclick=()=>{LBD='today';showLB()};$('tbY').onclick=()=>{LBD='yesterday';showLB()};$('lbX').onclick=()=>$('lbOv').classList.remove('on');
+if(!C.cc)setTimeout(()=>showCC(),600);
+window.__dc={CH,DAY,NUM,play,onEnd,LIVE};
+</script>
+</body>
+</html>
