@@ -64,6 +64,8 @@ h1{font-family:"Rozha One",serif;font-weight:400;color:#ffd678;font-size:26px;ma
     <div class="rule" id="ruleT"></div>
     <div class="how" id="howT"></div>
     <button class="big" id="play"></button>
+    <div class="small" id="leftT" style="font-weight:700;color:#ffd678"></div>
+    <button class="ib" id="ccLine" style="margin-top:8px;font-size:14px"></button>
     <div class="small" id="bestT"></div>
   </div>
   <div class="card">
@@ -102,6 +104,7 @@ const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+M
 const SAVE='mindcases_demo_v1',CSAVE='mc_city_v1';
 const readS=()=>{try{return JSON.parse(localStorage.getItem(SAVE))||{}}catch(e){return{}}};
 let C={};try{C=JSON.parse(localStorage.getItem(CSAVE))||{}}catch(e){}
+const MAXP=3,playsUsed=()=>C.dcPlays&&C.dcPlays.d===DAY?C.dcPlays.n:0;
 const saveC=()=>{try{localStorage.setItem(CSAVE,JSON.stringify(C))}catch(e){}};
 if(!C.gid){C.gid=String(1000+Math.floor(Math.random()*9000));saveC()}
 let MEU=null;try{MEU=JSON.parse(localStorage.getItem('mc_user')||'null')}catch(e){}
@@ -144,7 +147,7 @@ function paintHome(){$('back').textContent=t('city');$('ccB').textContent=flag(C
   const ch=[];ch.push(CH.night?t('night'):t('clear'));if(CH.rain)ch.push(t('rain'));if(CH.fog)ch.push(t('fog'));if(CH.wind)ch.push(t('wind'));if(CH.traffic>=2)ch.push(t('traffic'));if(CH.wet)ch.push(t('wet'));if(CH.gaps==='wide')ch.push(t('wide'));
   $('chips').innerHTML='';for(const c of ch){const s=document.createElement('span');s.className='chip';s.textContent=c;$('chips').appendChild(s)}
   $('ruleT').textContent='🎯 '+t('chal')+': '+t(RULES[CH.game][CH.rule]||'rClean');$('howT').textContent=t(HOW[CH.game]);
-  $('play').textContent=t('play');$('lbB').textContent=t('lb');$('nextT').textContent='⏰ '+t('next');
+  const lf=MAXP-playsUsed();$('play').textContent=lf>0?t('play'):'🔒 '+t('noLeftB');$('play').disabled=lf<=0;$('play').style.opacity=lf>0?1:.55;$('leftT').textContent=lf>0?t('leftN',{n:lf}):t('noLeft');const cn=(CC.find(x=>x[0]===(C.cc||guessCC()))||['','?'])[1];$('ccLine').textContent=t('playFor',{f:flag(C.cc||guessCC()),c:cn});$('lbB').textContent=t('lb');$('nextT').textContent='⏰ '+t('next');
   const b=C.dcBest&&C.dcBest.d===DAY?C.dcBest.s:null;$('bestT').textContent=b===null?t('notYet'):t('best',{s:b})}
 paintHome();
 async function stats(){try{const [a,y]=await Promise.all([fetch(LIVE+'/top?day=today').then(r=>r.json()),fetch(LIVE+'/top?day=yesterday').then(r=>r.json())]);
@@ -152,22 +155,22 @@ async function stats(){try{const [a,y]=await Promise.all([fetch(LIVE+'/top?day=t
   const w=y.top&&y.top[0];$('yTopT').textContent=w?'🏆 '+t('yTop')+': '+flag(w[1])+' @'+w[0]+' ('+w[2]+')':''}catch(e){}}
 stats();
 $('back').onclick=$('back2').onclick=()=>{location.href='city.html'};
-$('ccB').onclick=()=>showCC();
+$('ccB').onclick=$('ccLine').onclick=()=>showCC(()=>{paintHome()});
 /* play */
 let GAME=null,RUN=null,t0=0,PID=0;
 async function loadGame(g){if(GAME&&GAME.k===g)return GAME.f;const urls=TEST?['./games/'+g+'.js']:[GH+'play/games/'+g+'.js?d='+DAY,'./games/'+g+'.js'];
   for(const u of urls){try{const m=await import(u);GAME={k:g,f:m.default};return m.default}catch(e){}}throw new Error('game')}
-async function play(){if(!C.cc){showCC(play);return}const my=++PID;if(RUN){RUN.stop();RUN=null}
+async function play(){if(!C.cc){showCC(play);return}if(playsUsed()>=MAXP){$('res').classList.remove('on');$('game').classList.remove('on');$('home').classList.add('on');paintHome();return}C.dcPlays={d:DAY,n:playsUsed()+1};saveC();const my=++PID;if(RUN){RUN.stop();RUN=null}
   const f=await loadGame(CH.game);$('home').classList.remove('on');$('res').classList.remove('on');$('game').classList.add('on');
   const cd=$('cd');cd.style.display='flex';for(const n of ['3','2','1']){cd.textContent=n;await new Promise(r=>setTimeout(r,650));if(my!==PID)return}cd.style.display='none';if(RUN){RUN.stop();RUN=null}
   {const o=$('cv'),n=o.cloneNode();o.replaceWith(n)}
   RUN=f({canvas:$('cv'),cfg:CH,rnd:mulberry(CH.seed||NUM),end:onEnd})}
 $('play').onclick=play;$('again').onclick=play;
-$('quit').onclick=()=>{PID++;$('cd').style.display='none';RUN&&RUN.stop();RUN=null;$('game').classList.remove('on');$('home').classList.add('on')};
+$('quit').onclick=()=>{PID++;$('cd').style.display='none';RUN&&RUN.stop();RUN=null;$('game').classList.remove('on');$('home').classList.add('on');paintHome()};
 async function onEnd(r){RUN&&RUN.stop();RUN=null;$('game').classList.remove('on');$('res').classList.add('on');
   $('whyT').textContent=t(r.reason);$('scoreL').textContent=t('total')+' / 1000';$('partsT').innerHTML='';
   for(const [k,v] of r.parts){const d=document.createElement('div');d.innerHTML='<span></span><b></b>';d.children[0].textContent=t(k);d.children[1].textContent=v;$('partsT').appendChild(d)}
-  $('ruleOkT').textContent=r.rule?t('ruleDone'):'';$('again').textContent=t('again');$('lbB2').textContent=t('lb');$('back2').textContent=t('city');
+  $('ruleOkT').textContent=r.rule?t('ruleDone'):'';{const lf=MAXP-playsUsed();$('again').textContent=lf>0?t('again')+' ('+t('leftN',{n:lf})+')':'🔒 '+t('noLeftB');$('again').disabled=lf<=0;$('again').style.opacity=lf>0?1:.55}$('lbB2').textContent=t('lb');$('back2').textContent=t('city');
   let s=0;const sc=$('scoreT'),tick=()=>{s=Math.min(r.score,s+Math.max(7,r.score/40|0));sc.textContent=s;if(s<r.score)requestAnimationFrame(tick)};tick();
   if(!C.dcBest||C.dcBest.d!==DAY||r.score>C.dcBest.s){C.dcBest={d:DAY,s:r.score}}
   $('coinT').textContent='';if(C.dcCoin!==DAY){C.dcCoin=DAY;const c=Math.max(2,Math.min(20,Math.round(r.score/50)));addCoins(c);$('coinT').textContent=t('coinsT',{c})}

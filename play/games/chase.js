@@ -35,13 +35,13 @@ export default function start({canvas,cfg,rnd,end}){
   /* rain */
   let drops=null;if(rain){const n=1400,p=new Float32Array(n*6);for(let i=0;i<n;i++){const x=(rnd()-.5)*60,y=rnd()*30,z=-rnd()*80;p.set([x,y,z,x+.05,y-.9,z+.2],i*6)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));drops=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xaabbdd,transparent:true,opacity:.45}));S.add(drops)}
   /* state */
-  const st={thr:.7,t:0,x:LANES[1],z:0,v:24,boost:0,hits:0,nitro:0,cool:0,gap:G0,minGap:G0,tx:LANES[2],tlane:2,tz:-G0,tv:34,tturn:2,over:null};
+  const st={thr:.85,t:0,x:LANES[1],z:0,v:24,boost:0,hits:0,nitro:0,cool:0,gap:G0,minGap:G0,tx:LANES[2],tlane:2,tz:-G0,tv:34,tturn:2,over:null};
   thief.position.set(LANES[2],0,-G0);
   /* input */
   let fx=null;const keys={};
-  const pm=e=>{if(e.pointerType==='mouse'&&!e.buttons)return;const r=canvas.getBoundingClientRect();fx=(e.clientX-r.left)/r.width;const fy=(e.clientY-r.top)/r.height;st.thr=Math.max(0,Math.min(1,1-(fy-.22)/.6))};
-  const pd=e=>{pm(e)},pu=()=>{};const kd=e=>{keys[e.key]=1},ku=e=>{keys[e.key]=0};
-  canvas.addEventListener('pointerdown',pd);canvas.addEventListener('pointermove',pm);addEventListener('keydown',kd);addEventListener('keyup',ku);
+  let dn=null;const pm=e=>{if(!dn||e.pointerId!==dn.id)return;const r=canvas.getBoundingClientRect();fx=dn.cx+(e.clientX-dn.x)/r.width*RW*1.7;st.thr=Math.max(0,Math.min(1,dn.thr-(e.clientY-dn.y)/r.height*2.2))};
+  const pd=e=>{dn={id:e.pointerId,x:e.clientX,y:e.clientY,cx:st.x,thr:st.thr};fx=st.x;try{canvas.setPointerCapture(e.pointerId)}catch(_){}},pu=e=>{if(dn&&e.pointerId===dn.id){dn=null;fx=null}};const kd=e=>{keys[e.key]=1},ku=e=>{keys[e.key]=0};
+  canvas.addEventListener('pointerdown',pd);addEventListener('pointermove',pm);addEventListener('pointerup',pu);addEventListener('pointercancel',pu);addEventListener('keydown',kd);addEventListener('keyup',ku);
   /* HUD */
   const hd=hud(canvas);hd.innerHTML=`<div style="position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:8px;align-items:center">
     <span id="cT" style="${pill}">⏱ 60</span><div style="flex:1;position:relative;height:14px;border-radius:8px;background:rgba(10,14,40,.6);border:1px solid rgba(255,255,255,.3)"><div id="cB" style="position:absolute;left:0;top:0;bottom:0;border-radius:8px;background:linear-gradient(90deg,#4fe08a,#ffd678)"></div><span id="cG" style="position:absolute;left:50%;top:-20px;transform:translateX(-50%);font-weight:800;font-size:13px;text-shadow:0 2px 6px #000"></span></div>
@@ -53,7 +53,7 @@ export default function start({canvas,cfg,rnd,end}){
   function frame(now){raf=requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;
     if(!st.over){st.t+=dt;
       /* steering */
-      const kx=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0);let tx=fx===null?st.x:(fx-.5)*RW*1.25;if(kx)tx=st.x+kx*6;tx=Math.max(-RW/2+1.1,Math.min(RW/2-1.1,tx));
+      const kx=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0);let tx=fx===null?st.x:fx;if(kx)tx=st.x+kx*6;tx=Math.max(-RW/2+1.1,Math.min(RW/2-1.1,tx));
       const steer=(tx-st.x)*Math.min(1,dt*(rain?3.2:8));st.x+=steer;me.rotation.y=-steer*.9;
       /* speed: always pushing, harder as time goes */
       if(keys.ArrowUp)st.thr=Math.min(1,st.thr+dt*1.5);if(keys.ArrowDown)st.thr=Math.max(0,st.thr-dt*1.5);const vmax=(st.boost>0?62:14+st.thr*33)+st.t*.06;st.v+=(vmax-st.v)*dt*(st.boost>0?2.2:vmax<st.v?1.6:.6);st.boost=Math.max(0,st.boost-dt);st.cool=Math.max(0,st.cool-dt);
@@ -76,7 +76,7 @@ export default function start({canvas,cfg,rnd,end}){
       /* chase result */
       st.gap=st.z-st.tz;st.minGap=Math.min(st.minGap,st.gap);
       if(st.gap<5.5){st.over='caught';msg('🚔 '+'✋',2000);endT=2.2}
-      else if(st.t>=TLIM||st.gap>320){st.over='escaped';msg('💨',2000);endT=2}
+      else if(st.t>=TLIM||st.gap>460){st.over='escaped';msg('💨',2000);endT=2}
     }else{st.v*=.96;st.tv*=st.over==='caught'?.9:1;st.z-=st.v*dt;st.tz-=st.tv*dt;thief.position.z=st.tz;if(st.over==='caught'&&st.z-st.tz<6)st.z=st.tz+6}
     me.position.set(st.x,0,st.z);beacon.position.set(st.tx,0,st.tz);beacon.userData.ar.position.y=2.75+Math.sin(now/180)*.25;hz.position.set(st.tx,2,st.tz+1);hz.intensity=(Math.floor(now/250)%2?1:.25)*(night?260:90);top.position.set(st.x,7,st.z-3);
     if(me.userData.siren){const on=Math.floor(now/180)%2;me.userData.siren[0].emissiveIntensity=on?3:.2;me.userData.siren[1].emissiveIntensity=on?.2:3}
@@ -97,5 +97,5 @@ export default function start({canvas,cfg,rnd,end}){
       end({ok:true,score:pC+pT+pK+pR,reason:'caught',parts:[['pCatch',pC],['pTime',pT],['pClean',pK],['pRule',pR]],ms,rule})}
     else{const pD=Math.round(300*Math.max(0,Math.min(1,(G0-st.minGap)/G0))),pK=Math.max(0,100-30*st.hits);end({ok:false,score:pD+pK,reason:'escaped',parts:[['pDist',pD],['pClean',pK]],ms,rule:false})}}
   raf=requestAnimationFrame(frame);
-  return {stop(){cancelAnimationFrame(raf);canvas.removeEventListener('pointerdown',pd);canvas.removeEventListener('pointermove',pm);removeEventListener('keydown',kd);removeEventListener('keyup',ku);hd.remove();V.dispose()}};
+  return {stop(){cancelAnimationFrame(raf);canvas.removeEventListener('pointerdown',pd);removeEventListener('pointermove',pm);removeEventListener('pointerup',pu);removeEventListener('pointercancel',pu);removeEventListener('keydown',kd);removeEventListener('keyup',ku);hd.remove();V.dispose()}};
 }
