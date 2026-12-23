@@ -858,7 +858,7 @@ function bumpPerson(x,z){const near2=(px,pz)=>{const d=Math.hypot(x-px,z-pz);ret
   if(sus.visible&&near2(sus.position.x,sus.position.z))return true;return false}
 function people(){const a=[[P.x,P.z]];for(const w of WALKERS)a.push([w.g.position.x,w.g.position.z]);for(const o of LIVE.values())a.push([o.x,o.z]);a.push([sus.position.x,sus.position.z]);return a}
 function stepVehicles(dt){const ppl=people(),E=VEH.filter(o=>o.emerg&&o.on>0),TT=performance.now()/1000;let sd=1e9;
-  for(const v of VEH){if(v.park>0)v.park-=dt;if(v.emerg){v.next-=dt;if(v.on>0)v.on-=dt;else if(v.next<0){v.on=35;v.next=70+rnd()*60}}
+  for(const v of VEH){if(v.park>0)v.park-=dt;if(v.emerg){v.next-=dt;if(v.on>0)v.on-=dt;else if(v.next<0&&MISSIONS_ON){v.on=35;v.next=70+rnd()*60}}
     const em=v.emerg&&v.on>0;let yieldTo=false;
     if(!v.emerg)for(const e of E){if(e.xs===v.xs&&Math.hypot(e.g.position.x-v.g.position.x,e.g.position.z-v.g.position.z)<16){yieldTo=true;break}}
     if(v.lat===undefined)v.lat=1.5;v.lat+=((em?.45:yieldTo?2.55:1.5)-v.lat)*Math.min(1,dt*3);
@@ -1020,7 +1020,7 @@ function walkable(x,z){const m=EXT+10;if(Math.abs(x)<=m&&Math.abs(z)<=m)return t
 /* zoom back in somewhere: drop the detective on the nearest free spot there */
 function landAt(x,z){let best=[x,z];
   for(let r=0;r<12;r+=1.5){let ok=false;for(let a=0;a<8&&!ok;a++){const tx=x+Math.cos(a)*r,tz=z+Math.sin(a)*r;if(!inCol(tx,tz,0,.6)&&walkable(tx,tz)){best=[tx,tz];ok=true}}if(ok)break}
-  P.x=best[0];P.z=best[1];V.x=P.x;V.z=P.z;distT=13;stopAuto()}
+  P.x=best[0];P.z=best[1];V.x=P.x;V.z=P.z;distT=Math.min(distT,30);stopAuto()}
 
 /* ---------- walking routes along roads (downtown → bridge → colony) ---------- */
 let path=[];
@@ -1068,14 +1068,14 @@ function chaiTip(){const ls=t('chaiLines');const left=COINS.filter(o=>!C.got[o.i
   if(DAY%3===1&&sus.visible&&!C.susCaught)return t('chaiSus',{p:placeNear(sus.position.x,sus.position.z)});
   return ls[DAY%ls.length]}
 function openNear(x,z){if(freeAt(x,z))return [x,z];for(let r=.5;r<10;r+=.5)for(let q=0;q<16;q++){const a=q*Math.PI/8,px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;if(freeAt(px,pz))return [px,pz]}return [x,z]}
-function goTo(tx,tz,again){if(!again){STK.n=0;GSPOT=null;let gb=8;for(const s of SPOTS){if(s.kind==='sus')continue;const d=Math.hypot(s.x-tx,s.z-tz);if(d<gb){gb=d;GSPOT=s}}}[tx,tz]=openNear(tx,tz);GOAL=[tx,tz];const fp=findPath(P.x,P.z,tx,tz);if(fp){path=fp;drawRoute();distT=Math.min(distT,22);$('walking').textContent=t('walking');$('walking').style.display='block';hideCard();return}
+function goTo(tx,tz,again){if(!again){STK.n=0;GSPOT=null;let gb=8;for(const s of SPOTS){if(s.kind==='sus')continue;const d=Math.hypot(s.x-tx,s.z-tz);if(d<gb){gb=d;GSPOT=s}}}[tx,tz]=openNear(tx,tz);GOAL=[tx,tz];const fp=findPath(P.x,P.z,tx,tz);if(fp){path=fp;drawRoute();distT=Math.min(distT,30);$('walking').textContent=t('walking');$('walking').style.display='block';hideCard();return}
   let pts=[];
   const s=inColony(P.x),e=inColony(tx);
   if(s===e){pts=s?gridRoute(P.x,P.z,tx,tz,COLONY_XS,COLONY_ZS):gridRoute(P.x,P.z,tx,tz,ROADS,ROADS)}
   else{const bz=near(BRIDGES,(P.z+tz)/2),bzz=near(BRIDGES,s?P.z:tz);const bx0=ROADS[5],bx1=COLONY_XS[0]??CX0;
     if(!s){pts=[...gridRoute(P.x,P.z,bx0,bzz,ROADS,ROADS),[bx0,bzz],[bx1,bzz],...gridRoute(bx1,bzz,tx,tz,COLONY_XS,COLONY_ZS)]}
     else{pts=[...gridRoute(P.x,P.z,bx1,bzz,COLONY_XS,COLONY_ZS),[bx1,bzz],[bx0,bzz],...gridRoute(bx0,bzz,tx,tz,ROADS,ROADS)]}}
-  pts.push([tx,tz]);path=pts;drawRoute();distT=Math.min(distT,22);$('walking').textContent=t('walking');$('walking').style.display='block';hideCard()}
+  pts.push([tx,tz]);path=pts;drawRoute();distT=Math.min(distT,30);$('walking').textContent=t('walking');$('walking').style.display='block';hideCard()}
 function stopAuto(){if(path.length){path=[];$('walking').style.display='none'}drawRoute()}
 const RDOT=new THREE.InstancedMesh(new THREE.CircleGeometry(.38,10),new THREE.MeshBasicMaterial({color:0x7ad0ff,transparent:true,opacity:.9,depthWrite:false}),700);RDOT.count=0;RDOT.frustumCulled=false;RDOT.renderOrder=3;scene.add(RDOT);
 let ROUTE_LEN=0;
@@ -1143,7 +1143,7 @@ $('cX').onclick=()=>{dismissed=nearS;hideCard()};
 /* place cards open from a little farther away, and always on arrival at a place picked from Where to */
 const REACH=2.5;let GSPOT=null;
 function checkNear(){if(dist>OVER||path.length||inRoom||FUN)return;if(skipNear){if(Math.hypot(P.x-skipNear.x,P.z-skipNear.z)<3)return;skipNear=null}
-  let best=null,bd=1e9;for(const s of SPOTS){const d=Math.hypot(s.x-P.x,s.z-P.z);if(d<(s.kind==='sus'?s.r:s.r+REACH)&&d<bd){bd=d;best=s}}
+  let best=null,bd=1e9;for(const s of SPOTS){if(s.kind==='emerg'&&!MISSIONS_ON)continue;const d=Math.hypot(s.x-P.x,s.z-P.z);if(d<(s.kind==='sus'?s.r:s.r+REACH)&&d<bd){bd=d;best=s}}
   if(GSPOT&&!(best&&best.kind==='sus')){const d=Math.hypot(GSPOT.x-P.x,GSPOT.z-P.z);if(d<9)best=GSPOT;else if(d>14)GSPOT=null}
   if(!(best&&best.col))for(const h of housesNear(P.x,P.z,6))if(Math.hypot(h.door.x-P.x,h.door.z-P.z)<3.6)best={kind:'fhouse',x:h.door.x,z:h.door.z,h,id:h.free?'free_'+h.x+'_'+h.z:'h_'+h.name};
   if(best&&best.kind==='sus'){if(C.susCaught&&!(nearS&&nearS.id==='sus'))best=null;else{catchSus();return}}

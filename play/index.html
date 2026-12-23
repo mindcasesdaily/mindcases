@@ -356,7 +356,7 @@ async function buyPack(k){
 async function restore(){if(!IAP)return toast(T("proAppOnly"));try{await IAP.restorePurchases()}catch(e){}await iapRefresh();toast(S.pro||Object.keys(S.packs).length?T("restored"):T("proNone"));route()}
 
 /* ===== small helpers ===== */
-const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._);t._=setTimeout(()=>t.classList.remove("on"),2600)};
+const toast=(m,ms)=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._);t._=setTimeout(()=>t.classList.remove("on"),ms||2600)};
 const solved=()=>Object.values(S.done).filter(v=>v===1).length;
 const played=()=>Object.keys(S.done).length;   // solved + closed (2 wrong tries)
 const rankOf=n=>{let r=0;RANKS.forEach((x,i)=>{if(n>=x)r=i});return r};
@@ -652,7 +652,7 @@ async function signIn(alerts){
   if(!AUTH)return toast(T("proAppOnly"));
   try{const r=await AUTH.signInWithGoogle();USER=r&&r.user;if(!USER)throw 0;shareUser();S.alerts=alerts;save();SIGNING=true;closeSheet();track("login",{method:"google"});
     await cloudLoad();toast(T("synced"));SIGNING=false;home();if(GATE_ID){const g=GATE_ID;GATE_ID=null;go(g)}else if(FROM_CITY&&!cur)setTimeout(toCity,1200)}
-  catch(e){SIGNING=false;toast(T("signFail"))}
+  catch(e){SIGNING=false;const why=String(e&&(e.code||e.message)||e||"").replace(/\s+/g," ").slice(0,90);console.log("signIn failed:",why);toast(T("signFail")+(why&&why!=="0"?" ("+why+")":""),7000)}
 }
 async function signOut(){try{await cloudPush();await AUTH.signOut()}catch(e){}USER=null;shareUser();showSettings();toast(T("signOut")+" ✓")}
 async function deleteAccount(){
