@@ -1506,6 +1506,10 @@ function showPlaces(group){const box=$('places'),m=PLM(),cf=CFG.places||{};box.i
   const sub=(n,ks)=>{if(!ks.length)return;const b=document.createElement('button');b.textContent=n;b.onclick=()=>showPlaces(ks);box.appendChild(b)};
   sub(t('funGo'),cf.fun||['fair','park','market','hosp']);sub(t('oldCases'),cf.old||['haveli','alley','lane','pro'])}
 function openDC(){try{savePos()}catch(e){}location.href='daily.html'}
+/* 10 s after the city opens, quietly fetch today's game files and wake the score server, so the Daily Challenge opens fast */
+setTimeout(()=>{try{const GH='https://mindcasesdaily.github.io/mindcases/',D=new Date(Date.now()-(19*3600000-19800000)).toISOString().slice(0,10);
+  for(const u of [GH+'play/games/text.json',GH+'cases/daily.json',GH+'play/games/g3d.js',...['land','chase','drone','roof'].map(g=>GH+'play/games/'+g+'.js?d='+D)])fetch(u).catch(()=>{});
+  fetch(LIVE_HTTP+'/top?day=today').catch(()=>{})}catch(e){}},10000);
 $('dcpill').textContent=t('dcGo');$('dcpill').onclick=()=>{if(!inRoom)openDC()};
 $('bMap').onclick=()=>{showPlaces();$('ovMap').classList.add('on')};
 $('mHint').onclick=()=>{toast(t('hintAd'),1600);setTimeout(()=>{hintUntil=Date.now()+30000;closeOv();V.x=P.x;V.z=P.z;distT=150;toast(t('hintOn'))},1700)};
