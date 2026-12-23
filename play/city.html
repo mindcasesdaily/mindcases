@@ -112,7 +112,8 @@ input{width:100%;font-family:inherit;font-size:16px;padding:10px 12px;border-rad
 <div class="ov" id="ovHouse"><div class="box">
   <h2 id="hT">🏠 फ़ॉलोअर्स कॉलोनी</h2>
   <p id="hP"></p>
-  <input id="hIn" placeholder="@username" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <div style="position:relative"><span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#ffd678;font-weight:700;pointer-events:none">@</span><input id="hIn" placeholder="username" autocomplete="off" autocapitalize="off" spellcheck="false" style="padding-left:28px"></div>
+  <div id="hSug" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px"></div>
   <div class="row"><button class="go" id="hGo"></button><button class="go alt" id="hX">✕</button></div>
   <p class="small" id="hS"></p>
   <hr style="border-color:rgba(255,214,120,.25)">
@@ -1476,13 +1477,19 @@ $('mHint').onclick=()=>{toast(t('hintAd'),1600);setTimeout(()=>{hintUntil=Date.n
 $('mX').onclick=closeOv;
 function closeOv(){document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));setTimeout(()=>askOpen(),700)}
 $('bHouse').onclick=()=>{if(inRoom)return;if(!MY){toast(t(SIGNED?'houseWait':'guestHouse'),4000);return}closeOv();hideCard();if(dist>OVER){landAt(MY.door.x,MY.door.z+MY.face*3)}else{goTo(MY.door.x,MY.door.z);toast(t('goingHome'),3500)}};
-$('mFind').onclick=()=>{closeOv();$('hS').textContent=t('sample')+HOUSES.filter(s=>!s.empty&&!s.free).slice(0,3).map(s=>'@'+s.name).join(', ');$('hIn').value='';$('ovHouse').classList.add('on')};
+$('mFind').onclick=()=>{closeOv();$('hS').textContent=t('sample')+HOUSES.filter(s=>!s.empty&&!s.free).slice(0,3).map(s=>'@'+s.name).join(', ');$('hIn').value='';$('hSug').innerHTML='';$('ovHouse').classList.add('on');setTimeout(()=>$('hIn').focus(),150)};
 $('hX').onclick=closeOv;$('hInsta').onclick=()=>window.open('https://www.instagram.com/mindcasesdaily/','_blank');
-function findHouse(){const qq=$('hIn').value.trim().replace(/^@/,'').toLowerCase();if(!qq)return;
-  const h=HOUSES.find(x=>x.name.toLowerCase()===qq)||HOUSES.find(x=>x.name.toLowerCase().startsWith(qq))||HOUSES.find(x=>x.name.toLowerCase().includes(qq));
-  if(!h){$('hS').textContent=t('notFound');return}
+const hq=()=>$('hIn').value.replace(/@/g,'').replace(/\s+/g,'').toLowerCase();
+function houseMatches(qq,n){const real=HOUSES.filter(x=>x.name&&!x.empty&&!x.free);const a=real.filter(x=>x.name.toLowerCase().startsWith(qq)),b=real.filter(x=>!x.name.toLowerCase().startsWith(qq)&&x.name.toLowerCase().includes(qq));return a.concat(b).slice(0,n)}
+function hSuggest(){const qq=hq(),box=$('hSug');box.innerHTML='';if(!qq){return}const L=houseMatches(qq,8);
+  if(!L.length){$('hS').textContent=t('notFound');return}$('hS').textContent='';
+  for(const h of L){const b=document.createElement('button');b.className='go alt';b.style.cssText='width:auto;padding:6px 10px;font-size:14px;margin:0';b.textContent='@'+h.name;b.onclick=()=>goHouse(h);box.appendChild(b)}}
+function findHouse(){const qq=hq();if(!qq)return;
+  const h=HOUSES.find(x=>x.name.toLowerCase()===qq)||houseMatches(qq,1)[0];
+  if(!h){$('hS').textContent=t('notFound');return}goHouse(h)}
+function goHouse(h){
   closeOv();stopAuto();P.x=h.door.x;P.z=h.door.z+h.face*1.2;camYaw=h.face>0?0:Math.PI;distT=13;highlight(h);setTimeout(()=>showCard({kind:'fhouse',x:h.door.x,z:h.door.z,h,id:'h_'+h.name}),400);drawRoute()}
-$('hGo').onclick=findHouse;$('hIn').addEventListener('keydown',e=>{if(e.key==='Enter')findHouse()});
+$('hGo').onclick=findHouse;$('hIn').addEventListener('keydown',e=>{if(e.key==='Enter')findHouse()});$('hIn').addEventListener('input',()=>{const v=$('hIn').value;if(v.includes('@'))$('hIn').value=v.replace(/@/g,'');hSuggest()});
 let hl=null;function highlight(h){if(hl)scene.remove(hl);hl=new THREE.Mesh(new THREE.CylinderGeometry(3,3,60,16,1,true),new THREE.MeshBasicMaterial({color:0x7ad0ff,transparent:true,opacity:.18,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));hl.position.set(h.x,30,h.z);scene.add(hl);setTimeout(()=>{if(hl){scene.remove(hl);hl=null}},25000)}
 $('bHelp').onclick=()=>$('ovHelp').classList.add('on');
 function gameSheet(k){savePos();location.replace('index.html?from=city#sheet-'+k)}
