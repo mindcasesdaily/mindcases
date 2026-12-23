@@ -42,11 +42,11 @@ export default function start({canvas,cfg,rnd,end}){
   if(night){lights(city,0xffc070,16)}
   for(let i=0;i<90;i++){let x=(rnd()-.5)*2600,z=-2600+rnd()*3800;if(Math.abs(x)<200)x+=Math.sign(x||1)*260;const b=building(20+rnd()*40,20+rnd()*40,10+rnd()*(rnd()<.2?90:35),night,i%6);b.position.set(x,0,z);S.add(b)}
   const hw=[];for(let z=-4000;z<2000;z+=14){hw.push(-700,4,z);hw.push(700+Math.sin(z/300)*120,4,z)}if(night)lights(hw,0xffb050,12);
-  if(!night){const cg=new THREE.SphereGeometry(1,8,6);for(let i=0;i<26;i++){const c=new THREE.Group();for(let k=0;k<5;k++){const s=new THREE.Mesh(cg,new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.85}));s.scale.set(40+rnd()*40,14+rnd()*10,30+rnd()*30);s.position.set(k*45-90,rnd()*10,rnd()*20);c.add(s)}c.position.set((rnd()-.5)*4000,320+rnd()*250,-4000+rnd()*5000);S.add(c)}}
+  if(!night){const cg=new THREE.SphereGeometry(1,8,6);for(let i=0;i<26;i++){const c=new THREE.Group();for(let k=0;k<5;k++){const s=new THREE.Mesh(cg,new THREE.MeshStandardMaterial({color:0xffffff,emissive:0x8a8f99,roughness:1,transparent:true,opacity:.88}));s.scale.set(40+rnd()*40,14+rnd()*10,30+rnd()*30);s.position.set(k*45-90,rnd()*10,rnd()*20);c.add(s)}c.position.set((rnd()-.5)*4000,320+rnd()*250,-4000+rnd()*5000);S.add(c)}}
   else{const moon=new THREE.Mesh(new THREE.SphereGeometry(60,20,14),new THREE.MeshBasicMaterial({color:0xfff6dd,fog:false}));moon.position.set(-1400,1100,-3200);S.add(moon)}
   /* the plane */
-  const P=plane(night?0x1f4fa8:0xc0392b);S.add(P);const camL=new THREE.PointLight(0xdfe6ff,night?900:300,140,1.5);S.add(camL);const gear=P.userData.gear;gear.visible=false;
-  if(night){P.userData.land.intensity=0;}
+  const P=new THREE.Group(),PB=plane(night?0x1f4fa8:0xc0392b);PB.rotation.y=Math.PI;P.add(PB);S.add(P);const camL=new THREE.PointLight(0xdfe6ff,night?900:300,140,1.5);S.add(camL);const gear=PB.userData.gear;gear.visible=false;
+  if(night){PB.userData.land.intensity=0;}
   const st={x:(rnd()-.5)*140,y:0,z:-2500,vx:0,vy:-3.8,v:74,t:0,mode:'fly',gear:false,track:0,trackN:0};
   st.y=(AIM-st.z)*Math.tan(3*Math.PI/180)+(rnd()-.5)*50;
   const wind=Array.isArray(cfg.wind)?cfg.wind[0]/10:cfg.wind?((rnd()-.5)*8):0;let gust=0,gustT=0;
@@ -89,9 +89,9 @@ export default function start({canvas,cfg,rnd,end}){
     /* lights that react */
     const ang=Math.atan2(st.y+3,AIM-st.z)*180/Math.PI;[2.5,2.83,3.17,3.5].forEach((a,i)=>papi[3-i].color.setHex(ang>a?0xffffff:0xff2a2a));
     const k=Math.floor((now/60)%30);rabbit.geometry.attributes.position.setXYZ(0,0,2,-900+k*30);rabbit.geometry.attributes.position.needsUpdate=true;
-    if(night&&P.userData.land)P.userData.land.intensity=st.gear?60:0;
+    if(night&&PB.userData.land)PB.userData.land.intensity=st.gear?60:0;
     /* camera behind the plane */
-    const want=new THREE.Vector3(st.x*.92-st.vx*.25,(st.mode==='fly'?st.y:0)+12,st.z-42);cpos.lerp(want,Math.min(1,dt*3));
+    const want=new THREE.Vector3(st.x*.92-st.vx*.25,(st.mode==='fly'?st.y:0)+9.5,st.z-35);cpos.lerp(want,Math.min(1,dt*3));
     look.set(st.x,(st.mode==='fly'?st.y:0)+2,st.z+60);cam.position.copy(cpos);if(shake>0){shake-=dt;cam.position.x+=(rnd()-.5)*shake*3;cam.position.y+=(rnd()-.5)*shake*3}
     cam.lookAt(look);camL.position.set(cam.position.x,cam.position.y+6,cam.position.z+8);V.follow(st.x,0,st.z);
     /* HUD */
