@@ -1386,7 +1386,7 @@ function houseShape(h,has,paint){if(!COLW||h.idx===undefined)return;const i=h.id
     if(cc0&&cc0.m){w.copy(cc0.m[0]);r.copy(cc0.m[1])}else{COLW.walls.getMatrixAt(i,w);COLW.roofs.getMatrixAt(i,r)}COLW.walls.getColorAt(i,c);HBASE.set(i,{w,r,c,top:h.top})}
   const B=HBASE.get(i),f3=has('floor3'),ex=(has('floor2')||f3?2.4:0)+(f3?2.4:0);
   const p=new THREE.Vector3(),qq=new THREE.Quaternion(),sc=new THREE.Vector3();B.w.decompose(p,qq,sc);h.h0=sc.y;
-  const wm=new THREE.Matrix4().compose(new THREE.Vector3(p.x,.3+(sc.y+ex)/2,p.z),qq,new THREE.Vector3(sc.x,sc.y+ex,sc.z)),rm=B.r.clone();rm.elements[13]+=ex;h.top=B.top+ex;
+  const wm=new THREE.Matrix4().compose(new THREE.Vector3(p.x,.3+(sc.y+ex)/2,p.z),qq,new THREE.Vector3(sc.x,sc.y+ex,sc.z)),rm=B.r.clone();rm.elements[13]+=ex;h.top=B.top+ex;h.wm=wm;
   const cc=COLBYK.get(i);if(cc&&HID.has(cc)&&cc.m){cc.m[0]=wm;cc.m[1]=rm}else{if(cc)cc.m=null;COLW.walls.setMatrixAt(i,wm);COLW.roofs.setMatrixAt(i,rm);COLW.walls.instanceMatrix.needsUpdate=COLW.roofs.instanceMatrix.needsUpdate=true}
   COLW.walls.setColorAt(i,has('gold')?new THREE.Color(0xffc93c):paint!==undefined&&has('paint')?new THREE.Color(PAINT[paint%PAINT.length]):B.c);COLW.walls.instanceColor.needsUpdate=true}
 /* the things around a house */
@@ -1398,7 +1398,8 @@ function decoGroup(h,has){const g=new THREE.Group();g.position.set(h.x,.3,h.z);c
   if(has('gate')){for(const x of [-.75,.75])box(.22,1.7,.22,M(0xb5651d),x,.85,f*3.6,g);box(1.9,.22,.26,M(0xd6a740),0,1.8,f*3.6,g);box(1.1,.12,.3,M(0x7a2a1a),0,2.02,f*3.6,g)}
   if(has('balcony')&&(has('floor2')||has('floor3'))){box(3,.12,1.1,M(0xd9d2c4),0,h0+.06,f*2.35,g);box(3,.5,.06,M(0xffffff),0,h0+.37,f*2.88,g);for(const x of [-1.47,1.47])box(.06,.5,1.1,M(0xffffff),x,h0+.37,f*2.35,g);
     box(.8,1.5,.08,M(0x3b2416),0,h0+.8,f*1.83,g)}
-  if(has('pool')){const pl=new THREE.Mesh(new THREE.PlaneGeometry(3,1.5),new THREE.MeshLambertMaterial({color:0x3fb8ff,emissive:0x1a6aa0,emissiveIntensity:.8}));pl.rotation.x=-Math.PI/2;pl.position.set(0,.06,-f*2.75);g.add(pl);box(3.3,.12,1.8,M(0xe8e4da),0,.02,-f*2.75,g)}
+  if(has('pool')){const pl=new THREE.Mesh(new THREE.PlaneGeometry(3,1.5),new THREE.MeshLambertMaterial({color:0x3fb8ff,emissive:0x1a6aa0,emissiveIntensity:.8}));pl.rotation.x=-Math.PI/2;pl.position.set(0,.14,-f*2.75);g.add(pl);box(3.4,.12,1.9,M(0xe8e4da),0,.06,-f*2.75,g);   // water sits above the white border
+    const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:0x5fd0ff,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}));gl.scale.set(4,2.4,1);gl.position.set(0,.6,-f*2.75);g.add(gl)}
   if(has('plants'))for(const sx of [-1.1,1.1]){box(.5,.5,.5,M(0x8a5a33),sx,.25,fz+.2,g);const pl=new THREE.Mesh(new THREE.SphereGeometry(.45,10,8),M(0x2f8f3a));pl.position.set(sx,.85,fz+.2);g.add(pl)}
   if(has('diya'))for(let k=0;k<5;k++){const x=-1.6+k*.8;box(.2,.12,.2,M(0xb5651d),x,.06,fz+1.1,g);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:0xffb84d,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}));sp.scale.set(.9,.9,1);sp.position.set(x,.35,fz+1.1);g.add(sp)}
   if(has('lights')){const L2=new THREE.Group();const cols=[0xff4d4d,0x4dff88,0x4da6ff,0xffd24d,0xff66cc];const H=h.top-2.2+.1;let n=0;
@@ -1413,6 +1414,8 @@ function decoGroup(h,has){const g=new THREE.Group();g.position.set(h.x,.3,h.z);c
     const bd=new THREE.Mesh(new THREE.CylinderGeometry(.22,.32,.9,10),gm);bd.position.y=.45;const hd=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),gm);hd.position.y=1.05;
     const hb=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.05,12),gm);hb.position.y=1.2;const ht=new THREE.Mesh(new THREE.CylinderGeometry(.18,.2,.22,10),gm);ht.position.y=1.32;s2.add(bd,hd,hb,ht);s2.position.set(0,RT+.1,0);g.add(s2)}
   if(has('beam')){const bm=new THREE.Mesh(new THREE.CylinderGeometry(.5,1.4,60,12,1,true),new THREE.MeshBasicMaterial({color:0xb36bff,transparent:true,opacity:.22,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));bm.position.set(0,RT+30,0);g.add(bm)}
+  if(has('gold')&&h.wm){const p=new THREE.Vector3(),q=new THREE.Quaternion(),sc=new THREE.Vector3();h.wm.decompose(p,q,sc);   // a shining gold coat over the walls
+    const sh=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:0xffc21a,transparent:true,opacity:.42,depthWrite:false,blending:THREE.AdditiveBlending}));sh.position.set(p.x-h.x,p.y-.3,p.z-h.z);sh.quaternion.copy(q);sh.scale.set(sc.x+.08,sc.y+.04,sc.z+.08);g.add(sh)}
   if(has('gold')){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:0xffd86b,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}));sp.scale.set(9,9,1);sp.position.set(0,2,0);g.add(sp)}
   return g}
 /* 💎 items: real Google Play purchases in the app (the website keeps the 20-second preview) */
@@ -1451,11 +1454,11 @@ function applyOther(i,n,d){const h=HOUSES[i];if(!h||h===MY)return;const o=OTHER.
 function decoFrame(dt,T){for(const o of OTHER.values())if(o.g&&o.g.userData.lights)o.g.userData.lights.children.forEach((m,i)=>m.material.color.set((Math.floor(T*3)+i)%3?m.userData.c:0x222222));if(!DGROUP)return;const L2=DGROUP.userData.lights;if(L2)L2.children.forEach((m,i)=>m.material.color.set((Math.floor(T*3)+i)%3?m.userData.c:0x222222));
   if(DGROUP.userData.dog)DGROUP.userData.dog.children[8].rotation.y=Math.sin(T*10)*.6;
   if(FIRE)for(const b of FIRE.B){b.t+=dt*.55;const L=4.5,pa=b.pts.geometry.attributes.position;   // slow, continuous, sparkling bursts
-    if(b.t>L||(!b.vel.length&&b.t>=0)){b.t=0;b.vel=[];for(let k=0;k<pa.count;k++){const q=rnd()*Math.PI*2,e=Math.asin(rnd()*2-1),sp=1.9+rnd()*1.1;b.vel.push([Math.cos(q)*Math.cos(e)*sp,Math.sin(e)*sp,Math.sin(q)*Math.cos(e)*sp])}
-      b.x=(rnd()-.5)*6;b.z=(rnd()-.5)*6;b.y=FIRE.top+9+rnd()*6;b.pts.material.color.setHSL(rnd(),1,.68)}
+    if(b.t>L||(!b.vel.length&&b.t>=0)){b.t=0;b.vel=[];for(let k=0;k<pa.count;k++){const q=rnd()*Math.PI*2,e=Math.asin(rnd()*2-1),sp=1.4+rnd()*.9;b.vel.push([Math.cos(q)*Math.cos(e)*sp,Math.sin(e)*sp,Math.sin(q)*Math.cos(e)*sp])}
+      b.x=(rnd()-.5)*6;b.z=(rnd()-.5)*6;b.y=FIRE.top+4+rnd()*3;b.pts.material.color.setHSL(rnd(),1,.68)}
     if(b.t<0){b.pts.material.opacity=0;continue}const tt=b.t,sl=1-tt/(L*2.2);
     for(let k=0;k<b.vel.length;k++){const v=b.vel[k];pa.setXYZ(k,b.x+v[0]*tt*sl,b.y+v[1]*tt*sl-.22*tt*tt,b.z+v[2]*tt*sl)}pa.needsUpdate=true;
-    b.pts.material.opacity=Math.max(0,1-tt/L)*(.7+.3*Math.sin(T*16+b.x*3));b.pts.material.size=1.7+.5*Math.sin(T*7+b.z)}}
+    b.pts.material.opacity=Math.max(0,1-(tt/L)*(tt/L))*(.8+.2*Math.sin(T*16+b.x*3));b.pts.material.size=2.6+.6*Math.sin(T*7+b.z)}}
 let shTab='look';
 function shopRow(e,n,sub,btn){const row=document.createElement('div');row.className='it';row.innerHTML='<div class="e">'+e+'</div><div class="n">'+n+'</div><small>'+sub+'</small>';row.appendChild(btn);$('shList').appendChild(row)}
 function wearLook(k){const l=LOOK_BY[k];C.wear=C.wear.filter(x=>{const o=LOOK_BY[x];return !((o.coat&&l.coat)||(o.hat&&l.hat))});C.wear.push(k);saveC();setAvatar()}
