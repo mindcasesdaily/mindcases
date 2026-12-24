@@ -950,7 +950,7 @@ function topFromList(){const tc=CFG&&CFG.top||{};if(Array.isArray(tc.only)&&tc.o
   const hide=new Set((tc.hide||[]).map(x=>String(x).replace(/^@/,'').toLowerCase()));
   return [...m].filter(([n])=>!hide.has(n.toLowerCase())).sort((a,b)=>b[1]-a[1]).slice(0,10)}
 function cityFromList(list){LIST=list;for(const o of OTHER.values())if(o.g)scene.remove(o.g);OTHER.clear();HBASE.clear();TOP=topFromList();buildColony(listNames());
-  LIST.forEach((e,i)=>{const h=HOUSES[i];if(!Array.isArray(e)||!h)return;h.open=e[2]?1:0;h.app=e[3]?1:0;h.ver=e[5]?1:0;if(e[1])applyOther(i,e[0],e[1])});
+  LIST.forEach((e,i)=>{const h=HOUSES[i];if(!Array.isArray(e)||!h)return;h.open=e[2]?1:0;h.app=e[3]?1:0;h.ver=e[5]?1:0;h.fd=e[6]?1:0;if(e[1])applyOther(i,e[0],e[1])});
   for(let i=FILLFROM;i<HOUSES.length;i++){const h=HOUSES[i];h.open=1;const d=demoDeco(i);if(d)applyOther(i,h.name,d)}}
 function gotList(h){listGot=true;if(DEMOV)return;const js=JSON.stringify(h);if(js!==JSON.stringify(LIST)||LOCALIDX>=0&&serverMine())cityFromList(h)
   try{localStorage.setItem('mc_city_list',js)}catch(e){}}
@@ -976,8 +976,8 @@ function refreshSigns(){
 /* ---------- house name labels: a small pool reused for the nearest houses ---------- */
 const POOL=[],TEXC=new Map();
 for(let k=0;k<26;k++){const s=new THREE.Sprite(new THREE.SpriteMaterial({depthWrite:false,transparent:true}));s.scale.set(4.2,4.2*112/512,1);s.visible=false;s.renderOrder=5;scene.add(s);POOL.push(s)}
-function nameTex(n,v){const key=n+(v?'|v':'');let tx=TEXC.get(key);if(tx){TEXC.delete(key);TEXC.set(key,tx);return tx}
-  tx=labelTex('@'+n+(v?' ✓':''),{fg:'#f5ecd9',border:'rgba(255,214,120,.55)'});TEXC.set(key,tx);if(TEXC.size>160){const [k,v]=TEXC.entries().next().value;v.dispose();TEXC.delete(k)}return tx}
+function nameTex(n,v,f){const key=n+(v?'|v':'')+(f?'|f':'');let tx=TEXC.get(key);if(tx){TEXC.delete(key);TEXC.set(key,tx);return tx}
+  tx=labelTex((f?'🎖️ ':'')+'@'+n+(v?' ✓':''),{fg:f?'#ffe3a3':'#f5ecd9',border:f?'rgba(255,196,60,.9)':'rgba(255,214,120,.55)'});TEXC.set(key,tx);if(TEXC.size>160){const [k,v]=TEXC.entries().next().value;v.dispose();TEXC.delete(k)}return tx}
 function housesNear(x,z,r){const out=[];if(!HOUSES.length||x<CX0-r)return out;
   const ci0=Math.floor((x-r-CX0)/CP),ci1=Math.floor((x+r-CX0)/CP),cj0=Math.floor((z-r-CZ0)/CP),cj1=Math.floor((z+r-CZ0)/CP);
   for(let ci=Math.max(0,ci0);ci<=Math.min(COL_COLS-1,ci1);ci++)for(let cj=Math.max(0,cj0);cj<=Math.min(COL_ROWS-1,cj1);cj++){const b=BIDX[ci*COL_ROWS+cj],st=b>=0?BSTART[b]:-1;if(st===undefined||st<0)continue;
@@ -985,7 +985,7 @@ function housesNear(x,z,r){const out=[];if(!HOUSES.length||x<CX0-r)return out;
 let FREETX=null;function freeTex(){return FREETX||(FREETX=labelTex(t('freeLab'),{fg:'#d8d2c2',border:'rgba(200,200,200,.35)'}))}
 let labT=0;function updateLabels(cx,cz,show){for(const s of POOL)s.visible=false;if(!show)return;
   const hs=housesNear(cx,cz,30).sort((a,b)=>Math.hypot(a.x-cx,a.z-cz)-Math.hypot(b.x-cx,b.z-cz)).slice(0,POOL.length);
-  hs.forEach((h,i)=>{const s=POOL[i];s.material.map=nameTex(h.name,h.ver);s.material.needsUpdate=true;s.position.set(h.x,h.top+1,h.z);s.visible=true})}
+  hs.forEach((h,i)=>{const s=POOL[i];s.material.map=nameTex(h.name,h.ver,h.fd);s.material.needsUpdate=true;s.position.set(h.x,h.top+1,h.z);s.visible=true})}
 
 /* ================= INPUT ================= */
 const keys={};addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.key.toLowerCase()]=1});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
@@ -1740,11 +1740,11 @@ function myFromServer(my){if(!my||typeof my.i!=='number')return;C.myHouse=my.i;
   if(C.open===undefined&&my.o===1)C.open=1;
   saveC();setMeLabel&&setMeLabel()}
 /* one house changed somewhere in the city */
-function houseUpdate(m){if(DEMOV)return;const i=m.i;if(typeof i!=='number'||i<0||i>1e6)return;const e=m.n?[String(m.n),String(m.d||''),m.o?1:0,m.c?1:0,m.s|0,m.v?1:0]:0;
+function houseUpdate(m){if(DEMOV)return;const i=m.i;if(typeof i!=='number'||i<0||i>1e6)return;const e=m.n?[String(m.n),String(m.d||''),m.o?1:0,m.c?1:0,m.s|0,m.v?1:0,m.f?1:0]:0;
   while(LIST.length<=i)LIST.push(0);const old=LIST[i];LIST[i]=e;try{localStorage.setItem('mc_city_list',JSON.stringify(LIST))}catch(_){}
   const h=HOUSES[i];
   if(!h||(!old)!==(!e)){clearTimeout(listTimer);listTimer=setTimeout(()=>cityFromList(LIST),i===C.myHouse?0:15000);return}   // a new or removed house: rebuild the colony soon
-  if(!e)return;h.open=e[2];h.app=e[3];h.ver=e[5]?1:0;
+  if(!e)return;h.open=e[2];h.app=e[3];h.ver=e[5]?1:0;h.fd=e[6]?1:0;
   if(i===C.myHouse){if(e[0]!==myName()){if(e[0]!==MYID)C.igOk=e[0];else delete C.igOk;saveC();computeMy();applyDecor()}}
   else applyOther(i,e[0],e[1]);
   const nt=topFromList();if(JSON.stringify(nt)!==JSON.stringify(TOP)){TOP=nt;buildFlags()}}
