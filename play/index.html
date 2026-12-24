@@ -332,7 +332,7 @@ let prices={},plan="yearly";
 async function iapRefresh(){
   if(!IAP)return;
   try{const {purchases}=await IAP.getPurchases({productType:"subs"});const ok=p=>p.purchaseState==="PURCHASED"||p.purchaseState==="1";
-    setPro((purchases||[]).some(p=>p.productIdentifier===PRO.id&&ok(p)))}catch(e){}
+    setPro((purchases||[]).some(p=>p.productIdentifier===PRO.id&&ok(p))||(S.proUntil||0)>Date.now())}catch(e){}   // a Pro gift code (reviewers, giveaways) keeps Pro until its date
   try{const {purchases}=await IAP.getPurchases({productType:"inapp"});
     for(const [k,p] of Object.entries(PACKS))if((purchases||[]).some(x=>x.productIdentifier===p.id&&(x.purchaseState==="PURCHASED"||x.purchaseState==="1")))S.packs[k]=1;save()}catch(e){}
   try{const {products}=await IAP.getProducts({productIdentifiers:Object.values(PACKS).map(p=>p.id),productType:"inapp"});for(const p of products||[])prices[p.identifier]=p.priceString}catch(e){}
