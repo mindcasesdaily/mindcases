@@ -233,6 +233,7 @@ try{const o=JSON.parse(localStorage.getItem(KEY)||"{}");
   for(const k of ["done","hint","tries"])if(o[k])for(const x of Object.keys(o[k]))if(/^\d+$/.test(x)){o[k]["c"+(+x+1)]=o[k][x];delete o[k][x]}  // old saves used 0,1,2…
   Object.assign(S,o);S.set=Object.assign({sfx:true,vib:true,remind:false,timer:false},o.set||{})}catch(e){}
 S.lockR=S.lockR||{};
+const TS0=S.ts||0;   // when this phone last changed the game, before this page saved anything
 function migrateClosed(){for(const k of Object.keys(S.done))if(S.done[k]===0){delete S.done[k];S.tries[k]=1;delete S.lockR[k]}if(S.pro)S.lockR={}}  // old "case closed" → can be solved again
 migrateClosed();
 const RETRY_COINS=50;
@@ -630,9 +631,10 @@ function mergeSave(c){   // keep the most progress from both the phone and the c
   for(const k of ["done","hint","tries","extra","dbl","codes","badges"])S[k]=Object.assign({},c[k]||{},S[k]||{});
   S.fast=Object.assign({},c.fast||{},S.fast||{});
   S.found=S.found||{};for(const [id,f] of Object.entries(c.found||{}))S.found[id]=Object.assign({},f,S.found[id]||{});
-  for(const k of ["coins","best","streak","hintTok","proBonus"])S[k]=Math.max(S[k]||0,c[k]||0);
+  const both=!!(c.ts&&TS0),cNew=(c.ts||0)>TS0;   // coins and tickets can be spent: take the newer copy, not the bigger number
+  for(const k of ["coins","best","streak","hintTok","proBonus"])S[k]=both&&(k==="coins"||k==="hintTok")?((cNew?c[k]:S[k])||0):Math.max(S[k]||0,c[k]||0);
   S.statSent=Object.assign({},c.statSent||{},S.statSent||{});
-  if(c.cal&&(!S.cal||(c.cal.run||0)>(S.cal.run||0)))S.cal=c.cal;   // keep the longer daily-reward run
+  if(c.cal&&(!S.cal||(both?cNew:(c.cal.run||0)>(S.cal.run||0))))S.cal=c.cal;S.ts=Math.max(S.ts||0,c.ts||0);   // daily reward: the newer record, so a claimed day stays claimed
   S.own={t:[...new Set([...(S.own&&S.own.t||[]),...(c.own&&c.own.t||[])])],a:[...new Set([...(S.own&&S.own.a||[]),...(c.own&&c.own.a||[])])]};
 }
 async function cloudLoad(){
