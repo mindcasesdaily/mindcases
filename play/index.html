@@ -627,14 +627,15 @@ function showDelete(){sheet(`<h2 id="sheeth">🗑️ ${T("delAcc")}</h2><p>${T("
 const plain=o=>JSON.parse(JSON.stringify(o));
 function mergeSave(c){   // keep the most progress from both the phone and the cloud
   const n=Object.values(S.done).filter(v=>v===1).length;
-  if(!n&&!Object.keys(S.done).length){const keep={lang:S.lang,set:S.set,pro:S.pro,packs:S.packs};const mx={};for(const k of ["coins","best","streak","hintTok","proBonus"])mx[k]=Math.max(S[k]||0,c[k]||0);Object.assign(S,c,keep,mx);return}
+  if(!n&&!Object.keys(S.done).length){const keep={lang:S.lang,set:S.set,pro:S.pro,packs:S.packs};const mx={};const old=!!(TS0&&c.ts&&c.ts<=TS0);   // the cloud copy is older than this phone: keep this phone's coins and daily reward
+    for(const k of ["coins","best","streak","hintTok","proBonus"])mx[k]=old&&(k==="coins"||k==="hintTok")?(S[k]||0):Math.max(S[k]||0,c[k]||0);if(S.cal&&(old||S.cal.last===istDay()))keep.cal=S.cal;keep.ts=Math.max(S.ts||0,c.ts||0);Object.assign(S,c,keep,mx);return}
   for(const k of ["done","hint","tries","extra","dbl","codes","badges"])S[k]=Object.assign({},c[k]||{},S[k]||{});
   S.fast=Object.assign({},c.fast||{},S.fast||{});
   S.found=S.found||{};for(const [id,f] of Object.entries(c.found||{}))S.found[id]=Object.assign({},f,S.found[id]||{});
   const both=!!(c.ts&&TS0),cNew=(c.ts||0)>TS0;   // coins and tickets can be spent: take the newer copy, not the bigger number
   for(const k of ["coins","best","streak","hintTok","proBonus"])S[k]=both&&(k==="coins"||k==="hintTok")?((cNew?c[k]:S[k])||0):Math.max(S[k]||0,c[k]||0);
   S.statSent=Object.assign({},c.statSent||{},S.statSent||{});
-  if(c.cal&&(!S.cal||(both?cNew:(c.cal.run||0)>(S.cal.run||0))))S.cal=c.cal;S.ts=Math.max(S.ts||0,c.ts||0);   // daily reward: the newer record, so a claimed day stays claimed
+  if(c.cal&&(!S.cal||(S.cal.last!==istDay()||c.cal.last===istDay())&&(both?cNew:(c.cal.run||0)>(S.cal.run||0))))S.cal=c.cal;S.ts=Math.max(S.ts||0,c.ts||0);   // daily reward: the newer record, so a claimed day stays claimed
   S.own={t:[...new Set([...(S.own&&S.own.t||[]),...(c.own&&c.own.t||[])])],a:[...new Set([...(S.own&&S.own.a||[]),...(c.own&&c.own.a||[])])]};
 }
 async function cloudLoad(){
@@ -651,10 +652,11 @@ async function cloudPush(){
   if(!USER||cloudBusy)return;cloudBusy=true;
   try{const keep=plain(S);delete keep.lang;delete keep.set;delete keep.pro;delete keep.packs;   // purchases come back from Google Play, not from here
     try{keep._city=localStorage.getItem("mc_city_v1")||""}catch(e){}
-    await fetch(LIVE_API+"/save",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({u:USER.uid,k:appName(USER.uid,PKU&&PKU.name),j:JSON.stringify(keep)})})}catch(e){}
+    await fetch(LIVE_API+"/save",{method:"POST",keepalive:true,headers:{"content-type":"application/json"},body:JSON.stringify({u:USER.uid,k:appName(USER.uid,PKU&&PKU.name),j:JSON.stringify(keep)})})}catch(e){}
   cloudBusy=false;
 }
 addEventListener("visibilitychange",()=>{if(document.hidden)cloudPush()});
+addEventListener("pagehide",()=>{cloudBusy=false;cloudPush()});   // leaving for the city: send the save now
 async function deleteAccount(){   // "delete my data": empty the saved game on the server and on this phone
   try{await fetch(LIVE_API+"/save",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({u:USER.uid,k:appName(USER.uid,PKU&&PKU.name),j:"{}"})})}catch(e){}
   try{localStorage.removeItem(KEY);localStorage.removeItem("mc_city_v1")}catch(e){}closeSheet();toast(T("delDone"));setTimeout(()=>location.reload(),1200)}
@@ -684,7 +686,7 @@ function claimCal(){
   const c=calState(),today=istDay();if(c.last===today){closeSheet();return}
   const i=c.day%7,r=REWARDS[i];c.day=i+1;c.run=(c.run||0)+1;c.last=today;S.coins+=r;
   if(i===6)S.hintTok=(S.hintTok||0)+1;
-  save();stats();closeSheet();sfx("coin");buzz("win");toast(T("calGot",{n:r})+(i===6?" + 🎟️":""));if(!cur)home();
+  save();cloudPush();stats();closeSheet();sfx("coin");buzz("win");toast(T("calGot",{n:r})+(i===6?" + 🎟️":""));if(!cur)home();
 }
 function showFreeze(){
   const c=calState();
