@@ -52,11 +52,13 @@ h1{font-family:"Rozha One",serif;font-weight:400;color:#ffd678;font-size:26px;ma
 .cgrid button{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#f5ecd9;border-radius:10px;padding:9px;text-align:left;font-size:15px}
 .cgrid button.on{border-color:#ffd678;background:rgba(255,214,120,.18)}
 .x{float:right}
+.mtabs{display:flex;gap:6px;max-width:460px;margin:0 auto 6px}.mtabs button{flex:1;border-radius:12px;border:1px solid rgba(255,214,120,.35);background:rgba(14,18,44,.7);color:#f5ecd9;padding:9px;font-weight:800;font-size:15px}.mtabs button.on{background:#ffd678;color:#2a1a05}
 </style>
 </head>
 <body>
 <div class="scr on" id="home">
   <div class="top"><button class="ib" id="back"></button><button class="ib" id="ccB"></button><span class="ib coins" id="coins">🪙 0</span></div>
+  <div class="mtabs"><button class="on" id="tGame">🎮 Daily Game</button><button id="tBrain">🧠 Brain Puzzle</button></div>
   <h1 id="dcT"></h1><div class="num" id="numT"></div>
   <div class="card">
     <div class="game" id="gName"></div><div class="city" id="cityT"></div>
@@ -93,6 +95,7 @@ h1{font-family:"Rozha One",serif;font-weight:400;color:#ffd678;font-size:26px;ma
   <div class="tabs"><button id="tbT" class="on"></button><button id="tbY"></button></div>
   <div class="stats" id="lbStats"></div><div id="lbList"></div></div></div>
 <div class="ov" id="ccOv"><div class="box"><h2 id="ccT"></h2><div class="cgrid" id="ccList"></div></div></div>
+<div class="ov" id="gate"><div class="box" style="text-align:center;margin-top:18vh"><h2 id="gT"></h2><div class="small" id="gS"></div><button class="big" id="gAd"></button><button class="big" id="gCo" style="background:linear-gradient(#3a4690,#262d63);color:#fff;box-shadow:none"></button><button class="big" id="gFree" style="display:none;background:linear-gradient(#3a4690,#262d63);color:#fff;box-shadow:none"></button><button class="ib" id="gX" style="margin-top:12px"></button></div></div>
 <script src="ads.js"></script>
 <script type="importmap">{"imports":{"https://mindcasesdaily.github.io/mindcases/play/three.module.min.js":"./three.module.min.js"}}</script>
 <script type="module">
@@ -107,8 +110,8 @@ const SAVE='mindcases_demo_v1',CSAVE='mc_city_v1';
 const readS=()=>{try{return JSON.parse(localStorage.getItem(SAVE))||{}}catch(e){return{}}};
 let C={};try{C=JSON.parse(localStorage.getItem(CSAVE))||{}}catch(e){}
 try{const k=localStorage.getItem("mc_cc");if(k&&!C.cc)C.cc=k;else if(C.cc&&!k)localStorage.setItem("mc_cc",C.cc)}catch(e){}   // the chosen country never gets lost
-const MAXP=3,playsUsed=()=>C.dcPlays&&C.dcPlays.d===DAY?C.dcPlays.n:0;
-const EXTRA_MAX=2,extraP=()=>C.dcExtra&&C.dcExtra.d===DAY?C.dcExtra.n:0,maxP=()=>MAXP+extraP(),canExtra=()=>!!(window.MCAds&&window.MCAds.has)&&extraP()<EXTRA_MAX;   // after 3 free plays: watch an ad for +1 play, twice a day
+const MAXP=5,PLAY_C=30,playsUsed=()=>C.dcPlays&&C.dcPlays.d===DAY?C.dcPlays.n:0;
+const EXTRA_MAX=0,extraP=()=>C.dcExtra&&C.dcExtra.d===DAY?C.dcExtra.n:0,maxP=()=>MAXP+extraP(),canExtra=()=>!!(window.MCAds&&window.MCAds.has)&&extraP()<EXTRA_MAX;   // after 3 free plays: watch an ad for +1 play, twice a day
 const saveC=()=>{try{localStorage.setItem(CSAVE,JSON.stringify(C))}catch(e){}};
 if(!C.gid){C.gid=String(1000+Math.floor(Math.random()*9000));saveC()}
 let MEU=null;try{MEU=JSON.parse(localStorage.getItem('mc_user')||'null')}catch(e){}
@@ -161,14 +164,21 @@ async function stats(){try{const [a,y]=await Promise.all([fetch(LIVE+'/top?day=t
   $('pplT').textContent='👥 '+t('ppl',{n:(a.p||0).toLocaleString()});
   const w=y.top&&y.top[0];$('yTopT').textContent=w?'🏆 '+t('yTop')+': '+flag(w[1])+' @'+w[0]+' ('+w[2]+')':''}catch(e){}}
 stats();
-$('back').onclick=$('back2').onclick=()=>{location.href='city.html'};
+$('back').onclick=$('back2').onclick=()=>{location.href='city.html'};$('tBrain').onclick=()=>{location.href='brain.html'};{const TB={hi:['🎮 डेली गेम','🧠 ब्रेन पज़ल'],mr:['🎮 डेली गेम','🧠 ब्रेन पझल']}[L];if(TB){$('tGame').textContent=TB[0];$('tBrain').textContent=TB[1]}}
 $('ccB').onclick=$('ccLine').onclick=()=>showCC(()=>{paintHome()});
 /* play */
 let GAME=null,RUN=null,t0=0,PID=0;
 async function loadGame(g){if(GAME&&GAME.k===g)return GAME.f;const urls=TEST?['./games/'+g+'.js']:[GH+'play/games/'+g+'.js?d='+DAY,'./games/'+g+'.js'];
   for(const u of urls){try{const m=await import(u);GAME={k:g,f:m.default};return m.default}catch(e){}}throw new Error('game')}
 let adBusy=false;
-async function play(){if(!C.cc){showCC(play);return}if(playsUsed()>=maxP()&&canExtra()){if(adBusy)return;adBusy=true;let ok=false;try{ok=await window.MCAds.reward(()=>{C.dcExtra={d:DAY,n:extraP()+1};saveC()},m=>{const e=$('leftT');if(e)e.textContent=m})}finally{adBusy=false}if(!ok){paintHome();const e=$('leftT');if(e)e.textContent=window.MCAds.tx('fail');return}}if(playsUsed()>=maxP()){$('res').classList.remove('on');$('game').classList.remove('on');$('home').classList.add('on');paintHome();return}C.dcPlays={d:DAY,n:playsUsed()+1};saveC();const my=++PID;if(RUN){RUN.stop();RUN=null}
+const coinsNow=()=>readS().coins||0;
+function payGate(){return new Promise(res=>{if(window.MCAds&&window.MCAds.isPro&&window.MCAds.isPro()){res(true);return}
+  $("gT").textContent=t("payT");$("gS").textContent=t("payS");$("gAd").textContent=t("payAd");$("gCo").textContent=t("payCo",{c:PLAY_C,h:coinsNow()});$("gCo").disabled=coinsNow()<PLAY_C;$("gCo").style.opacity=coinsNow()<PLAY_C?.45:1;$("gFree").textContent=t("payFree");$("gFree").style.display="none";$("gX").textContent=t("payNo");
+  const close=v=>{$("gate").classList.remove("on");res(v)};
+  $("gAd").onclick=async()=>{if(adBusy)return;adBusy=true;let ok=false;try{if(!window.MCAds)ok=true;else{let got=false;ok=await window.MCAds.reward(()=>{got=true},m=>{$("gS").textContent=m});ok=ok&&got}}catch(e){ok=false}finally{adBusy=false}
+    if(ok)close(true);else{$("gS").textContent=t("payNoAd");if(coinsNow()<PLAY_C)$("gFree").style.display="block"}};
+  $("gCo").onclick=()=>{if(coinsNow()<PLAY_C)return;addCoins(-PLAY_C);close(true)};$("gFree").onclick=()=>close(true);$("gX").onclick=()=>close(false);$("gate").classList.add("on")})}
+async function play(){if(!C.cc){showCC(play);return}if(playsUsed()>=maxP()&&canExtra()){if(adBusy)return;adBusy=true;let ok=false;try{ok=await window.MCAds.reward(()=>{C.dcExtra={d:DAY,n:extraP()+1};saveC()},m=>{const e=$('leftT');if(e)e.textContent=m})}finally{adBusy=false}if(!ok){paintHome();const e=$('leftT');if(e)e.textContent=window.MCAds.tx('fail');return}}if(playsUsed()<maxP()){const ok=await payGate();if(!ok)return}if(playsUsed()>=maxP()){$('res').classList.remove('on');$('game').classList.remove('on');$('home').classList.add('on');paintHome();return}C.dcPlays={d:DAY,n:playsUsed()+1};saveC();const my=++PID;if(RUN){RUN.stop();RUN=null}
   const f=await loadGame(CH.game);$('home').classList.remove('on');$('res').classList.remove('on');$('game').classList.add('on');
   const cd=$('cd');cd.style.display='flex';for(const n of ['3','2','1']){cd.textContent=n;await new Promise(r=>setTimeout(r,650));if(my!==PID)return}cd.style.display='none';if(RUN){RUN.stop();RUN=null}
   {const o=$('cv'),n=o.cloneNode();o.replaceWith(n)}
@@ -183,7 +193,6 @@ async function onEnd(r){RUN&&RUN.stop();RUN=null;$('game').classList.remove('on'
   if(!C.dcBest||C.dcBest.d!==DAY||r.score>C.dcBest.s){C.dcBest={d:DAY,s:r.score}}
   $('coinT').textContent='';if(C.dcCoin!==DAY){C.dcCoin=DAY;const c=Math.max(2,Math.min(20,Math.round(r.score/50)));addCoins(c);$('coinT').textContent=t('coinsT',{c})}
   saveC();paintHome();
-  if(playsUsed()>1)setTimeout(()=>{try{window.MCAds&&window.MCAds.inter()}catch(e){}},2200);   // full-screen ad after the 2nd+ game of the day (max once per 3 min, never Pro)
   $('signT').textContent=SIGNED?'':t('signLb');$('rankT').textContent='';
   try{const q=await fetch(LIVE+'/score?day='+DAY,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({s:r.score,ms:r.ms,ok:!!r.ok,cc:C.cc||guessCC(),uid:SIGNED?MEU.uid:'',n:MYID,g:C.gid})}).then(x=>x.json());
     if(q&&q.rank)$('rankT').textContent='🌍 '+t('rankT',{r:q.rank})}catch(e){$('rankT').textContent=t('noNet')}

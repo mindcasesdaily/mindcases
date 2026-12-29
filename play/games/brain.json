@@ -1,0 +1,155 @@
+{
+"_help": "Daily Brain Puzzle. 3 puzzles a day, taken from 'list' in order (day 1 = first 3). To choose a day's puzzles yourself add e.g. \"days\": {\"2027-01-05\": [\"magnifier\",\"egg\",\"race\"]}. Stage is 360 wide x 420 high; x,y = centre of the item; s = size. Win steps: tap, drag+to, drag+away, order, answer, hold, tapN. Text can be {\"en\":..,\"hi\":..}. Day changes at 7 PM India time.",
+"days": {},
+"list": [
+{"id":"big","q":{"en":"Tap the BIGGEST number","hi":"सबसे बड़ी संख्या पर टैप करो"},
+ "hint":{"en":"Look at the value, not the size.","hi":"आकार नहीं, संख्या की कीमत देखो।"},
+ "items":[{"id":"n7","t":"7","x":95,"y":150,"s":120},{"id":"n18","t":"18","x":262,"y":135,"s":78},{"id":"n99","t":"99","x":215,"y":300,"s":26},{"id":"n5","t":"5","x":100,"y":320,"s":95}],
+ "win":{"tap":"n99"}},
+
+{"id":"magnifier","q":{"en":"Find the [🔍|mg] magnifying glass","hi":"[🔍|mg] मैग्निफ़ाइंग ग्लास ढूंढो"},
+ "hint":{"en":"Read the question again 😉","hi":"सवाल फिर से पढ़ो 😉"},
+ "items":[{"id":"a","e":"🔑","x":80,"y":120,"s":56},{"id":"b","e":"📁","x":200,"y":110,"s":60},{"id":"c","e":"🕶️","x":300,"y":170,"s":56},{"id":"d","e":"🧢","x":110,"y":250,"s":58},{"id":"e","e":"☕","x":240,"y":260,"s":56},{"id":"f","e":"📱","x":70,"y":360,"s":52},{"id":"g","e":"🖊️","x":190,"y":360,"s":52},{"id":"h","e":"🧳","x":300,"y":350,"s":60}],
+ "win":{"tap":"mg"}},
+
+{"id":"egg","q":{"en":"Help the chick come out","hi":"चूज़े को बाहर निकालो"},
+ "hint":{"en":"Keep tapping the egg.","hi":"अंडे पर बार-बार टैप करो।"},
+ "items":[{"id":"egg","e":"🥚","x":180,"y":240,"s":130},{"id":"nest","e":"🪹","x":180,"y":345,"s":110,"deco":true,"z":1}],
+ "win":{"tapN":"egg","n":6,"swap":{"egg":"🐣"},"say":{"en":"Peep peep! 🐥","hi":"चीं चीं! 🐥"}}},
+
+{"id":"key","q":{"en":"Find the hidden key","hi":"छुपी हुई चाबी ढूंढो"},
+ "hint":{"en":"Things can be moved.","hi":"चीज़ों को हिलाया जा सकता है।"},
+ "items":[{"id":"key","e":"🔑","x":110,"y":305,"s":44,"z":1},{"id":"rock","e":"🪨","x":110,"y":300,"s":115,"drag":true,"z":3},{"id":"tree","e":"🌳","x":265,"y":200,"s":130},{"id":"bush","e":"🌿","x":270,"y":350,"s":64},{"id":"flower","e":"🌼","x":80,"y":150,"s":50}],
+ "win":{"seq":[{"drag":"rock","away":70},{"tap":"key"}]}},
+
+{"id":"months","q":{"en":"How many months have 28 days?","hi":"कितने महीनों में 28 दिन होते हैं?"},
+ "hint":{"en":"Every month has at least 28 days.","hi":"हर महीने में कम से कम 28 दिन होते हैं।"},
+ "items":[{"id":"cal","e":"📅","x":180,"y":110,"s":100,"deco":true}],
+ "win":{"answer":"12"}},
+
+{"id":"thief","q":{"en":"Catch the thief!","hi":"चोर को पकड़ो!"},
+ "hint":{"en":"Drag the police car.","hi":"पुलिस की गाड़ी को खींचो।"},
+ "items":[{"id":"thief","e":"🦹","x":272,"y":165,"s":84},{"id":"bank","e":"🏦","x":90,"y":140,"s":90},{"id":"car","e":"🚓","x":90,"y":330,"s":84,"drag":true}],
+ "win":{"drag":"car","to":"thief","say":{"en":"Caught! 🚨","hi":"पकड़ा गया! 🚨"}}},
+
+{"id":"order","q":{"en":"Tap the animals from smallest to biggest","hi":"जानवरों को सबसे छोटे से सबसे बड़े तक टैप करो"},
+ "hint":{"en":"Real size, not picture size.","hi":"असली आकार देखो, तस्वीर का नहीं।"},
+ "items":[{"id":"ele","e":"🐘","x":85,"y":140,"s":42},{"id":"ant","e":"🐜","x":255,"y":150,"s":100},{"id":"cat","e":"🐱","x":110,"y":320,"s":76},{"id":"mouse","e":"🐭","x":270,"y":320,"s":56}],
+ "win":{"order":["ant","mouse","cat","ele"]}},
+
+{"id":"morning","q":{"en":"Make it morning","hi":"सुबह कर दो"},
+ "hint":{"en":"Move the moon away.","hi":"चाँद को हटाओ।"},
+ "items":[{"id":"sun","e":"☀️","x":255,"y":105,"s":88,"hidden":true,"z":1},{"id":"moon","e":"🌙","x":255,"y":105,"s":90,"drag":true,"z":3},{"id":"house","e":"🏠","x":130,"y":320,"s":120},{"id":"sleep","e":"😴","x":265,"y":330,"s":62}],
+ "win":{"drag":"moon","away":80,"show":["sun"],"swap":{"sleep":"😃"}}},
+
+{"id":"heavy","q":{"en":"Which is heavier?","hi":"कौन ज़्यादा भारी है?"},
+ "hint":{"en":"Both are 1 kg!","hi":"दोनों 1 किलो हैं!"},
+ "items":[{"id":"l1","t":{"en":"1 kg of iron 🔩","hi":"1 किलो लोहा 🔩"},"x":180,"y":95,"s":28,"deco":true},{"id":"l2","t":{"en":"1 kg of cotton ☁️","hi":"1 किलो रुई ☁️"},"x":180,"y":150,"s":28,"deco":true},
+  {"id":"b1","t":{"en":"Iron","hi":"लोहा"},"x":180,"y":240,"s":26,"btn":true},{"id":"b2","t":{"en":"Cotton","hi":"रुई"},"x":180,"y":305,"s":26,"btn":true},{"id":"b3","t":{"en":"Both same","hi":"दोनों बराबर"},"x":180,"y":370,"s":26,"btn":true}],
+ "win":{"tap":"b3"}},
+
+{"id":"plant","q":{"en":"Help the plant grow","hi":"पौधे को बड़ा करो"},
+ "hint":{"en":"Plants need water.","hi":"पौधों को पानी चाहिए।"},
+ "items":[{"id":"pl","e":"🌱","x":180,"y":320,"s":80},{"id":"drop","e":"💧","x":85,"y":130,"s":64,"drag":true},{"id":"sunp","e":"🌤️","x":285,"y":110,"s":70,"deco":true}],
+ "win":{"drag":"drop","to":"pl","consume":true,"swap":{"pl":"🌻"}}},
+
+{"id":"next","q":{"en":"What comes next?  2, 4, 8, 16, ?","hi":"आगे क्या आएगा?  2, 4, 8, 16, ?"},
+ "hint":{"en":"Each number doubles.","hi":"हर संख्या दोगुनी होती है।"},
+ "items":[{"id":"d","e":"🧠","x":180,"y":110,"s":90,"deco":true}],
+ "win":{"answer":"32"}},
+
+{"id":"diamond","q":{"en":"Hide the diamond from the thief","hi":"हीरे को चोर से छुपाओ"},
+ "hint":{"en":"Put it in the bag.","hi":"उसे बैग में रख दो।"},
+ "items":[{"id":"gem","e":"💎","x":110,"y":210,"s":64,"drag":true},{"id":"thief","e":"🦹","x":280,"y":130,"s":74},{"id":"bag","e":"👜","x":265,"y":330,"s":96},{"id":"lamp","e":"🪔","x":90,"y":350,"s":50,"deco":true}],
+ "win":{"drag":"gem","to":"bag","consume":true,"say":{"en":"Safe! 😎","hi":"सुरक्षित! 😎"}}},
+
+{"id":"think","q":{"en":"Help the detective get an idea","hi":"जासूस को आइडिया दिलाओ"},
+ "hint":{"en":"Press and hold the detective.","hi":"जासूस को दबाकर रखो।"},
+ "items":[{"id":"det","e":"🕵️","x":180,"y":270,"s":120},{"id":"bulb","e":"💡","x":262,"y":135,"s":70,"hidden":true},{"id":"q","e":"❓","x":110,"y":140,"s":50,"deco":true}],
+ "win":{"hold":"det","ms":1500,"show":["bulb"],"hide":["q"]}},
+
+{"id":"race","q":{"en":"In a race you pass the runner in 2nd place. Which place are you in now?","hi":"दौड़ में तुम दूसरे नंबर वाले को पीछे छोड़ते हो। अब तुम किस नंबर पर हो?"},
+ "hint":{"en":"You took HIS place.","hi":"तुमने उसकी जगह ली है।"},
+ "items":[{"id":"run","e":"🏃","x":180,"y":110,"s":80,"deco":true},{"id":"b1","t":{"en":"1st","hi":"पहले"},"x":180,"y":220,"s":26,"btn":true},{"id":"b2","t":{"en":"2nd","hi":"दूसरे"},"x":180,"y":290,"s":26,"btn":true},{"id":"b3","t":{"en":"3rd","hi":"तीसरे"},"x":180,"y":360,"s":26,"btn":true}],
+ "win":{"tap":"b2"}},
+
+{"id":"phone","q":{"en":"Charge the phone","hi":"फ़ोन चार्ज करो"},
+ "hint":{"en":"Drag the plug.","hi":"प्लग को खींचो।"},
+ "items":[{"id":"ph","e":"📱","x":255,"y":290,"s":100},{"id":"bat","e":"🪫","x":255,"y":150,"s":54,"deco":true},{"id":"plug","e":"🔌","x":90,"y":160,"s":74,"drag":true}],
+ "win":{"drag":"plug","to":"ph","swap":{"bat":"🔋"}}},
+
+{"id":"math","q":{"en":"What is  5 + 5 × 0 ?","hi":"5 + 5 × 0 कितना होता है?"},
+ "hint":{"en":"Multiply first, then add.","hi":"पहले गुणा, फिर जोड़।"},
+ "items":[{"id":"d","e":"🧮","x":180,"y":110,"s":90,"deco":true}],
+ "win":{"answer":"5"}},
+
+{"id":"dog","q":{"en":"Give the dog its bone","hi":"कुत्ते को उसकी हड्डी दो"},
+ "hint":{"en":"Something is under the dog house.","hi":"कुत्ते के घर के नीचे कुछ है।"},
+ "items":[{"id":"dog","e":"🐕","x":90,"y":310,"s":96},{"id":"bone","e":"🦴","x":262,"y":318,"s":50,"drag":true,"z":1},{"id":"house","e":"🏠","x":262,"y":300,"s":128,"drag":true,"z":3},{"id":"cl","e":"☁️","x":120,"y":120,"s":60,"deco":true}],
+ "win":{"seq":[{"drag":"house","away":70},{"drag":"bone","to":"dog","consume":true,"say":{"en":"Woof! 🐶","hi":"भौं भौं! 🐶"}}]}},
+
+{"id":"stroop","q":{"en":"Tap the word written in its own colour","hi":"वह शब्द टैप करो जो अपने ही रंग में लिखा है"},
+ "hint":{"en":"Read the word, then check its colour.","hi":"शब्द पढ़ो, फिर उसका रंग देखो।"},
+ "items":[{"id":"w1","t":{"en":"RED","hi":"लाल"},"x":110,"y":140,"s":48,"c":"#3b82f6"},{"id":"w2","t":{"en":"GREEN","hi":"हरा"},"x":255,"y":150,"s":44,"c":"#ef4444"},{"id":"w3","t":{"en":"BLUE","hi":"नीला"},"x":115,"y":300,"s":46,"c":"#3b82f6"},{"id":"w4","t":{"en":"YELLOW","hi":"पीला"},"x":250,"y":305,"s":40,"c":"#22c55e"}],
+ "win":{"tap":"w3"}},
+
+{"id":"car","q":{"en":"The car has no fuel. Help it!","hi":"गाड़ी में पेट्रोल नहीं है। मदद करो!"},
+ "hint":{"en":"Take the car to the pump.","hi":"गाड़ी को पेट्रोल पंप तक ले जाओ।"},
+ "items":[{"id":"car","e":"🚗","x":90,"y":330,"s":86,"drag":true},{"id":"pump","e":"⛽","x":270,"y":180,"s":96},{"id":"tree","e":"🌴","x":80,"y":140,"s":80}],
+ "win":{"drag":"car","to":"pump","say":{"en":"Full tank! ⛽","hi":"टंकी फुल! ⛽"}}},
+
+{"id":"legs","q":{"en":"How many legs in total?","hi":"कुल कितने पैर हैं?"},
+ "hint":{"en":"Hens have 2, cows have 4.","hi":"मुर्गी के 2, गाय के 4।"},
+ "items":[{"id":"h1","e":"🐔","x":80,"y":180,"s":80,"deco":true},{"id":"h2","e":"🐔","x":180,"y":180,"s":80,"deco":true},{"id":"cow","e":"🐄","x":285,"y":180,"s":84,"deco":true}],
+ "win":{"answer":"8"}},
+
+{"id":"crowd","q":{"en":"Find the thief in the crowd","hi":"भीड़ में चोर को ढूंढो"},
+ "hint":{"en":"One face is hiding something.","hi":"एक चेहरा कुछ छुपा रहा है।"},
+ "items":[{"grid":{"e":"🙂","cols":5,"rows":5,"x0":52,"y0":95,"dx":64,"dy":66,"s":44,"odd":{"i":17,"e":"🤫","id":"thief"}}}],
+ "win":{"tap":"thief"}},
+
+{"id":"clock","q":{"en":"Tap the clock showing the LATEST time","hi":"सबसे देर वाला समय दिखाने वाली घड़ी टैप करो"},
+ "hint":{"en":"Look at the small hand.","hi":"छोटी सुई देखो।"},
+ "items":[{"id":"c1","e":"🕐","x":100,"y":150,"s":90},{"id":"c4","e":"🕓","x":260,"y":150,"s":90},{"id":"c10","e":"🕙","x":100,"y":310,"s":90},{"id":"c7","e":"🕖","x":260,"y":310,"s":90}],
+ "win":{"tap":"c10"}},
+
+{"id":"door","q":{"en":"Open the door","hi":"दरवाज़ा खोलो"},
+ "hint":{"en":"Look under the plant.","hi":"पौधे के नीचे देखो।"},
+ "items":[{"id":"door","e":"🚪","x":270,"y":250,"s":140},{"id":"key","e":"🔑","x":90,"y":345,"s":40,"drag":true,"z":1},{"id":"pot","e":"🪴","x":90,"y":325,"s":100,"drag":true,"z":3},{"id":"pic","e":"🖼️","x":100,"y":140,"s":64}],
+ "win":{"seq":[{"drag":"pot","away":60},{"drag":"key","to":"door","consume":true,"say":{"en":"The door is open! 🚪","hi":"दरवाज़ा खुल गया! 🚪"}}]}},
+
+{"id":"kids","q":{"en":"A detective has 3 sons. Each son has 1 sister. How many children does he have?","hi":"एक जासूस के 3 बेटे हैं। हर बेटे की 1 बहन है। उसके कुल कितने बच्चे हैं?"},
+ "hint":{"en":"All the sons share the same sister.","hi":"सब बेटों की एक ही बहन है।"},
+ "items":[{"id":"d","e":"👨‍👧‍👦","x":180,"y":110,"s":90,"deco":true}],
+ "win":{"answer":"4"}},
+
+{"id":"fire","q":{"en":"Put out the fire!","hi":"आग बुझाओ!"},
+ "hint":{"en":"Use the red thing.","hi":"लाल वाली चीज़ इस्तेमाल करो।"},
+ "items":[{"id":"fire","e":"🔥","x":250,"y":300,"s":110},{"id":"ext","e":"🧯","x":90,"y":160,"s":84,"drag":true},{"id":"house","e":"🏚️","x":260,"y":150,"s":90}],
+ "win":{"drag":"ext","to":"fire","swap":{"fire":"💨"},"say":{"en":"Fire out! 🚒","hi":"आग बुझ गई! 🚒"}}},
+
+{"id":"count","q":{"en":"How many [🔍|q] can you see?","hi":"तुम्हें कितने [🔍|q] दिख रहे हैं?"},
+ "hint":{"en":"Count the one in the question too.","hi":"सवाल वाला भी गिनो।"},
+ "items":[{"id":"a","e":"🔍","x":80,"y":110,"s":50,"deco":true},{"id":"b","e":"🔍","x":270,"y":120,"s":34,"deco":true},{"id":"c","e":"🔍","x":175,"y":195,"s":42,"deco":true},{"id":"x","e":"🔑","x":110,"y":200,"s":40,"deco":true},{"id":"y","e":"🧢","x":260,"y":200,"s":40,"deco":true}],
+ "win":{"answer":"4"}},
+
+{"id":"fraction","q":{"en":"Which is the smallest?","hi":"सबसे छोटा कौन है?"},
+ "hint":{"en":"1/3 is about 0.33","hi":"1/3 लगभग 0.33 होता है"},
+ "items":[{"id":"b1","t":"0.5","x":180,"y":150,"s":32,"btn":true},{"id":"b2","t":"1/3","x":180,"y":240,"s":32,"btn":true},{"id":"b3","t":"0.4","x":180,"y":330,"s":32,"btn":true}],
+ "win":{"tap":"b2"}},
+
+{"id":"balloon","q":{"en":"Pop the balloon without touching it","hi":"गुब्बारे को छुए बिना फोड़ो"},
+ "hint":{"en":"Something sharp can do it.","hi":"कोई नुकीली चीज़ ये कर सकती है।"},
+ "items":[{"id":"bal","e":"🎈","x":180,"y":160,"s":110},{"id":"pin","e":"📌","x":85,"y":345,"s":60,"drag":true},{"id":"cac","e":"🌵","x":280,"y":335,"s":90,"drag":true},{"id":"ted","e":"🧸","x":180,"y":350,"s":60}],
+ "win":{"drag":["pin","cac"],"to":"bal","swap":{"bal":"💥"}}},
+
+{"id":"upside","q":{"en":"Which number becomes BIGGER when turned upside down?","hi":"कौन सी संख्या उल्टा करने पर बड़ी हो जाती है?"},
+ "hint":{"en":"Turn it and read it again.","hi":"उल्टा करके फिर पढ़ो।"},
+ "items":[{"id":"b9","t":"9","x":180,"y":150,"s":36,"btn":true},{"id":"b6","t":"6","x":180,"y":240,"s":36,"btn":true},{"id":"b8","t":"8","x":180,"y":330,"s":36,"btn":true}],
+ "win":{"tap":"b6"}},
+
+{"id":"odd","q":{"en":"Tap the one that is different","hi":"जो अलग है उस पर टैप करो"},
+ "hint":{"en":"Look at the eyes.","hi":"आँखें देखो।"},
+ "items":[{"grid":{"e":"😐","cols":4,"rows":4,"x0":60,"y0":110,"dx":80,"dy":78,"s":52,"odd":{"i":10,"e":"😑","id":"odd"}}}],
+ "win":{"tap":"odd"}}
+]}
