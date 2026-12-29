@@ -37,17 +37,20 @@ export function tileTex(rep){return canvasTex(128,(g,n)=>{const r=rng(5);g.fillS
 
 /* ---------- night sky dome (gradient + horizon glow) ---------- */
 const SKY_VS=`varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
-const SKY_FS=`uniform vec3 hor,top,glow;varying vec3 vP;void main(){float y=clamp(vP.y,0.,1.);
-  vec3 c=mix(hor,glow,smoothstep(0.,.12,y)*(1.-smoothstep(.12,.55,y)));c=mix(c,top,smoothstep(.3,1.,y));gl_FragColor=vec4(c,1.);
+const SKY_FS=`uniform vec3 hor,top,glow,sunD;uniform float sunK;varying vec3 vP;void main(){float y=clamp(vP.y,0.,1.);
+  vec3 c=mix(hor,glow,smoothstep(0.,.12,y)*(1.-smoothstep(.12,.55,y)));c=mix(c,top,smoothstep(.3,1.,y));
+  float s=max(dot(normalize(vP),sunD),0.);c+=vec3(1.,.72,.42)*(pow(s,900.)*4.+pow(s,60.)*.5+pow(s,6.)*.28)*sunK;gl_FragColor=vec4(c,1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
-function skyMat(horHex){return new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
-  uniforms:{hor:{value:new THREE.Color(horHex)},top:{value:new THREE.Color(0x02030b)},glow:{value:new THREE.Color(0x2c2357)}},vertexShader:SKY_VS,fragmentShader:SKY_FS})}
-export function skyDome(scene,horHex){const m=new THREE.Mesh(new THREE.SphereGeometry(3000,32,16),skyMat(horHex));m.frustumCulled=false;m.renderOrder=-10;scene.add(m);return m}
+export const SUN_DIR=new THREE.Vector3(60,26,-50).normalize();
+function skyMat(horHex,dusk){return new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
+  uniforms:{hor:{value:new THREE.Color(horHex)},top:{value:new THREE.Color(dusk?0x34407e:0x02030b)},glow:{value:new THREE.Color(dusk?0xffa46e:0x2c2357)},sunD:{value:SUN_DIR},sunK:{value:dusk?1:0}},vertexShader:SKY_VS,fragmentShader:SKY_FS})}
+export function skyDome(scene,horHex,dusk){const m=new THREE.Mesh(new THREE.SphereGeometry(3000,32,16),skyMat(horHex,dusk));m.frustumCulled=false;m.renderOrder=-10;scene.add(m);return m}
 
 /* ---------- "night HDRI": a small light-probe scene baked with PMREM ---------- */
-export function nightEnv(renderer,horHex){const s=new THREE.Scene();s.add(new THREE.Mesh(new THREE.SphereGeometry(50,32,16),skyMat(horHex)));
+export function nightEnv(renderer,horHex,dusk){const s=new THREE.Scene();s.add(new THREE.Mesh(new THREE.SphereGeometry(50,32,16),skyMat(horHex,dusk)));
+  if(dusk){const sun=new THREE.Mesh(new THREE.SphereGeometry(6,16,12),new THREE.MeshBasicMaterial({color:new THREE.Color(0xffc58a).multiplyScalar(6)}));sun.position.copy(SUN_DIR).multiplyScalar(42);s.add(sun);const pm=new THREE.PMREMGenerator(renderer);const rt=pm.fromScene(s,.04);pm.dispose();return rt.texture}
   const warm=[0xffb45a,0xff6fa8,0x6fd8ff,0xffe08a];
   for(let i=0;i<14;i++){const a=i/14*Math.PI*2,m=new THREE.Mesh(new THREE.PlaneGeometry(6+Math.random()*8,2+Math.random()*3),new THREE.MeshBasicMaterial({color:new THREE.Color(warm[i%4]).multiplyScalar(2.2),side:THREE.DoubleSide}));
     m.position.set(Math.cos(a)*40,3+Math.random()*6,Math.sin(a)*40);m.lookAt(0,4,0);s.add(m)}
@@ -160,7 +163,7 @@ function stripeTex(a,b){return canvasTex(128,(g,n)=>{for(let i=0;i<8;i++){g.fill
 let KM=null;
 function kitMats(){if(KM)return KM;
   const AW=[['#d9472b','#f6efe2'],['#2f8f5b','#f6efe2'],['#2f6fd9','#f6efe2'],['#e0a92e','#7a2a6a'],['#c2336e','#f6efe2'],['#ff8a3c','#2b2f6a']];
-  KM={solid:stdOrLam({vertexColors:true,map:plasterTex()}),plain:stdOrLam({vertexColors:true}),
+  KM={solid:stdOrLam({vertexColors:true,map:photo(plasterTex(),"painted_plaster_wall",{mean:.93,sat:.3})}),plain:stdOrLam({vertexColors:true}),
     metal:stdOrLam({vertexColors:true,roughness:.4,metalness:.45}),glass:stdOrLam({vertexColors:true,roughness:.1,metalness:.6}),
     paint:stdOrLam({vertexColors:true,roughness:.28,metalness:.18}),
     glow:new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false})};
@@ -636,3 +639,21 @@ export function shopDetail(){if(GEO.shop)return GEO.shop;const K=new Kit(),C=(r,
   for(const s of [-1,1]){K.box('plain',.32,.32,.32,s*1.85,.16,2.1,C(.62,.36,.2));K.sph('plain',.34,.38,.34,s*1.85,.52,2.1,C(.22,.5,.26),7)}
   K.box('plain',.6,.8,.05,1.95,.55,2.4,C(.12,.15,.12),0,-.4,0);
   const out={};for(const k in K.p)out[k]=merge(K.p[k]);return GEO.shop=out}
+
+/* ---------- real photo textures (CC0, polyhaven.com) loaded from GitHub ----------
+   The code-drawn texture is shown first; when the photo arrives its pixels replace it in the
+   same texture object, so nothing else changes. Photos are evened out to the same brightness
+   as the code-drawn ones, so every existing colour still looks the same, just with real detail. */
+const TEXBASE=(/^(localhost|127\.)/.test(location.hostname)&&location.port!=='')?'./tex/':'https://mindcasesdaily.github.io/mindcases/play/tex/';
+const PHOTO=new Map();
+function loadImg(url){return new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=no;i.src=url})}
+export function photo(tex,name,{mean=.85,sat=.5}={}){if(!tex)return tex;
+  const key=name+mean+sat;const p=PHOTO.get(key)||loadImg(TEXBASE+name+'_d.jpg').then(img=>{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);
+    const d=g.getImageData(0,0,c.width,c.height),a=d.data;let s=0;for(let i=0;i<a.length;i+=4)s+=a[i]*.3+a[i+1]*.59+a[i+2]*.11;const m=s/(a.length/4)/255,k=mean/Math.max(m,.05);
+    for(let i=0;i<a.length;i+=4){const l=a[i]*.3+a[i+1]*.59+a[i+2]*.11;for(let q=0;q<3;q++)a[i+q]=Math.min(255,(l+(a[i+q]-l)*sat)*k)}
+    g.putImageData(d,0,0);return c});
+  PHOTO.set(key,p);p.then(c=>{tex.image=c;tex.needsUpdate=true}).catch(()=>{});return tex}
+const NRM=new Map();
+export function photoNormal(mat,name,{scale=.7,rep}={}){if(!GFX.hq||!mat||!mat.isMeshStandardMaterial)return;
+  const p=NRM.get(name)||loadImg(TEXBASE+name+'_n.jpg');NRM.set(name,p);
+  p.then(img=>{const t=new THREE.Texture(img);t.wrapS=t.wrapT=THREE.RepeatWrapping;const src=mat.map;if(src){t.repeat.copy(src.repeat);t.offset.copy(src.offset)}else if(rep)t.repeat.set(rep,rep);t.anisotropy=4;t.needsUpdate=true;mat.normalMap=t;mat.normalScale.set(scale,scale);mat.needsUpdate=true}).catch(()=>{})}
