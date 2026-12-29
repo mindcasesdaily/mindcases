@@ -513,6 +513,7 @@ export function colonyDecor(){if(GEO.cdec)return GEO.cdec;const K=new Kit(),C=(r
   K.box('paint',.32,.5,.75,-1.86,2.3,.3,C(.92,.92,.9));K.box('metal',.02,.4,.6,-2.03,2.3,.3,C(.3,.3,.32));K.box('metal',.22,.04,.04,-1.8,2.02,.0,C(.35,.35,.35));K.box('metal',.22,.04,.04,-1.8,2.02,.6,C(.35,.35,.35)); // AC unit
   K.box('plain',.3,.42,.12,1.75,1.2,.9,C(.82,.8,.74));K.box('glow',.08,.05,.02,1.8,1.3,.9,C(.3,1,.4));             // meter box
   for(const s of [-1,1]){K.cyl('plain',.008,.35,s*.95,2.1,2.75,C(.2,.2,.2),0,0,0,4);K.sph('paint',.15,.12,.15,s*.95,1.85,2.75,C(.7,.38,.2),8);K.sph('plain',.2,.16,.2,s*.95,1.98,2.75,green,6);K.sph('glow',.05,.05,.05,s*.95+.1,1.95,2.88,C(1,.5,.7),5)} // hanging plants
+  for(const s of [-1,1]){K.box('solid',1.23,.42,.12,s*2.685,.24,3.62,white);K.box('solid',1.27,.07,.16,s*2.685,.48,3.62,C(.75,.42,.3))} // compound wall out to the plot edge
   const out={};for(const k in K.p)out[k]=merge(K.p[k]);return GEO.cdec=out}
 function s1(v){return v}
 export function decorMats(){return kitMats()}
@@ -609,3 +610,29 @@ export function balconyModel(){if(GEO.balc)return GEO.balc;const K=new Kit(),C=(
   for(let i=0;i<9;i++)K.sph('glow',.05,.05,.05,-1.4+i*.35,1.02,2.96,new THREE.Color().setHSL(i/9,.9,.65),5);
   return GEO.balc=K}
 export function balconyGroup(){return kitBuild(balconyModel())}
+
+/* a friendly pet dog that faces +z; legs, tail, head and body can be animated */
+export function dogModel(col=0xc8913a){const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:col,roughness:.8}),dk=new THREE.MeshStandardMaterial({color:0x6a3e1a,roughness:.8}),bk=new THREE.MeshStandardMaterial({color:0x111111,roughness:.35}),wh=new THREE.MeshStandardMaterial({color:0xf3e6cc,roughness:.8}),rd=new THREE.MeshStandardMaterial({color:0xd22b2b,roughness:.5});
+  const sp=new THREE.SphereGeometry(.5,14,10),cy=new THREE.CylinderGeometry(.5,.5,1,10),S=(geo,mat,p,x,y,z,sx,sy,sz)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;p.add(o);return o};
+  const body=new THREE.Group();body.position.y=.5;g.add(body);S(sp,m,body,0,0,0,.36,.32,.66);S(sp,wh,body,0,-.07,.13,.27,.22,.42);
+  const col2=new THREE.Mesh(new THREE.TorusGeometry(.13,.025,6,16),rd);col2.position.set(0,.12,.27);col2.rotation.x=1.2;body.add(col2);
+  const head=new THREE.Group();head.position.set(0,.22,.36);body.add(head);S(sp,m,head,0,.02,0,.3,.28,.3);S(sp,wh,head,0,-.05,.16,.17,.13,.22);S(sp,bk,head,0,-.01,.27,.07,.055,.05);
+  S(sp,rd,head,0,-.12,.18,.06,.02,.08);for(const s of [-1,1]){S(sp,bk,head,s*.075,.07,.13,.04,.045,.03);S(sp,dk,head,s*.13,.08,-.03,.08,.18,.06).rotation.z=s*.35}
+  const tail=new THREE.Group();tail.position.set(0,.08,-.3);body.add(tail);S(cy,m,tail,0,.12,-.06,.06,.3,.06).rotation.x=-.6;
+  const legs=[];for(const [x,z] of [[-.11,.2],[.11,.2],[-.11,-.2],[.11,-.2]]){const L=new THREE.Group();L.position.set(x,.4,z);g.add(L);S(cy,m,L,0,-.18,0,.09,.38,.09);S(sp,wh,L,0,-.38,.02,.1,.07,.13);legs.push(L)}
+  g.userData={legs,tail,head,body};return g}
+/* detail for the small corner shops; the shop's front faces +z (front wall at z=1.6, width 3.4 along x) */
+export function shopDetail(){if(GEO.shop)return GEO.shop;const K=new Kit(),C=(r,g,b)=>new THREE.Color(r,g,b);
+  K.box('glow',2.6,1.9,.04,0,1.2,1.62,C(1,.86,.62));
+  for(let i=0;i<3;i++){K.box('plain',2.5,.05,.2,0,.62+i*.52,1.68,C(.4,.26,.15));for(let j=0;j<8;j++)K.box('paint',.2,.24,.12,-1.05+j*.3,.76+i*.52,1.7,new THREE.Color().setHSL(((i*8+j)*.137)%1,.7,.55))}
+  K.box('solid',2.7,.85,.45,0,.43,2.0,C(.58,.38,.22));K.box('solid',2.8,.06,.52,0,.88,2.0,C(.85,.8,.72));
+  for(let j=0;j<4;j++)K.cyl('glass',.17,.26,-.9+j*.6,1.04,2.0,new THREE.Color().setHSL(j*.23,.6,.6));
+  K.cyl('metal',.28,2.9,0,2.18,1.7,C(.62,.62,.64),0,0,Math.PI/2);
+  for(const s of [-1,1])K.box('solid',.28,2.4,.22,s*1.5,1.2,1.66,C(.92,.9,.86));
+  K.box('awn'+(1),3.6,.06,1.05,0,2.42,2.15,C(1,1,1),-.32,0,0);
+  K.box('paint',2.95,.76,.08,0,2.75,1.7,C(.1,.1,.14));
+  K.box('glow',1.4,.05,.05,0,2.1,1.78,C(.85,1,1));
+  K.cyl('paint',.7,.7,.8,3.55,-.7,C(.12,.12,.15));
+  for(const s of [-1,1]){K.box('plain',.32,.32,.32,s*1.85,.16,2.1,C(.62,.36,.2));K.sph('plain',.34,.38,.34,s*1.85,.52,2.1,C(.22,.5,.26),7)}
+  K.box('plain',.6,.8,.05,1.95,.55,2.4,C(.12,.15,.12),0,-.4,0);
+  const out={};for(const k in K.p)out[k]=merge(K.p[k]);return GEO.shop=out}
