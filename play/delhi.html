@@ -50,7 +50,7 @@ function hash(s){s=String(s);let h=2166136261;for(let i=0;i<s.length;i++){h^=s.c
 let seed=7;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
 
 /* ---------- renderer, sky, light (same sunset look as the city) ---------- */
-const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:devicePixelRatio<2,powerPreference:'high-performance'});
+let renderer;try{renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:devicePixelRatio<2,powerPreference:'high-performance'})}catch(e){$('load').innerHTML='<div style="font-size:42px">🏛️</div><div style="font-weight:800;font-size:18px;text-align:center;padding:0 20px">3D graphics are not available right now.<br>Close other apps or tabs and try again.</div><button class="pill" style="color:#fff;cursor:pointer;margin-top:8px" onclick="location.href=\'city.html\'">⬅ City</button>';throw e}
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 $('c').addEventListener('webglcontextlost',e=>{e.preventDefault();setTimeout(()=>location.reload(),600)},false);
 const scene=new THREE.Scene();const SKY=0xd49a8c;scene.background=new THREE.Color(SKY);scene.fog=new THREE.Fog(SKY,160,1300);
