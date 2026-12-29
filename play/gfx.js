@@ -506,6 +506,13 @@ export function colonyDecor(){if(GEO.cdec)return GEO.cdec;const K=new Kit(),C=(r
   for(const s of [-1,1])K.box('glow',.15,.22,.1,s*.78,1.9,1.9,C(1,.78,.42));                                  // wall lamps
   K.box('glow',2.8,.04,.04,0,3.08,2.95,C(1,.72,.35));                                                         // LED strip on balcony
   for(let i=0;i<7;i++)K.sph('glow',.06,.06,.06,-1.35+i*.45,2.22,2.95,new THREE.Color().setHSL(i/7,.9,.65),5); // fairy bulbs under balcony
+  for(const s of [-1,1]){K.box('solid',.3,.9,.3,s*.82,.45,3.62,white);K.box('solid',.38,.08,.38,s*.82,.94,3.62,C(.75,.42,.3));K.sph('glow',.13,.13,.13,s*.82,1.12,3.62,C(1,.86,.55),8)} // gate pillars + lamp globes
+  K.box('paint',.24,.18,.14,.82,.72,3.8,C(.75,.15,.12));                                                     // mailbox
+  for(let i=0;i<2;i++)K.box('solid',.6,.04,.32,0,.02,2.95+i*.38,C(.7,.68,.64));K.box('plain',.8,.02,.45,0,.15,2.15,C(.55,.25,.2)); // path stones, door mat
+  for(const s of [-1,1]){K.cyl('metal',.05,3.3,s*1.68,1.65,1.83,C(.45,.45,.48),0,0,0,6);K.box('metal',.14,.06,.14,s*1.68,3.3,1.83,C(.45,.45,.48))} // downpipes
+  K.box('paint',.32,.5,.75,-1.86,2.3,.3,C(.92,.92,.9));K.box('metal',.02,.4,.6,-2.03,2.3,.3,C(.3,.3,.32));K.box('metal',.22,.04,.04,-1.8,2.02,.0,C(.35,.35,.35));K.box('metal',.22,.04,.04,-1.8,2.02,.6,C(.35,.35,.35)); // AC unit
+  K.box('plain',.3,.42,.12,1.75,1.2,.9,C(.82,.8,.74));K.box('glow',.08,.05,.02,1.8,1.3,.9,C(.3,1,.4));             // meter box
+  for(const s of [-1,1]){K.cyl('plain',.008,.35,s*.95,2.1,2.75,C(.2,.2,.2),0,0,0,4);K.sph('paint',.15,.12,.15,s*.95,1.85,2.75,C(.7,.38,.2),8);K.sph('plain',.2,.16,.2,s*.95,1.98,2.75,green,6);K.sph('glow',.05,.05,.05,s*.95+.1,1.95,2.88,C(1,.5,.7),5)} // hanging plants
   const out={};for(const k in K.p)out[k]=merge(K.p[k]);return GEO.cdec=out}
 function s1(v){return v}
 export function decorMats(){return kitMats()}
@@ -543,7 +550,7 @@ export function potPlant(kind=0,s=1){const K=new Kit(),C=(r,g,b)=>new THREE.Colo
 function poolTileTex(){return GEO.tile||(GEO.tile=canvasTex(128,(g,n)=>{const r=rng(9);for(let y=0;y<8;y++)for(let x=0;x<8;x++){const v=r()*.12;g.fillStyle=`rgb(${(40+v*255)|0},${(150+v*255)|0},${(200+v*200)|0})`;g.fillRect(x*16,y*16,16,16)}
   g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=1.5;for(let i=0;i<=8;i++){g.beginPath();g.moveTo(i*16,0);g.lineTo(i*16,n);g.moveTo(0,i*16);g.lineTo(n,i*16);g.stroke()}},3))}
 /* swimming pool: tiled basin, rippling turquoise water, stone coping, steel ladder, loungers and a striped umbrella */
-export function poolModel(w=3.6,d=2.2){const g=new THREE.Group(),K=new Kit(),C=(r,g2,b)=>new THREE.Color(r,g2,b),stone=C(.9,.87,.8);
+export function poolModel(w=3.6,d=2.2,{lounge=true}={}){const g=new THREE.Group(),K=new Kit(),C=(r,g2,b)=>new THREE.Color(r,g2,b),stone=C(.9,.87,.8);
   const tm=stdOrLam({map:poolTileTex(),emissive:0x0a5a80,emissiveIntensity:.35});
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(w,d),tm);fl.rotation.x=-Math.PI/2;fl.position.y=-.55;g.add(fl);
   for(const [ww,x,z,ry] of [[w,0,-d/2,0],[w,0,d/2,Math.PI],[d,-w/2,0,Math.PI/2],[d,w/2,0,-Math.PI/2]]){const wl=new THREE.Mesh(new THREE.PlaneGeometry(ww,.6),tm);wl.position.set(x,-.25,z);wl.rotation.y=ry;g.add(wl)}
@@ -553,6 +560,9 @@ export function poolModel(w=3.6,d=2.2){const g=new THREE.Group(),K=new Kit(),C=(
   for(const s of [-1,1]){K.cyl('metal',.025,1.1,w/2-.35+s*.18,.2,-d/2+.06,C(.85,.88,.92));K.add('metal',tor(),C(.85,.88,.92),w/2-.35+s*.18,.72,-d/2-.08,.1,.1,.1,Math.PI/2,0,0)}
   for(let i=0;i<3;i++)K.box('metal',.4,.03,.06,w/2-.35,-.1-i*.18,-d/2+.05,C(.85,.88,.92));
   for(const [ww,x,z,sx] of [[w+cw*2,0,-d/2-cw/2,0],[w+cw*2,0,d/2+cw/2,0],[d,-w/2-cw/2,0,1],[d,w/2+cw/2,0,1]])K.box('solid',sx?cw:ww,.6,sx?ww:cw,x,-.3,z,C(.78,.74,.66));
+  for(let i=0;i<4;i++)K.box('glow',.3,.12,.03,-w/2+.6+i*(w-1.2)/3,-.35,d/2-.02,C(.6,.95,1));for(let i=0;i<4;i++)K.box('glow',.3,.12,.03,-w/2+.6+i*(w-1.2)/3,-.35,-d/2+.02,C(.6,.95,1));
+  if(!lounge){K.box('paint',1.3,.07,.5,-w/2+.35,.2,0,C(.95,.95,.93));K.box('solid',.3,.2,.5,-w/2-.1,.1,0,C(.78,.74,.66));for(let i=0;i<3;i++)K.box('solid',.45,.12,d*.6,w/2-.25-i*.42,-.5+i*.16,0,C(.85,.9,.9))}
+  if(!lounge){kitBuild(K,g);return g}
   {const x=w/2+cw+.42,gy=-.6;K.box('paint',.55,.08,1.3,x,gy+.32,.1,C(.97,.97,.95));K.box('paint',.55,.06,.5,x,gy+.5,.75,C(.97,.97,.95),.6,0,0);
     for(const [a,b] of [[-.22,-.45],[.22,-.45],[-.22,.6],[.22,.6]])K.box('metal',.04,.3,.04,x+a,gy+.15,.1+b,C(.7,.7,.72));K.box('plain',.5,.05,.9,x,gy+.39,0,C(.2,.55,.85));
     K.cyl('metal',.03,1.9,x,gy+.95,-.85,C(.8,.8,.8));kitBuild(K,g);const um=new THREE.Mesh(new THREE.ConeGeometry(.95,.4,8,1,true),kitMats().awn2);um.position.set(x,gy+1.95,-.85);g.add(um)}

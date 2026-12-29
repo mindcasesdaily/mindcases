@@ -41,7 +41,7 @@ export default function start({canvas,cfg,rnd,end}){
   thief.position.set(LANES[2],0,-G0);
   /* input */
   let fx=null;const keys={};
-  let dn=null;const pm=e=>{if(!dn||e.pointerId!==dn.id)return;const r=canvas.getBoundingClientRect();fx=dn.cx+(e.clientX-dn.x)/r.width*RW*1.7;st.thr=Math.max(0,Math.min(1,dn.thr-(e.clientY-dn.y)/r.height*2.2))};
+  let dn=null;const pm=e=>{if(!dn||e.pointerId!==dn.id)return;const r=canvas.getBoundingClientRect();const ddx=e.clientX-dn.x,ddy=e.clientY-dn.y;fx=dn.cx+ddx/r.width*RW*.95;if(Math.abs(ddy)>Math.abs(ddx)*1.3&&Math.abs(ddy)>18)st.thr=Math.max(0,Math.min(1,dn.thr-(ddy-Math.sign(ddy)*18)/r.height*1.5))};
   const pd=e=>{dn={id:e.pointerId,x:e.clientX,y:e.clientY,cx:st.x,thr:st.thr};fx=st.x;try{canvas.setPointerCapture(e.pointerId)}catch(_){}},pu=e=>{if(dn&&e.pointerId===dn.id){dn=null;fx=null}};const kd=e=>{keys[e.key]=1},ku=e=>{keys[e.key]=0};
   canvas.addEventListener('pointerdown',pd);addEventListener('pointermove',pm);addEventListener('pointerup',pu);addEventListener('pointercancel',pu);addEventListener('keydown',kd);addEventListener('keyup',ku);
   /* HUD */
@@ -56,7 +56,7 @@ export default function start({canvas,cfg,rnd,end}){
     if(!st.over){st.t+=dt;
       /* steering */
       const kx=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0);let tx=fx===null?st.x:fx;if(kx)tx=st.x+kx*6;tx=Math.max(-RW/2+1.1,Math.min(RW/2-1.1,tx));
-      const steer=(tx-st.x)*Math.min(1,dt*(rain?3.2:8));st.x+=steer;me.rotation.y=-steer*.9;
+      const steer=Math.max(-14*dt,Math.min(14*dt,(tx-st.x)*Math.min(1,dt*(rain?2.6:5))));st.x+=steer;me.rotation.y+=((-steer*.5/Math.max(dt,.001)*.05)-me.rotation.y)*Math.min(1,dt*8);
       /* speed: always pushing, harder as time goes */
       if(keys.ArrowUp)st.thr=Math.min(1,st.thr+dt*1.5);if(keys.ArrowDown)st.thr=Math.max(0,st.thr-dt*1.5);const vmax=(st.boost>0?62:14+st.thr*33)+st.t*.06;st.v+=(vmax-st.v)*dt*(st.boost>0?2.2:vmax<st.v?1.6:.6);st.boost=Math.max(0,st.boost-dt);st.cool=Math.max(0,st.cool-dt);
       st.z-=st.v*dt;
