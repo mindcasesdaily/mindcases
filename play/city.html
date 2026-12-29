@@ -1759,6 +1759,7 @@ function placeBtn(p,cls){const b=document.createElement('button');b.textContent=
 function showPlaces(group){const box=$('places'),m=PLM(),cf=CFG.places||{};box.innerHTML='';
   if(group){for(const k of group)if(m[k])box.appendChild(placeBtn(m[k]));const bk=document.createElement('button');bk.className='alt';bk.textContent=t('backL');bk.onclick=()=>showPlaces();box.appendChild(bk);return}
   {const b=document.createElement('button');b.className='big';b.textContent=t('dcGo');b.onclick=openDC;box.appendChild(b)}
+  if(CFG.delhi!==false){const b=document.createElement('button');b.className='big';b.textContent='🚇 Delhi · Connaught Place';b.onclick=()=>{try{savePos()}catch(e){}location.href='delhi.html'};box.appendChild(b)}
   const done=status(DAILY.id)==='done';box.appendChild(placeBtn({x:m.daily.x,z:m.daily.z,n:done?t('dailyDone'):m.daily.n},'big'));
   for(const k of (cf.main||['home','colony']))if(m[k])box.appendChild(placeBtn(m[k]));
   const sub=(n,ks)=>{if(!ks.length)return;const b=document.createElement('button');b.textContent=n;b.onclick=()=>showPlaces(ks);box.appendChild(b)};
