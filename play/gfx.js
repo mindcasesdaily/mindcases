@@ -528,3 +528,74 @@ export function clueBoardTex(){return canvasTex(512,(g,n)=>{const r=rng(5);g.fil
     g.fillStyle=['#3a4a6a','#6a3a3a','#3a6a4a'][i%3];g.fillRect(-42,-30,84,40);g.fillStyle='#333';g.fillRect(-42,16,60,5);g.fillRect(-42,26,40,5);g.restore();
     g.fillStyle='#e02020';g.beginPath();g.arc(x,y-34,7,0,7);g.fill()});
   g.fillStyle='#fff';g.font='700 40px sans-serif';g.fillText('?',250,250)})}
+
+/* ======================= v4: realistic home purchases ======================= */
+const potLathe=()=>GEO.pot||(GEO.pot=ni(new THREE.LatheGeometry([[0,0],[.3,0],[.34,.05],[.42,.55],[.5,.6],[.5,.68],[.44,.7],[.4,.66],[0,.66]].map(([x,y])=>new THREE.Vector2(x,y)),14)));
+/* a terracotta pot with soil and a leafy plant; kind 0 = bush, 1 = flowering, 2 = tall palm-like */
+export function potPlant(kind=0,s=1){const K=new Kit(),C=(r,g,b)=>new THREE.Color(r,g,b),r=rng(41+kind);
+  K.add('paint',potLathe(),C(.72,.36,.2),0,0,0,s,s,s);K.cyl('plain',.43*s,.03*s,0,.64*s,0,C(.22,.14,.08),0,0,0,12);
+  K.box('glow',.0001,.0001,.0001,0,0,0,C(0,0,0));
+  if(kind===2){for(let i=0;i<7;i++){const a=i/7*Math.PI*2;K.add('plain',sph(6),C(.16,.45+r()*.1,.2),Math.cos(a)*.45*s,1.25*s,Math.sin(a)*.45*s,.55*s,.07*s,.18*s,0,-a,.5)}
+    K.cyl('plain',.06*s,.7*s,0,.95*s,0,C(.42,.3,.16));}
+  else{for(let i=0;i<6;i++){const a=r()*7,d=r()*.22;K.add('plain',sph(8),C(.13+r()*.05,.4+r()*.14,.17),Math.cos(a)*d*s,(.9+r()*.35)*s,Math.sin(a)*d*s,(.26+r()*.1)*s,(.24+r()*.1)*s,(.26+r()*.1)*s)}
+    if(kind===1)for(let i=0;i<9;i++){const a=r()*7,e=r()*1.2;K.sph('glow',.06*s,.06*s,.06*s,Math.cos(a)*Math.cos(e)*.36*s,(1.05+Math.sin(e)*.3)*s,Math.sin(a)*Math.cos(e)*.36*s,new THREE.Color().setHSL([.95,.1,.85,.13][i%4],.85,.62),6)}}
+  return kitBuild(K)}
+function poolTileTex(){return GEO.tile||(GEO.tile=canvasTex(128,(g,n)=>{const r=rng(9);for(let y=0;y<8;y++)for(let x=0;x<8;x++){const v=r()*.12;g.fillStyle=`rgb(${(40+v*255)|0},${(150+v*255)|0},${(200+v*200)|0})`;g.fillRect(x*16,y*16,16,16)}
+  g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=1.5;for(let i=0;i<=8;i++){g.beginPath();g.moveTo(i*16,0);g.lineTo(i*16,n);g.moveTo(0,i*16);g.lineTo(n,i*16);g.stroke()}},3))}
+/* swimming pool: tiled basin, rippling turquoise water, stone coping, steel ladder, loungers and a striped umbrella */
+export function poolModel(w=3.6,d=2.2){const g=new THREE.Group(),K=new Kit(),C=(r,g2,b)=>new THREE.Color(r,g2,b),stone=C(.9,.87,.8);
+  const tm=stdOrLam({map:poolTileTex(),emissive:0x0a5a80,emissiveIntensity:.35});
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(w,d),tm);fl.rotation.x=-Math.PI/2;fl.position.y=-.55;g.add(fl);
+  for(const [ww,x,z,ry] of [[w,0,-d/2,0],[w,0,d/2,Math.PI],[d,-w/2,0,Math.PI/2],[d,w/2,0,-Math.PI/2]]){const wl=new THREE.Mesh(new THREE.PlaneGeometry(ww,.6),tm);wl.position.set(x,-.25,z);wl.rotation.y=ry;g.add(wl)}
+  const wm=waterMesh(new THREE.PlaneGeometry(w,d));const U=wm.material.uniforms;if(U){U.color.value.set(0xaef4ff);U.deep.value.set(0x0b7fa8);U.sky.value.set(0x7fe6ff)}wm.rotation.x=-Math.PI/2;wm.position.y=-.06;g.add(wm);
+  const glow=new THREE.Mesh(new THREE.PlaneGeometry(w*.9,d*.9),new THREE.MeshBasicMaterial({color:0x3fd6ff,transparent:true,opacity:.28,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));glow.rotation.x=-Math.PI/2;glow.position.y=-.5;g.add(glow);
+  const cw=.32;K.box('solid',w+cw*2,.12,cw,0,.06,-d/2-cw/2,stone);K.box('solid',w+cw*2,.12,cw,0,.06,d/2+cw/2,stone);K.box('solid',cw,.12,d,-w/2-cw/2,.06,0,stone);K.box('solid',cw,.12,d,w/2+cw/2,.06,0,stone);
+  for(const s of [-1,1]){K.cyl('metal',.025,1.1,w/2-.35+s*.18,.2,-d/2+.06,C(.85,.88,.92));K.add('metal',tor(),C(.85,.88,.92),w/2-.35+s*.18,.72,-d/2-.08,.1,.1,.1,Math.PI/2,0,0)}
+  for(let i=0;i<3;i++)K.box('metal',.4,.03,.06,w/2-.35,-.1-i*.18,-d/2+.05,C(.85,.88,.92));
+  for(const [ww,x,z,sx] of [[w+cw*2,0,-d/2-cw/2,0],[w+cw*2,0,d/2+cw/2,0],[d,-w/2-cw/2,0,1],[d,w/2+cw/2,0,1]])K.box('solid',sx?cw:ww,.6,sx?ww:cw,x,-.3,z,C(.78,.74,.66));
+  {const x=w/2+cw+.42,gy=-.6;K.box('paint',.55,.08,1.3,x,gy+.32,.1,C(.97,.97,.95));K.box('paint',.55,.06,.5,x,gy+.5,.75,C(.97,.97,.95),.6,0,0);
+    for(const [a,b] of [[-.22,-.45],[.22,-.45],[-.22,.6],[.22,.6]])K.box('metal',.04,.3,.04,x+a,gy+.15,.1+b,C(.7,.7,.72));K.box('plain',.5,.05,.9,x,gy+.39,0,C(.2,.55,.85));
+    K.cyl('metal',.03,1.9,x,gy+.95,-.85,C(.8,.8,.8));kitBuild(K,g);const um=new THREE.Mesh(new THREE.ConeGeometry(.95,.4,8,1,true),kitMats().awn2);um.position.set(x,gy+1.95,-.85);g.add(um)}
+  return g}
+/* clay diya with a flickering flame (emissive) */
+export function diyaModel(){const K=new Kit(),C=(r,g,b)=>new THREE.Color(r,g,b);K.add('paint',hemi(),C(.7,.38,.18),0,.09,0,.16,.09,.12,Math.PI,0,0);K.add('paint',hemi(),C(.82,.5,.25),0,.095,0,.13,.015,.09);
+  K.sph('glow',.03,.08,.03,.08,.16,0,C(1,.78,.3),6);K.sph('glow',.018,.045,.018,.08,.15,0,C(1,1,.85),5);return kitBuild(K)}
+/* flower bed: wooden border, dark soil and rows of coloured flowers */
+export function flowerBed(w=1,d=2.6){const K=new Kit(),C=(r,g,b)=>new THREE.Color(r,g,b),r=rng(77);
+  K.box('plain',w,.08,d,0,.08,0,C(.2,.13,.08));for(const s of [-1,1]){K.box('paint',w+.1,.16,.06,0,.08,s*d/2,C(.55,.36,.2));K.box('paint',.06,.16,d,s*w/2,.08,0,C(.55,.36,.2))}
+  for(let i=0;i<Math.round(d*5);i++)for(let j=0;j<2;j++){const x=(j-.5)*w*.5+(r()-.5)*.08,z=-d/2+.15+i*(d-.3)/(Math.round(d*5)-1);K.cyl('plain',.012,.22,x,.2,z,C(.2,.5,.2),0,0,0,4);
+    K.sph('plain',.09,.05,.09,x,.18,z,C(.18,.5,.22),5);K.sph('glow',.06,.05,.06,x,.32,z,new THREE.Color().setHSL([.95,.12,.78,.02,.6][(i+j)%5],.85,.6),6)}
+  return kitBuild(K)}
+/* GPU fireworks: rockets rise with sparks, then burst into trailing, twinkling stars that fall and fade. All motion runs in the shader. */
+export function fireworks(top=6){const SH=5,PN=150,TR=5,RK=10,n=SH*(PN*TR+RK);const pos=new Float32Array(n*3),dir=new Float32Array(n*3),inf=new Float32Array(n*4);let i=0;const r=rng(99);
+  for(let s=0;s<SH;s++){for(let p=0;p<PN;p++){const q=r()*Math.PI*2,e=Math.asin(r()*2-1),sp=.75+r()*.35,dx=Math.cos(q)*Math.cos(e)*sp,dy=Math.sin(e)*sp,dz=Math.sin(q)*Math.cos(e)*sp,sd=r();
+      for(let k=0;k<TR;k++){dir.set([dx,dy,dz],i*3);inf.set([s,k,sd,0],i*4);i++}}
+    for(let k=0;k<RK;k++){dir.set([0,1,0],i*3);inf.set([s,k,r(),1],i*4);i++}}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('aDir',new THREE.BufferAttribute(dir,3));geo.setAttribute('aInf',new THREE.BufferAttribute(inf,4));
+  geo.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,top+8,0),40);
+  const mat=new THREE.ShaderMaterial({uniforms:{uT:TIME,uTop:{value:top},uPx:{value:Math.min(2,window.devicePixelRatio||1)*(GFX.hq?1:.8)}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,
+    vertexShader:`attribute vec3 aDir;attribute vec4 aInf;uniform float uT,uTop,uPx;varying vec3 vC;varying float vA,vCore;
+      float h1(float n){return fract(sin(n*127.1)*43758.5453);}
+      void main(){float s=aInf.x,k=aInf.y,sd=aInf.z,rk=aInf.w;float L=4.6,ph=uT+s*.92+s*s*.13;float cyc=floor(ph/L),tt=mod(ph,L);float seed=cyc*7.13+s*3.7;
+        vec3 o=vec3((h1(seed)-.5)*8.,uTop+2.5+h1(seed+1.)*2.5,(h1(seed+2.)-.5)*6.);float hue=h1(seed+3.);
+        vec3 c1=.6+.4*cos(6.2831*(hue+vec3(0.,.33,.67)));vec3 p;float a=0.,sz=0.;float up=1.1;
+        if(rk>.5){float t=tt-k*.035;if(t<0.||tt>up){a=0.;p=o;}else{float f=t/up;p=vec3(o.x,mix(uTop+.5,o.y,f*(2.-f)),o.z)+vec3(sin(t*40.+sd*9.)*.03,0.,0.);a=(1.-k/10.)*.9;sz=(1.6-k*.12);}vC=vec3(1.,.75,.4);vCore=1.;}
+        else{float tb=tt-up-k*.05;if(tb<0.){a=0.;p=o;}else{float sp=9.*(1.-exp(-tb*1.9))/1.9;p=o+aDir*sp+vec3(0.,-.55*tb*tb,0.);
+          float life=clamp(1.-tb/3.2,0.,1.);float tw=.55+.45*sin(uT*28.+sd*60.);a=life*life*(k<.5?1.:.55-k*.08)*mix(1.,tw,smoothstep(1.2,2.4,tb));sz=(k<.5?3.:1.9-k*.2)*(.7+.3*life);
+          vC=mix(vec3(1.,.95,.85),c1,smoothstep(.0,.35,tb));vCore=k<.5?1.:.0;if(tb<.12){a*=1.6;sz*=1.6;}}}
+        vA=a;vec4 mv=modelViewMatrix*vec4(p,1.);gl_PointSize=sz*uPx*170./max(1.,-mv.z);gl_Position=projectionMatrix*mv;if(a<=0.)gl_Position=vec4(2.,2.,2.,1.);}`,
+    fragmentShader:`varying vec3 vC;varying float vA,vCore;void main(){vec2 d=gl_PointCoord-.5;float r=length(d)*2.;if(r>1.)discard;float f=pow(1.-r,1.6);vec3 c=vC*f*3.2+vec3(1.)*pow(1.-r,5.)*(.6+vCore*1.6);gl_FragColor=vec4(c*vA,vA*f);}`});
+  const pts=new THREE.Points(geo,mat);pts.frustumCulled=false;pts.renderOrder=9;const g=new THREE.Group();g.add(pts);
+  const fl=new THREE.Sprite(new THREE.SpriteMaterial({color:0xffe2b0,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,map:glowTex()}));fl.scale.set(14,14,1);g.add(fl);g.userData.flash=fl;return g}
+function glowTex(){return GEO.gt||(GEO.gt=canvasTex(64,(g,n)=>{const gr=g.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.3,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,n,n)}))}
+
+/* upper-floor balcony bought from the shop: slab, glass door, wooden railing with balusters, flower boxes and fairy lights. Front = +z. */
+export function balconyModel(){if(GEO.balc)return GEO.balc;const K=new Kit(),C=(r,g,b)=>new THREE.Color(r,g,b),cream=C(.93,.88,.78),wood=C(.32,.2,.11);
+  K.box('solid',3,.14,1.15,0,0,2.37,cream);K.box('solid',3,.1,.16,0,-.1,2.9,C(.82,.76,.66));for(const s of [-1,1])K.box('solid',.14,.3,.3,s*1.2,-.28,1.95,cream);
+  K.box('glass',.9,1.55,.06,0,.85,1.84,C(.35,.55,.75));K.box('solid',1.05,.1,.1,0,1.66,1.86,C(.95,.95,.92));
+  K.box('plain',3,.07,.07,0,.95,2.9,wood);K.box('plain',3,.05,.05,0,.55,2.9,wood);for(const s of [-1,1])K.box('plain',.07,.07,1.05,s*1.47,.95,2.4,wood);
+  for(let i=-6;i<=6;i++)K.box('plain',.04,.85,.04,i*.24,.5,2.9,wood);
+  for(const s of [-1,1]){K.box('plain',.6,.16,.22,s*.95,1.07,2.9,C(.55,.32,.18));for(let j=0;j<3;j++)K.sph('glow',.07,.06,.07,s*.95+(j-1)*.18,1.2,2.9,new THREE.Color().setHSL([.95,.12,.8][j],.85,.62),6)}
+  for(let i=0;i<9;i++)K.sph('glow',.05,.05,.05,-1.4+i*.35,1.02,2.96,new THREE.Color().setHSL(i/9,.9,.65),5);
+  return GEO.balc=K}
+export function balconyGroup(){return kitBuild(balconyModel())}
