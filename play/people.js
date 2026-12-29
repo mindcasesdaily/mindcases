@@ -20,23 +20,60 @@ function load(u){return new Promise((ok,no)=>new GLTFLoader().load(BASE+u,ok,und
 /* ---------- clothes in the shader ---------- */
 const CLOTH_VS=`varying vec3 vBP;
 `;
-const CLOTH_FS=`varying vec3 vBP;uniform vec3 cCoat,cPants,cShirt,cTie,cShoe,cSkin;uniform float cFem,cWrist,cNeck,cOn;
+const CLOTH_FS=`varying vec3 vBP;uniform vec3 cCoat,cPants,cShirt,cTie,cShoe,cSkin,cTrim;uniform float cFem,cWrist,cNeck,cOn,cType,cHem;
 float h3(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}
 float cloth=0.;vec3 clothCol=vec3(0.);
-void clothMask(){float y=vBP.y,ax=abs(vBP.x),z=vBP.z;
+void clothMask(){float y=vBP.y,x=vBP.x,ax=abs(x),z=vBP.z,t=cType;
   float arm=step(.2,ax)*step(1.22,y);
-  float sleeve=arm*step(ax,cWrist);
-  float torso=(1.-arm)*step(.97,y)*step(y,cNeck+max(0.,ax-.065)*2.2);
+  float sl=cWrist;
+  if(t>1.5&&t<2.5)sl=cFem>.5?.36:.41;
+  if(t>2.5&&t<3.5)sl=cWrist-.13;
+  if(t>3.5&&t<4.5)sl=.34;
+  float sleeve=arm*step(ax,sl);
+  float neckTop=cNeck+max(0.,ax-.06)*3.4+step(z,0.)*.025;
+  float torso=(1.-arm)*step(.97,y)*step(y,neckTop);
   float legs=(1.-arm)*step(.085,y)*step(y,.97);
   float shoe=step(y,.085);
-  vec3 c=cCoat*sleeve+cCoat*torso+cPants*legs+cShoe*shoe;
-  float vee=torso*step(0.,z)*step(1.22,y)*step(ax,(y-1.22)*.3)*step(y,cNeck+.01);
-  c=mix(c,cShirt,vee);
-  float tie=vee*step(ax,.016+(1.45-y)*.02)*step(y,1.44)*(1.-cFem);
-  c=mix(c,cTie,tie);
-  float cuff=sleeve*step(cWrist-.035,ax);c*=1.-cuff*.25;
-  float belt=legs*step(.9,y)*(1.-cFem);c=mix(c,vec3(.08,.06,.05),belt*.85);
-  cloth=clamp(sleeve+torso+legs+shoe,0.,1.)*cOn;
+  vec3 c=cCoat*(sleeve+torso)+cPants*legs+cShoe*shoe;
+  c=mix(c,cCoat,legs*step(cHem,y));
+  float bare=0.;
+  float front=step(0.,z);
+  if(t<.5){
+    float vee=torso*front*step(1.22,y)*step(ax,(y-1.22)*.3)*step(y,cNeck+.01);c=mix(c,cShirt,vee);
+    float tie=vee*step(ax,.016+(1.45-y)*.02)*step(y,1.44)*(1.-cFem);c=mix(c,cTie,tie);
+    float cuff=sleeve*step(cWrist-.035,ax);c*=1.-cuff*.25;
+    float belt=legs*step(.9,y)*(1.-cFem);c=mix(c,vec3(.08,.06,.05),belt*.85);
+  }else if(t<1.5){
+    float plk=torso*front*step(ax,.014)*step(1.25,y);c=mix(c,cTrim,plk);
+    float nk=torso*step(neckTop-.03,y);c=mix(c,cTrim,nk);
+    float cuff=sleeve*step(cWrist-.03,ax);c=mix(c,cTrim,cuff*.7);
+  }else if(t<2.5){
+    float den=.82+.36*h3(floor(vec3(x*500.,y*18.,z*500.)));c=mix(c,c*den,legs);
+    float logo=torso*front*step(length(vec2(x,y-1.32)),.055);c=mix(c,cTrim,logo);
+    float hem=sleeve*step(sl-.02,ax);c*=1.-hem*.18;
+    c=mix(c,vec3(.93,.93,.9),shoe);
+  }else if(t<3.5){
+    float plk=torso*front*step(ax,.01)*step(y,neckTop-.02);c=mix(c,cCoat*.78,plk);
+    float col=torso*step(neckTop-.035,y);c=mix(c,cCoat*1.12,col);
+    float roll=sleeve*step(sl-.04,ax);c=mix(c,cCoat*.85,roll);
+    float belt=legs*step(.9,y);c=mix(c,vec3(.09,.06,.04),belt);
+  }else if(t<4.5){
+    float d=x-(-.17+.62*(y-1.));float pallu=(torso+legs*step(.8,y))*step(abs(d),.085);
+    float edge=pallu*step(.06,abs(d));
+    c=mix(c,cTrim,torso*(1.-pallu));
+    c=mix(c,cCoat,pallu);c=mix(c,vec3(.95,.72,.25),edge);
+    c=mix(c,cTrim,sleeve);
+    bare=torso*step(y,1.16)*step(1.01,y)*(1.-pallu);
+  }else if(t<5.5){
+    float emb=torso*front*step(neckTop-.06,y)*step(ax,.11);c=mix(c,vec3(.95,.74,.3),emb*.85);
+    float cuff=sleeve*step(cWrist-.04,ax);c=mix(c,vec3(.95,.74,.3),cuff*.8);
+  }else{
+    float inner=torso*front*step(ax,.07);c=mix(c,cShirt,inner);
+    float zip=torso*front*step(abs(ax-.07),.006);c=mix(c,vec3(.75),zip);
+    float cuff=sleeve*step(cWrist-.04,ax);c*=1.-cuff*.3;
+    float den=.85+.3*h3(floor(vec3(x*500.,y*18.,z*500.)));c=mix(c,c*den,legs);
+  }
+  cloth=clamp(sleeve+torso+legs+shoe-bare,0.,1.)*cOn;
   float n=h3(floor(vBP*260.))*.08+h3(floor(vBP*60.))*.06;
   clothCol=c*(.92+n);}
 `;
@@ -47,7 +84,7 @@ function dress(mat,u){mat.onBeforeCompile=s=>{
       .replace('#include <map_fragment>','#include <map_fragment>\nclothMask();diffuseColor.rgb=mix(diffuseColor.rgb*cSkin,clothCol,cloth);')
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.88,cloth);')
       .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(mix(normal,nonPerturbedNormal,cloth*.9));')};
-  mat.customProgramCacheKey=()=>'mcCloth1'}
+  mat.customProgramCacheKey=()=>'mcCloth3'}
 
 /* ---------- accessories ---------- */
 function hatMesh(col,band){const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:col,roughness:.75}),b=new THREE.MeshStandardMaterial({color:band,roughness:.6});
@@ -55,9 +92,9 @@ function hatMesh(col,band){const g=new THREE.Group(),m=new THREE.MeshStandardMat
   const crown=new THREE.Mesh(new THREE.CylinderGeometry(.095,.115,.11,20),m);crown.position.y=.06;crown.scale.z=.9;g.add(crown);
   const dent=new THREE.Mesh(new THREE.BoxGeometry(.016,.02,.12),new THREE.MeshStandardMaterial({color:new THREE.Color(col).multiplyScalar(.6)}));dent.position.y=.115;g.add(dent);
   const r=new THREE.Mesh(new THREE.CylinderGeometry(.118,.118,.026,20),b);r.position.y=.02;r.scale.z=.9;g.add(r);return g}
-function coatTail(col,fem,half){const pts=fem?[[.15,1.0],[.19,.8],[.23,.5]]:[[.165,.98],[.2,.78],[.225,.56]];
+function coatTail(col,fem,half,len,ov){const pts=len||(fem?[[.15,1.0],[.19,.8],[.23,.5]]:[[.165,.98],[.2,.78],[.225,.56]]);const o=ov||0;
   /* half 1: +x side, half -1: -x side; small gap at the front, overlap at the back */
-  const geo=half>0?new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),12,Math.PI*.1,Math.PI*.95):new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),12,Math.PI*.95,Math.PI*.95);
+  const geo=half>0?new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),12,Math.PI*(.1-o),Math.PI*(.95+o)):new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),12,Math.PI*.95,Math.PI*(.95+o));
   const m=new THREE.MeshStandardMaterial({color:col,roughness:.88,side:THREE.DoubleSide});const t=new THREE.Mesh(geo,m);t.scale.z=.78;return t}
 
 /* attach something placed in body (model) space to a bone so it follows it */
@@ -77,19 +114,47 @@ export function loadPeople(){if(REAL.p)return REAL.p;
 
 /* ---------- build one real person ---------- */
 const DEF={coat:0x7a5230,hat:0x2a2a2a,skin:0xc68a5a,pants:0x22263a,band:0xb8452e,hair:0x1a1410};
+/* outfits: 0 detective coat, 1 kurta / kurti, 2 T-shirt + jeans, 3 shirt + trousers, 4 saree, 5 sherwani / salwar kameez, 6 jacket + jeans */
+const SKINS=[0xc68a5a,0xb07a4e,0x8d5a3a,0xd9a27a,0x9c6a45,0xe0b090,0xa86f48];
+const HAIRS=[0x1a1410,0x1a1410,0x2b1d14,0x3a2618,0x101010,0x8a8580];
+const OUT={
+  m:[[1,[0xf0ead8,0xe39a3b,0x8fb8de,0x7b8b4a,0x7a2632,0xf4f1ea],[0xeeeae0,0xe8e0cc,0x2a2a30],[0xc9a04a,0x6a4a2a,0x8a2a2a]],
+     [2,[0xd2382f,0xf1c232,0x1f8a8a,0x202020,0xf2f2f2,0x2c3e78,0x6b3fa0],[0x2f4a78,0x34405a,0x1f2a40,0x50555c],[0xffffff,0xf1c232,0x222222]],
+     [3,[0x9cc3e6,0xf4f4f0,0xe6a9b8,0xa8d8b9,0xb0b4ba,0xe8d9a8],[0x3a3d44,0x22252c,0x9a8460,0x5a4a3a],[0]],
+     [6,[0x222222,0x5a3a22,0x3d5a85,0x55603a,0x7a2632],[0x2f4a78,0x2a2c32,0x34405a],[0]],
+     [5,[0xf1e6c8,0x7a2632,0x1f3a5a,0xd9b45a],[0xf1ece0,0xe8dcc0],[0]]],
+  f:[[1,[0xe0457b,0x2f9e8f,0xf1a33b,0x6b3fa0,0xd2382f,0x2c6fbf,0xf2d24a],[0xf1ece0,0x2a2a30,0xe8d4b8],[0xc9a04a,0xffffff]],
+     [4,[0xc2185b,0xd32f2f,0xef6c00,0x2e7d32,0x283593,0x6a1b9a,0xf9a825,0x00838f],[0],[0xf2c14e,0x7a1030,0x1a237e,0x2e7d32]],
+     [5,[0x00897b,0xad1457,0x5e35b1,0xf57c00,0x1565c0,0xc0ca33],[0xf5efe0,0xe8d4b8,0xfce4ec],[0]],
+     [2,[0xffffff,0xf8bbd0,0x80cbc4,0xfff176,0x202020],[0x2f4a78,0x34405a],[0xe0457b,0x2c6fbf]],
+     [3,[0xf4f4f0,0x9cc3e6,0xf8bbd0],[0x2a2a30,0x9a8460],[0]]]};
+let SEQ=0;const rr=(k)=>{let h=(k*2654435761)>>>0;return ()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return (h>>>0)/4294967296}};
+function outfit(o,fem){if(o._v)return o._v;return o._v=outfit0(o,fem)}
+function outfit0(o,fem){if(!o.noHat||o.outfit===0)return {type:0};const R=rr(++SEQ*7919+((o.coat??0)|0));const pick=a=>a[(R()*a.length)|0];
+  let L=OUT[fem?'f':'m'];if(o.rider)L=L.filter(x=>x[0]===2||x[0]===3||x[0]===6);const [type,cs,ps,ts]=L[(R()*L.length)|0];const old=R()<.15;
+  const coat=pick(cs),pants=ps[0]===0?coat:pick(ps),trim=ts[0]===0?new THREE.Color(coat).multiplyScalar(.7).getHex():pick(ts);
+  return {type,coat,pants,trim,shirt:type===6?pick([0xf2f2f2,0x9a9a9a,0x222222,0xd2382f]):0xf2efe8,skin:pick(SKINS),hair:old?0x9a958e:pick(HAIRS),
+    w:.94+R()*.16+(old?.04:0),h:.95+R()*.08-(old?.03:0),bun:fem&&R()<.45}}
 function build(o){const fem=!!o.female,T=fem?TPL.f:TPL.m;const model=skClone(T.root);const bones={};model.traverse(b=>{if(b.isBone)bones[b.name]=b});
-  const sk=new THREE.Color(o.skin??DEF.skin),ref=new THREE.Color(0xa8724a);
-  const u={cCoat:{value:new THREE.Color(o.coat??DEF.coat)},cPants:{value:new THREE.Color(o.pants??DEF.pants)},cShirt:{value:new THREE.Color(fem?(o.coat??DEF.coat):0xf2efe8).multiplyScalar(fem?1.15:1)},
-    cTie:{value:new THREE.Color(o.band??DEF.band)},cShoe:{value:new THREE.Color(0x1d1611)},cSkin:{value:new THREE.Color(Math.min(1.6,sk.r/ref.r),Math.min(1.6,sk.g/ref.g),Math.min(1.6,sk.b/ref.b))},
+  const v=outfit(o,fem),ty=v.type;
+  const coatC=v.coat??o.coat??DEF.coat,pantsC=v.pants??o.pants??DEF.pants;
+  const sk=new THREE.Color(v.skin??o.skin??DEF.skin),ref=new THREE.Color(0xa8724a);
+  const u={cCoat:{value:new THREE.Color(coatC)},cPants:{value:new THREE.Color(pantsC)},cShirt:{value:ty?new THREE.Color(v.shirt):new THREE.Color(fem?coatC:0xf2efe8).multiplyScalar(fem?1.15:1)},
+    cTie:{value:new THREE.Color(o.band??DEF.band)},cShoe:{value:new THREE.Color(ty===4?0x6a3a22:0x1d1611)},cSkin:{value:new THREE.Color(Math.min(1.6,sk.r/ref.r),Math.min(1.6,sk.g/ref.g),Math.min(1.6,sk.b/ref.b))},
+    cTrim:{value:new THREE.Color(v.trim??0xc9a04a)},cType:{value:ty},cHem:{value:ty===1?(fem?.62:.64):ty===5?(fem?.54:.52):9},
     cFem:{value:fem?1:0},cWrist:{value:fem?.6:.68},cNeck:{value:fem?1.44:1.5},cOn:{value:1}};
   model.traverse(m=>{if(!m.isMesh)return;m.material=m.material.clone();const nm=(m.material.name||'')+(m.name||'');
-    if(/Superhero|Retopology/i.test(nm))dress(m.material,u);m.castShadow=true;m.userData.noXray=true});
+    if(/Superhero|Retopology/i.test(nm))dress(m.material,u);if(m.material.roughness!==undefined)m.material.roughness=Math.max(m.material.roughness,.3);m.castShadow=true;m.userData.noXray=true});
   model.updateMatrixWorld(true);
-  const head=bones.Head,hair=TPL.hair[fem?(o.noHat?2:1):0].clone(true);hair.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.color=new THREE.Color(o.hair??DEF.hair).multiplyScalar(2.2)}});
+  const head=bones.Head,hair=TPL.hair[fem?((o.noHat&&(ty===0||v.bun))?2:1):0].clone(true);hair.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.color=new THREE.Color(v.hair??o.hair??DEF.hair).multiplyScalar(2.2)}});
   if(head)toBone(model,head,hair);
   if(!o.noHat&&head){const h=hatMesh(o.hat??DEF.hat,o.band??DEF.band);h.position.set(0,fem?1.715:1.765,-.005);toBone(model,head,h)}
-  for(const h of [1,-1]){const t=coatTail(new THREE.Color(o.coat??DEF.coat),fem,h);const bn=bones[(T.side.thigh_l>0)===(h>0)?"thigh_l":"thigh_r"];if(bn)toBone(model,bn,t);else model.add(t)}
-  const wrap=new THREE.Group();wrap.add(model);wrap.scale.setScalar(SC);
+  /* long garments: coat tails, kurta, kameez, sherwani and saree hang from each thigh so they swing with the legs */
+  let len=null,ov=(ty===1||ty===5)?.07:0;if(ty===1)len=fem?[[.15,1.0],[.19,.82],[.22,.6]]:[[.165,.98],[.2,.8],[.215,.62]];
+  else if(ty===5)len=fem?[[.15,1.0],[.2,.78],[.24,.52]]:[[.165,.98],[.205,.75],[.23,.5]];
+  else if(ty===4){len=[[.15,1.0],[.21,.7],[.27,.3],[.29,.08]];ov=.12}
+  if(ty===0||len){const col=new THREE.Color(ty===4?pantsC:coatC);for(const h of [1,-1]){const t=coatTail(col,fem,h,len,ov);const bn=bones[(T.side.thigh_l>0)===(h>0)?"thigh_l":"thigh_r"];if(bn)toBone(model,bn,t);else model.add(t)}}
+  const wrap=new THREE.Group();wrap.add(model);const w=v.w||1,hh=v.h||1;wrap.scale.set(SC*w,SC*hh,SC*w);
   const pick=(base,s)=>{const k1=base+'_l',k2=base+'_r';return (T.side[k1]<0)===(s<0)?k1:k2};
   wrap.userData.rig={T,bones,legL:pick('thigh',-1),legR:pick('thigh',1),armL:pick('upperarm',-1),armR:pick('upperarm',1)};
   return wrap}
@@ -111,11 +176,11 @@ function pose(rig,ud){const sw=(n)=>n.replace(/_(l|r)$/,'');
     setB(rig,ua,Ru,I);setB(rig,'lowerarm'+s,Rl,Ru);setB(rig,'hand'+s,Rl,Rl)}}
 
 /* ---------- city hooks ---------- */
-export function track(g,o){if(!g||(o&&o.scale&&o.scale<.8))return g;LIST.push({g,o:o||{},real:null,on:false,lost:0});if(REAL.ready)upgradeAll();return g}
+export function track(g,o){if(!g||(o&&o.inCar))return g;LIST.push({g,o:o||{},real:null,on:false,lost:0});if(REAL.ready)upgradeAll();return g}
 export function untrackDead(){for(let i=LIST.length-1;i>=0;i--){const e=LIST[i];if(e.g.parent){e.lost=0;continue}if(++e.lost>25){if(e.real)dispose(e.real);LIST.splice(i,1)}}}
 function dispose(w){w.traverse(m=>{if(m.isMesh&&m.material&&m.material.dispose)m.material.dispose()})}
-function setOn(e,on){if(e.on===on)return;e.on=on;
-  if(on&&!e.real){try{e.real=build(e.o);e.real.traverse(m=>{if(m.isSkinnedMesh)m.onBeforeRender=()=>pose(e.real.userData.rig,e.g.userData)});e.g.add(e.real)}catch(err){console.warn('real person',err);e.on=false;return}}
+function setOn(e,on){if(e.on===on||(on&&e.bad))return;e.on=on;
+  if(on&&!e.real){try{e.real=build(e.o);e.real.traverse(m=>{if(m.isSkinnedMesh)m.onBeforeRender=()=>pose(e.real.userData.rig,e.g.userData)});e.g.add(e.real)}catch(err){if(!e.bad)console.warn('real person',err);e.bad=true;e.on=false;return}}
   if(e.real)e.real.visible=on;
   for(const c of e.g.children){if(c===e.real)continue;if(c.isMesh||c.isGroup){if(c.userData.realKeep)continue;c.visible=!on}}}
 function upgradeAll(){/* real bodies are switched on by distance in realFrame */}

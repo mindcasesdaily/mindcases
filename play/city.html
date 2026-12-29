@@ -188,7 +188,7 @@ input{width:100%;font-family:inherit;font-size:16px;padding:10px 12px;border-rad
 <script src="ads.js"></script>
 <script type="module">
 import * as THREE from './three.module.min.js';
-let G=null;try{G=await import('./gfx.js?v=10')}catch(e){console.warn('gfx off',e)}
+let G=null;try{G=await import('./gfx.js?v=11')}catch(e){console.warn('gfx off',e)}
 const HQ=!!(G&&G.GFX.hq);
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -797,7 +797,7 @@ const LAMPS0=lamps(ROADS,ROADS);try{if(HQ)G.lampBeams(scene,LAMPS0[1].geometry.a
 /* ================= PEOPLE ================= */
 let PEOPLE=null;const PPEND=[];
 function person(o={}){if(G&&G.personModel)try{const g=G.personModel(o);g.scale.setScalar(o.scale||1);scene.add(g);if(PEOPLE)PEOPLE.track(g,o);else PPEND.push([g,o]);return g}catch(e){console.warn('person',e)}return personOld(o)}
-if(G)import('./people.js?v=1').then(m=>{PEOPLE=m;m.REAL.max=HQ?10:5;for(const [g,o] of PPEND)m.track(g,o);PPEND.length=0;m.loadPeople()}).catch(e=>console.warn('people',e));
+if(G)import('./people.js?v=2').then(m=>{PEOPLE=m;m.REAL.max=HQ?8:5;for(const [g,o] of PPEND)m.track(g,o);PPEND.length=0;m.loadPeople()}).catch(e=>console.warn('people',e));
 function personOld({coat=0x7a5230,hat=0x2a2a2a,skin=0xc68a5a,scale=1,pants=0x22263a,noHat=false,female=false,band=0xb8452e,hair=0x1a1410}={}){const g=new THREE.Group();
   const legL=box(.3,.9,.3,M(pants),-.19,.45,0,g),legR=box(.3,.9,.3,M(pants),.19,.45,0,g);
   const body=new THREE.Mesh(new THREE.CylinderGeometry(female?.36:.42,female?.66:.55,1.25,12),M(coat));body.position.y=1.5;g.add(body);
@@ -811,7 +811,7 @@ function personOld({coat=0x7a5230,hat=0x2a2a2a,skin=0xc68a5a,scale=1,pants=0x222
     const bd=new THREE.Mesh(new THREE.CylinderGeometry(.365,.365,.09,14),M(band));bd.position.y=2.74;g.add(bd)}
   g.scale.setScalar(scale);g.userData={legL,legR};scene.add(g);return g}
 const FEM={female:true,coat:0xe0559a,pants:0x141414,hat:0x141414,band:0xff8cc6,skin:0xd9a07a};
-function avOpts(){const o=Object.assign({},C.av==='f'?FEM:{});const w=[...C.wear];if(tryLook&&Date.now()<tryLook.until)w.push(tryLook.k);
+function avOpts(){const o=Object.assign({outfit:0},C.av==='f'?FEM:{});const w=[...C.wear];if(tryLook&&Date.now()<tryLook.until)w.push(tryLook.k);
   for(const k of w){const l=LOOK_BY[k];if(!l)continue;if(l.coat)o.coat=l.coat;if(l.hat){o.hat=l.hat;o.band=0x2a1a00}}return o}
 let player=person(avOpts());
 let SAVEDPOS=null;try{SAVEDPOS=JSON.parse(sessionStorage.getItem('mc_city_pos')||'null')}catch(e){}
@@ -867,17 +867,17 @@ const SUS={kind:'sus',get x(){return sus.position.x},get z(){return sus.position
 
 /* ================= VEHICLES (stop for people and for the car in front) ================= */
 const VEH=[];
-function car(col){if(G&&G.vehicleModel)try{const g=G.vehicleModel(col,(q=>q<.42?"auto":((q*1000)|0)%3===0?"taxi":"car")(rnd()),{glow:GLOW,driver:()=>{const r=person({coat:[0x7a5a3a,0x3a5a7a,0x5a3a6a][(rnd()*3)|0],noHat:true,scale:.72});scene.remove(r);r.userData.legL.rotation.x=-1.3;r.userData.legR.rotation.x=-1.3;return r}});scene.add(g);return g}catch(e){console.warn("car",e)}
+function car(col){if(G&&G.vehicleModel)try{const g=G.vehicleModel(col,(q=>q<.42?"auto":((q*1000)|0)%3===0?"taxi":"car")(rnd()),{glow:GLOW,driver:()=>{const r=person({coat:[0x7a5a3a,0x3a5a7a,0x5a3a6a][(rnd()*3)|0],noHat:true,scale:.72,inCar:true});scene.remove(r);r.userData.legL.rotation.x=-1.3;r.userData.legR.rotation.x=-1.3;return r}});scene.add(g);return g}catch(e){console.warn("car",e)}
   const g=new THREE.Group();box(2.2,.7,1.2,HQ?LM({color:col,roughness:.3,metalness:.15}):M(col),0,.6,0,g);box(1.2,.55,1.1,HQ?LM({color:0x9fb4d8,roughness:.08,metalness:.5}):M(0x9fb4d8),-.1,1.2,0,g);if(HQ)try{const hb=G.headBeam();hb.position.set(1.15,.65,0);g.add(hb)}catch(e){}
   for(const [x,z] of [[-.7,-.62],[.7,-.62],[-.7,.62],[.7,.62]]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.2,10),M(0x111111));w.rotation.x=Math.PI/2;w.position.set(x,.3,z);g.add(w)}
   const hl=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:0xfff2c0,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));hl.scale.set(2,2,1);hl.position.set(1.2,.7,0);g.add(hl);
   const br=new THREE.Mesh(new THREE.BoxGeometry(.06,.18,.9),new THREE.MeshBasicMaterial({color:0x550000}));br.position.set(-1.12,.7,0);g.add(br);g.userData.brake=br;
   scene.add(g);return g}
-function bike(col){if(G&&G.bikeModel)try{const g=G.bikeModel(col,{glow:GLOW,scooter:hash(String(col))%2===0});const r=person({coat:[0x2f6fd9,0xd9472b,0x2f8f5b][hash(String(col))%3],noHat:true,scale:.72});scene.remove(r);r.position.set(-.2,.4,0);r.rotation.y=Math.PI/2;r.userData.legL.rotation.x=r.userData.legR.rotation.x=-.9;g.add(r);
+function bike(col){if(G&&G.bikeModel)try{const g=G.bikeModel(col,{glow:GLOW,scooter:hash(String(col))%2===0});const r=person({coat:[0x2f6fd9,0xd9472b,0x2f8f5b][hash(String(col))%3],noHat:true,scale:.72,rider:true});scene.remove(r);r.position.set(-.2,.4,0);r.rotation.y=Math.PI/2;r.userData.legL.rotation.x=r.userData.legR.rotation.x=-.95;r.userData.armL.rotation.x=r.userData.armR.rotation.x=-1.05;g.add(r);
   const helmet=new THREE.Mesh(new THREE.SphereGeometry(.26,12,8),M(col));helmet.position.set(-.2,2.2,0);g.add(helmet);scene.add(g);return g}catch(e){console.warn('bike',e)}
   const g=new THREE.Group();box(1.5,.35,.3,M(col),0,.65,0,g);
   for(const x of [-.6,.6]){const w=new THREE.Mesh(new THREE.TorusGeometry(.3,.07,6,14),M(0x111111));w.position.set(x,.35,0);g.add(w)}
-  const r=person({coat:[0x2f6fd9,0xd9472b,0x2f8f5b][hash(String(col))%3],noHat:true,scale:.72});scene.remove(r);r.position.set(-.1,.35,0);r.userData.legL.rotation.x=-1.2;r.userData.legR.rotation.x=-1.2;g.add(r);
+  const r=person({coat:[0x2f6fd9,0xd9472b,0x2f8f5b][hash(String(col))%3],noHat:true,scale:.72,rider:true});scene.remove(r);r.position.set(-.1,.35,0);r.userData.legL.rotation.x=-1.2;r.userData.legR.rotation.x=-1.2;r.userData.armL.rotation.x=r.userData.armR.rotation.x=-1.05;g.add(r);
   const helmet=new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),M(col));helmet.position.set(-.1,2.2,0);g.add(helmet);
   const hl=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:0xfff2c0,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));hl.scale.set(1.5,1.5,1);hl.position.set(.8,.8,0);g.add(hl);
   scene.add(g);return g}
@@ -943,6 +943,12 @@ function setupVehicles(){for(const v of VEH)scene.remove(v.g);VEH.length=0;addEm
   for(let k=0;k<4;k++)addVehicle('bike',[0xd9472b,0x222222,0x2f6fd9,0xe0a92e][k],ROADS,ROADS);
   if(COLONY_XS.length){for(let k=0;k<14;k++)addVehicle(k%2?'bike':'car',CC[k%CC.length],COLONY_XS,COLONY_ZS)}}
 /* nobody walks through anybody: block a step that goes closer than 0.9 m to another person */
+/* vehicles are solid: the detective walks around cars, autos and bikes, never through them */
+const _vb=new THREE.Box3();function vehBox(g){let h=g.userData.hb;if(!h){const ry=g.rotation.y,p=g.position.clone();g.rotation.y=0;g.position.set(0,0,0);g.updateMatrixWorld(true);_vb.makeEmpty();const _bb=new THREE.Box3();g.traverse(m=>{if(!m.isMesh||m.isSprite||!m.visible||!m.geometry)return;const mt=Array.isArray(m.material)?m.material[0]:m.material;if(!mt||mt.transparent||mt.blending!==THREE.NormalBlending||mt.depthWrite===false)return;if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();_bb.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld);if(_bb.max.y<.05)return;_vb.union(_bb)});if(_vb.isEmpty())_vb.set(new THREE.Vector3(-1.2,0,-.6),new THREE.Vector3(1.2,1,.6));g.rotation.y=ry;g.position.copy(p);g.updateMatrixWorld(true);h=g.userData.hb={x0:_vb.min.x,x1:_vb.max.x,z0:_vb.min.z,z1:_vb.max.z}}return h}
+function bumpVeh(x,z){if(rideK||inRoom)return false;const r=.32;const hit=g=>{if(!g||!g.parent||g.visible===false)return false;const dx=x-g.position.x,dz=z-g.position.z;if(dx*dx+dz*dz>16)return false;const h=vehBox(g),c=Math.cos(-g.rotation.y),s=Math.sin(-g.rotation.y),lx=dx*c+dz*s,lz=-dx*s+dz*c;
+  if(!(lx>h.x0*g.scale.x-r&&lx<h.x1*g.scale.x+r&&lz>h.z0*g.scale.z-r&&lz<h.z1*g.scale.z+r))return false;
+  /* already overlapping (e.g. a car drove into you): let the step out happen */const ox=P.x-g.position.x,oz=P.z-g.position.z,olx=ox*c+oz*s,olz=-ox*s+oz*c;return !(olx>h.x0*g.scale.x-r&&olx<h.x1*g.scale.x+r&&olz>h.z0*g.scale.z-r&&olz<h.z1*g.scale.z+r)};
+  for(const v of VEH)if(hit(v.g))return true;if(typeof DGROUP!=="undefined"&&DGROUP&&hit(DGROUP))return true;return false}
 function bumpPerson(x,z){const near2=(px,pz)=>{const d=Math.hypot(x-px,z-pz);return d<.9&&d<Math.hypot(P.x-px,P.z-pz)};
   for(const w of WALKERS)if(near2(w.g.position.x,w.g.position.z))return true;
   for(const o of LIVE.values())if(near2(o.x,o.z))return true;
@@ -1827,7 +1833,7 @@ function frame(){const bv=inRoom?'visible':'hidden';if($('back').style.visibilit
   if(ROOFM){if(path.length)stopAuto();if(vx||vz){const m=Math.hypot(vx,vz)||1;P.x=clamp(P.x+vx/m*3*dt,ROOFM.x0,ROOFM.x1);P.z=clamp(P.z+vz/m*3*dt,ROOFM.z0,ROOFM.z1);P.yaw=Math.atan2(vx,vz);ROOFM.t+=dt*9;ROOFM.mv=1}else ROOFM.mv=0;vx=vz=0}
   if(SWIM){if(path.length)stopAuto();if(vx||vz){const m=Math.hypot(vx,vz)||1;P.x=clamp(P.x+vx/m*2.4*dt,SWIM.x0,SWIM.x1);P.z=clamp(P.z+vz/m*2.4*dt,SWIM.z0,SWIM.z1);P.yaw=Math.atan2(vx,vz);SWIM.t+=dt*5.5}else SWIM.t+=dt*1.6;vx=vz=0}
   if(C.deco&&C.deco.car&&!rideK&&!SWIM&&!carHint){const sp=carSpot();if(sp&&Math.hypot(P.x-sp.x,P.z-sp.z)<3.2){carHint=1;toast('🚗 '+t('d_car')+': '+t('rideBtn')+' ↘',3500)}}
-  if(vx||vz){const stp=Math.min(spd*dt,STEPMAX);STEPMAX=1e9;const ox0=P.x,oz0=P.z;const [nx,nz]=collide(P.x+vx*stp,P.z+vz*stp),ok=(x,z)=>walkable(x,z)&&!bumpPerson(x,z);if(ok(nx,nz)){P.x=nx;P.z=nz}else if(ok(nx,P.z))P.x=nx;else if(ok(P.x,nz))P.z=nz;else for(const an of [1.1,-1.1,1.9,-1.9]){const ca=Math.cos(an),sa=Math.sin(an),sx=vx*ca-vz*sa,sz=vx*sa+vz*ca;const [ax,az]=collide(P.x+sx*stp,P.z+sz*stp);if(ok(ax,az)){P.x=ax;P.z=az;break}}if(RK&&Math.hypot(P.x-ox0,P.z-oz0)<stp*.4)P.cs=(P.cs||0)*.4;P.yaw=Math.atan2(vx,vz);P.walk+=dt*spd*1.6}else P.walk*=.85;
+  if(vx||vz){const stp=Math.min(spd*dt,STEPMAX);STEPMAX=1e9;const ox0=P.x,oz0=P.z;const [nx,nz]=collide(P.x+vx*stp,P.z+vz*stp),ok=(x,z)=>walkable(x,z)&&!bumpPerson(x,z)&&!bumpVeh(x,z);if(ok(nx,nz)){P.x=nx;P.z=nz}else if(ok(nx,P.z))P.x=nx;else if(ok(P.x,nz))P.z=nz;else for(const an of [1.1,-1.1,1.9,-1.9]){const ca=Math.cos(an),sa=Math.sin(an),sx=vx*ca-vz*sa,sz=vx*sa+vz*ca;const [ax,az]=collide(P.x+sx*stp,P.z+sz*stp);if(ok(ax,az)){P.x=ax;P.z=az;break}}if(RK&&Math.hypot(P.x-ox0,P.z-oz0)<stp*.4)P.cs=(P.cs||0)*.4;P.yaw=Math.atan2(vx,vz);P.walk+=dt*spd*1.6}else P.walk*=.85;
   if(!over&&!FUN&&(path.length||mx||mz)){STK.t+=dt;if(STK.t>1){const moved=Math.hypot(P.x-STK.x,P.z-STK.z);
       if(moved<.3){if(path.length&&GOAL){STK.n++;if(STK.n<3)goTo(GOAL[0],GOAL[1],1);else{const g0=GOAL;landAt(P.x,P.z);goTo(g0[0],g0[1],1);STK.n=0}}
         else if(![0,1,2,3,4,5,6,7].some(a=>freeAt(P.x+Math.cos(a*Math.PI/4),P.z+Math.sin(a*Math.PI/4))))landAt(P.x,P.z)}
@@ -1996,7 +2002,7 @@ function guideCheck(){if(C.guide)return;if(!C.igAsked&&!C.igOk){if(document.quer
 function solvedCheck(){if(C.solvedSeen===DAY||status(DAILY.id)!=='done')return;if(!C.guide||document.querySelector('.ov.on')||inRoom){setTimeout(solvedCheck,2500);return}C.solvedSeen=DAY;saveC();hideCard();showCard({kind:'msg',id:'solvedmsg',title:t('solvedT'),sub:t('solvedP')})}
 setTimeout(guideCheck,3000);setTimeout(solvedCheck,4000);
 function setOpen(v){C.open=v?1:0;saveC();if(MY)MY.open=C.open;$('ovOpen').classList.remove('on');toast(t(v?'openSet':'closedSet'),3500);liveSendHouse()}
-function liveOpt(f,l){const opt=Object.assign({},f?FEM:{});const lk=LOOK_BY[l];if(lk){if(lk.coat)opt.coat=lk.coat;if(lk.hat){opt.hat=lk.hat;opt.band=0x2a1a00}}return opt}
+function liveOpt(f,l){const opt=Object.assign({outfit:0},f?FEM:{});const lk=LOOK_BY[l];if(lk){if(lk.coat)opt.coat=lk.coat;if(lk.hat){opt.hat=lk.hat;opt.band=0x2a1a00}}return opt}
 function liveMesh(o,inside){const g=person(liveOpt(o.f,o.l)),lab=labelSprite('@'+o.n,{w:2.6,fg:'#eafff0',border:'#5fd38a'});if(inside){scene.remove(g);scene.remove(lab);room.add(g);room.add(lab)}return[g,lab]}
 function liveDropRoom(o){if(o.rg){room.remove(o.rg);room.remove(o.rlab);o.rg=o.rlab=null}}
 function liveUpsert(a){if(!Array.isArray(a))return;const [id,n,f,x,z,y,l,r,m,st]=a;if(!n||n===MYID||n===myName())return;let o=LIVE.get(id);const key=f+'|'+l,mm=typeof m==='string'?m:'',ss=typeof st==='string'?st:'';

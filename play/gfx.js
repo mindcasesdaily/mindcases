@@ -8,6 +8,7 @@ import {UnrealBloomPass} from './vendor/UnrealBloomPass.js';
 import {OutputPass} from './vendor/OutputPass.js';
 import {AfterimagePass} from './vendor/AfterimagePass.js';
 import {Reflector} from './vendor/Reflector.js';
+import {ShaderPass} from './vendor/ShaderPass.js';
 
 const KEY='mc_gfx';
 function autoLevel(){
@@ -113,6 +114,8 @@ export function makePost(renderer,scene,cam){
   const comp=new EffectComposer(renderer);comp.setPixelRatio(renderer.getPixelRatio());
   const sz=renderer.getSize(new THREE.Vector2());comp.setSize(sz.x,sz.y);
   comp.addPass(new RenderPass(scene,cam));
+  /* safety: a single NaN or infinite pixel (e.g. a sun glint on a glossy surface) would be spread over the whole screen by the glow and turn it black */
+  comp.addPass(new ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:"varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",fragmentShader:"uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);if(any(isnan(c))||any(isinf(c)))c=vec4(0.,0.,0.,1.);gl_FragColor=vec4(clamp(c.rgb,0.,40.),c.a);}"}));
   const bloom=new UnrealBloomPass(new THREE.Vector2(sz.x,sz.y),.42,.4,.86);comp.addPass(bloom);
   const blur=new AfterimagePass(0);blur.enabled=false;comp.addPass(blur);
   comp.addPass(new OutputPass());
@@ -304,7 +307,7 @@ export function vehicleModel(col,kind,{glow,driver}={}){const K=new Kit(),M=kitM
     K.box('metal',.06,.06,.7,.72,1.32,0,0x1d1d22);K.sph('paint',.18,.12,.5,1.0,.62,0,Gr,10);
     wheel(1.0,0,.27,.18);wheel(-.55,.6,.28);wheel(-.55,-.6,.28);
     K.sph('glow',.08,.08,.04,1.12,1.12,0,0xfff4d6,8);
-    if(driver)try{const d=driver();d.position.set(.32,.45,0);d.rotation.y=Math.PI/2;g.add(d)}catch(e){}
+    if(driver)try{const d=driver();d.position.set(.32,kind==="auto"?.22:.45,0);if(kind==="auto")d.scale.multiplyScalar(.92);d.rotation.y=Math.PI/2;g.add(d)}catch(e){}
     const bt=new THREE.Mesh(new THREE.PlaneGeometry(.9,.22),backMat());bt.position.set(-1.12,.86,0);bt.rotation.y=-Math.PI/2;g.add(bt)}
   else{const taxi=kind==='taxi',B=BODIES[kind==='jeep'?'jeep':kind==='sports'?'sports':'car'],bc=taxi?0x17171a:col,tc=taxi?0xf2c230:col;
     const body=[...B.body,...ARCH(B.xf,B.xr,B.wr+.1,B.body[0][1])];
