@@ -795,7 +795,9 @@ function lamps(xs,zs){const pts=[];for(const x of xs)for(const z of zs)pts.push(
 const LAMPS0=lamps(ROADS,ROADS);try{if(HQ)G.lampBeams(scene,LAMPS0[1].geometry.attributes.position.array)}catch(e){console.warn("gfx beams",e)}
 
 /* ================= PEOPLE ================= */
-function person(o={}){if(G&&G.personModel)try{const g=G.personModel(o);g.scale.setScalar(o.scale||1);scene.add(g);return g}catch(e){console.warn('person',e)}return personOld(o)}
+let PEOPLE=null;const PPEND=[];
+function person(o={}){if(G&&G.personModel)try{const g=G.personModel(o);g.scale.setScalar(o.scale||1);scene.add(g);if(PEOPLE)PEOPLE.track(g,o);else PPEND.push([g,o]);return g}catch(e){console.warn('person',e)}return personOld(o)}
+if(G)import('./people.js?v=1').then(m=>{PEOPLE=m;m.REAL.max=HQ?10:5;for(const [g,o] of PPEND)m.track(g,o);PPEND.length=0;m.loadPeople()}).catch(e=>console.warn('people',e));
 function personOld({coat=0x7a5230,hat=0x2a2a2a,skin=0xc68a5a,scale=1,pants=0x22263a,noHat=false,female=false,band=0xb8452e,hair=0x1a1410}={}){const g=new THREE.Group();
   const legL=box(.3,.9,.3,M(pants),-.19,.45,0,g),legR=box(.3,.9,.3,M(pants),.19,.45,0,g);
   const body=new THREE.Mesh(new THREE.CylinderGeometry(female?.36:.42,female?.66:.55,1.25,12),M(coat));body.position.y=1.5;g.add(body);
@@ -1884,7 +1886,7 @@ function frame(){const bv=inRoom?'visible':'hidden';if($('back').style.visibilit
   checkNear();ambFrame(dt);
   gfxFrame(dt,T,over);requestAnimationFrame(frame)}
 let POST=null;
-function gfxFrame(dt,T,over){const rq=RAINQ,rainy=rq?rq==="1":typeof CFG.rain==="boolean"?CFG.rain:RAINDAY;try{shadowFrame(T,over?V.x:P.x,over?V.z:P.z)}catch(e){}
+function gfxFrame(dt,T,over){const rq=RAINQ,rainy=rq?rq==="1":typeof CFG.rain==="boolean"?CFG.rain:RAINDAY;try{shadowFrame(T,over?V.x:P.x,over?V.z:P.z)}catch(e){}try{if(PEOPLE)PEOPLE.realFrame(dt,cam,player,scene)}catch(e){}
   try{if(GX.sky)GX.sky.position.copy(cam.position);decUpdate();shopUpdate();dogFrame(dt,T);if(G){G.tick(dt);G.waterFrame(cam);G.rainFrame(GX.rain,dt,over?V.x:P.x,over?V.z:P.z,rainy&&dist<OVER*1.5);if(SL&&!over)G.twinkle(SL,T)}
     if(POST){G.postRender(POST,renderer,scene,cam,dt,{street:dist<OVER,wet:rainy});return}}catch(e){console.warn("gfx frame",e);POST=null}
   renderer.render(scene,cam)}
@@ -1915,7 +1917,7 @@ function roomFrame(dt,T){if(RI&&RI.fan)RI.fan.rotation.y+=dt*7;let mx=joy.x,mz=j
     const left=Math.ceil((PG.end-performance.now())/1000);$('roomT').textContent=t('gameOn',{s:Math.max(0,left),n:PG.got});if(left<=0||PG.got>=6)endParkGame()}
   const out=RI.type==='park',pt=roomPitch,hz=Math.cos(pt)*roomDist,tx=out?RP.x:RP.x*.5,tz=out?pz:RP.z*.3;
   cam.position.set(tx+Math.sin(roomYaw)*hz,1.6+Math.sin(pt)*roomDist,tz+Math.cos(roomYaw)*hz);cam.lookAt(out?RP.x:RP.x*.6,1.2,out?pz:RP.z*.6-.4);
-  liveFrame(dt);ambFrame(dt);renderer.render(room,cam)}
+  liveFrame(dt);ambFrame(dt);try{if(PEOPLE)PEOPLE.realFrame(dt,cam,roomPlayer,room)}catch(e){}renderer.render(room,cam)}
 /* ---------- live players (free Cloudflare server; city keeps working if it is down or full) ---------- */
 const LIVE_URL=(location.port==='8766'&&new URLSearchParams(location.search).get('live'))||'wss://mindcases-live.mindcases.workers.dev/ws';   // free Cloudflare Workers server (live-server/)
 const LIVE_HTTP=LIVE_URL.replace(/^ws/,'http').replace(/\/ws$/,'');
