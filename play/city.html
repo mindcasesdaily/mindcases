@@ -358,11 +358,11 @@ let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:devicePixelRatio<2,powerPreference:'high-performance'})}catch(e){$('nogl').style.display='flex';$('load').style.display='none';throw e}
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 const scene=new THREE.Scene();
-const SKY=0x0d1336;scene.background=new THREE.Color(SKY);scene.fog=new THREE.Fog(SKY,45,160);
+const SKY=0x1a2462;scene.background=new THREE.Color(SKY);scene.fog=new THREE.Fog(SKY,45,160);
 const cam=new THREE.PerspectiveCamera(55,1,0.1,6000);
-const HEMI=new THREE.HemisphereLight(0x8a96ff,0x1b2018,1.15);scene.add(HEMI);
-const moon=new THREE.DirectionalLight(0xc8d4ff,1.1);moon.position.set(-40,70,25);scene.add(moon);
-const GX={};try{if(G){GX.sky=G.skyDome(scene,SKY);if(HQ){scene.environment=G.nightEnv(renderer,SKY);scene.environmentIntensity=.7}}}catch(e){console.warn("gfx sky",e)}
+const HEMI=new THREE.HemisphereLight(0xb0baff,0x3c3c46,1.7);scene.add(HEMI);
+const moon=new THREE.DirectionalLight(0xd8e0ff,1.5);moon.position.set(-40,70,25);scene.add(moon);
+const GX={};try{if(G){GX.sky=G.skyDome(scene,SKY);if(HQ){scene.environment=G.nightEnv(renderer,SKY);scene.environmentIntensity=.95}}}catch(e){console.warn("gfx sky",e)}
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 const LM=o=>{if(HQ)return new THREE.MeshStandardMaterial(Object.assign({roughness:.85,metalness:0},o));delete o.roughness;delete o.metalness;return new THREE.MeshLambertMaterial(o)};
@@ -375,6 +375,13 @@ const box=(w,h,d,mat,x=0,y=0,z=0,parent=scene)=>{const m=new THREE.Mesh(new THRE
 /* ---------- colliders in a spatial grid (fast even with thousands of houses) ---------- */
 const CELL=10,GRID=new Map(),CGRID=new Map();
 let COLW=null;const COLBYK=new Map();
+let COLDECK=[],DECAT=null;const DECCAP=130,HIDK=new Set(),DECO3=new THREE.Object3D();
+/* porch, balcony and garden decor is drawn only for colony houses near the player, so phones stay fast */
+function decUpdate(){if(!COLW||!COLW.dec||!COLW.dec.length)return;const far=dist>=OVER;for(const m of COLW.dec)m.visible=!far;if(far)return;
+  const px=player.position.x,pz=player.position.z;if(DECAT&&!DECAT[2]&&Math.abs(DECAT[0]-px)+Math.abs(DECAT[1]-pz)<6)return;DECAT=[px,pz,0];let c=0;
+  for(let k=0;k<COLDECK.length&&c<DECCAP;k++){const q=COLDECK[k];if(!q||HIDK.has(k))continue;const dx=q[0]-px,dz=q[1]-pz;if(dx*dx+dz*dz>2500)continue;
+    DECO3.rotation.set(0,q[2]>0?0:Math.PI,0);DECO3.position.set(q[0],.3,q[1]);DECO3.updateMatrix();for(const m of COLW.dec)m.setMatrixAt(c,DECO3.matrix);c++}
+  for(const m of COLW.dec){m.count=c;m.instanceMatrix.needsUpdate=true}}
 function addCol(x,z,w,d,h=7,G=GRID){const c={x,z,hw:w/2,hd:d/2,h};
   for(let i=Math.floor((x-w/2)/CELL);i<=Math.floor((x+w/2)/CELL);i++)for(let j=Math.floor((z-d/2)/CELL);j<=Math.floor((z+d/2)/CELL);j++){const k=i+','+j;(G.get(k)||G.set(k,[]).get(k)).push(c)}return c}
 function colsNear(x,z){const out=new Set();const i0=Math.floor(x/CELL),j0=Math.floor(z/CELL);for(let i=i0-1;i<=i0+1;i++)for(let j=j0-1;j<=j0+1;j++)for(const G of [GRID,CGRID]){const a=G.get(i+','+j);if(a)for(const c of a)out.add(c)}return out}
@@ -623,7 +630,7 @@ function buildColony(names){
   let roofG;if(G&&G.hipRoofGeo)roofG=G.hipRoofGeo().clone();else{roofG=new THREE.ConeGeometry(.78,1,4);roofG.rotateY(Math.PI/4)}
   const roofs=new THREE.InstancedMesh(roofG,M(0xffffff),n);
   const doors=new THREE.InstancedMesh(new THREE.BoxGeometry(.9,1.6,.12),M(0x3b2416),n);COLW={walls,roofs,doors};
-  const ROOFC=[0x7a3b2e,0x3b4a7a,0x2f5a3a,0x6a2f5a,0x5a4a2a];const TP=[];FREESIGN=[];
+  const ROOFC=[0x7a3b2e,0x3b4a7a,0x2f5a3a,0x6a2f5a,0x5a4a2a];const TP=[];FREESIGN=[];const DECK=[];
   for(let b=0;b<nb;b++){const [cx,cz]=bc2(b),ty=BTYPE[b];
     if(ty==='h'){TP.push([cx-2.2,cz],[cx+2.2,cz],[cx+8.3,cz]);
       for(let s2=0;s2<PER;s2++){const k=BSTART[b]+s2;if(k>=n)break;const nm=names[k],hh=hash(nm||'');
@@ -632,7 +639,7 @@ function buildColony(names){
           HOUSES.push({name:'',empty:1,x,z,face,top:0,door:{x,z:z+face*(d/2+1.4)}});continue}
         if(nm===FREE){o.rotation.set(0,0,0);o.scale.set(0,0,0);o.position.set(x,-50,z);o.updateMatrix();walls.setMatrixAt(k,o.matrix);roofs.setMatrixAt(k,o.matrix);doors.setMatrixAt(k,o.matrix);walls.setColorAt(k,col.setHex(0));roofs.setColorAt(k,col.setHex(0));
           HOUSES.push({name:'',free:1,x,z,face,top:1.6,door:{x,z:z+face*(d/2+1.4)}});FREESIGN.push([x,z,face,w,d]);continue}   // empty plot: bare ground and a signboard
-        const fr=false,fh=h;
+        const fr=false,fh=h;DECK[k]=[x,z,face];
         o.rotation.set(0,0,0);o.scale.set(w,fh,d);o.position.set(x,.3+fh/2,z);o.updateMatrix();walls.setMatrixAt(k,o.matrix);walls.setColorAt(k,col.setHex(fr?0x2a2e38:HOUSECOL[hh%HOUSECOL.length]));
         o.scale.set(w*1.05,1.6,d*1.05);o.position.set(x,.3+fh+.8,z);o.updateMatrix();roofs.setMatrixAt(k,o.matrix);roofs.setColorAt(k,col.setHex(fr?0x3a3f4a:ROOFC[hash(nm+'r')%ROOFC.length]));
         o.scale.set(1,1,1);o.position.set(x,1.1,z+face*(d/2+.04));o.updateMatrix();doors.setMatrixAt(k,o.matrix);
@@ -659,6 +666,7 @@ function buildColony(names){
       colLabel('🏏 '+t('crkLab'),cx,3,cz);addSpot({id:'crk_'+b,kind:'crk',col:1,x:cx,z:cz,r:6})}}
   if(walls.instanceColor)walls.instanceColor.needsUpdate=true;if(roofs.instanceColor)roofs.instanceColor.needsUpdate=true;WALLS=walls;NAME2IDX=new Map(names.map((x,i)=>[String(x||'').toLowerCase(),i]).filter(e=>e[0]&&e[0]!==FREE&&e[1]<FILLFROM));
   add(walls);add(roofs);add(doors);
+  COLDECK=DECK;DECAT=null;COLW.dec=[];try{if(G&&G.colonyDecor){const DG=G.colonyDecor(),MS=G.decorMats();for(const key in DG){const im=new THREE.InstancedMesh(DG[key],MS[key],DECCAP);im.count=0;im.frustumCulled=false;add(im);COLW.dec.push(im)}}}catch(e){console.warn('cdec',e)}
   /* "empty plot" signboards in front of free plots: one instanced post and one instanced board */
   if(FREESIGN.length){const N=FREESIGN.length,sl=new THREE.InstancedMesh(new THREE.BoxGeometry(1,.2,1),M(0x6b5a40),N),po=new THREE.InstancedMesh(new THREE.BoxGeometry(.14,1.5,.14),M(0x6a4a2a),N*2),bo=new THREE.InstancedMesh(new THREE.BoxGeometry(2.2,1.1,.1),new THREE.MeshBasicMaterial({map:freeBoardTex()}),N);
     FREESIGN.forEach(([x,z,f,w,d],i)=>{o.rotation.set(0,0,0);o.scale.set(w,1,d);o.position.set(x,.4,z);o.updateMatrix();sl.setMatrixAt(i,o.matrix);
@@ -666,7 +674,7 @@ function buildColony(names){
       for(const [j,dx] of [[0,-1],[1,1]]){o.position.set(x+dx,1.05,sz);o.updateMatrix();po.setMatrixAt(i*2+j,o.matrix)}
       o.position.set(x,1.55,sz);o.updateMatrix();bo.setMatrixAt(i,o.matrix)});add(sl);add(po);add(bo)}
   /* trees in yards, parks and on hills */
-  let treesDone=false;if(G&&G.treeMesh)try{const tm=G.treeMesh(TP.length);tm.geometry=tm.geometry.clone();TP.forEach(([x,z],i)=>{const sc=.7+(hash(x+','+z)%50)/100;const onHill=x>CX0&&inCol(x,z,5.5)?5:0;o.rotation.set(0,i*2.399,0);o.scale.set(sc,sc,sc);o.position.set(x,.3+onHill,z);o.updateMatrix();tm.setMatrixAt(i,o.matrix)});o.rotation.set(0,0,0);add(tm);treesDone=true}catch(e){console.warn('ctrees',e)}
+  let treesDone=false;if(G&&G.treeMesh)try{const tm=G.treeMesh(TP.length,false,true);tm.geometry=tm.geometry.clone();TP.forEach(([x,z],i)=>{const sc=.7+(hash(x+','+z)%50)/100;const onHill=x>CX0&&inCol(x,z,5.5)?5:0;o.rotation.set(0,i*2.399,0);o.scale.set(sc,sc,sc);o.position.set(x,.3+onHill,z);o.updateMatrix();tm.setMatrixAt(i,o.matrix)});o.rotation.set(0,0,0);add(tm);treesDone=true}catch(e){console.warn('ctrees',e)}
   if(!treesDone){const tr=new THREE.InstancedMesh(new THREE.CylinderGeometry(.18,.25,1.4,6),M(0x5a3a22),TP.length),tp=new THREE.InstancedMesh(new THREE.ConeGeometry(1.2,2.8,7),M(0x1f5a2e),TP.length);
    TP.forEach(([x,z],i)=>{const sc=.7+(hash(x+','+z)%50)/100;const y=BTYPE.length&&0;o.rotation.set(0,0,0);o.scale.set(sc,sc,sc);
      const onHill=x>CX0&&inCol(x,z,5.5)?5:0;o.position.set(x,.7*sc+.3+onHill,z);o.updateMatrix();tr.setMatrixAt(i,o.matrix);o.position.y=2.5*sc+.3+onHill;o.updateMatrix();tp.setMatrixAt(i,o.matrix)});add(tr);add(tp)}
@@ -1258,7 +1266,7 @@ let AC;function sfx(f){try{AC=AC||new AudioContext();const o=AC.createOscillator
 
 /* ================= INSIDE PLACES: house, police station, market, park ================= */
 const room=new THREE.Scene();room.background=new THREE.Color(0x0b0e22);
-room.add(new THREE.HemisphereLight(0xfff1d6,0x403020,.95));
+room.add(new THREE.HemisphereLight(0xfff1d6,0x504030,1.2));
 const rLamp=new THREE.PointLight(0xffc477,25,18,2);rLamp.position.set(-3,3.2,-2);room.add(rLamp);
 let sitMode='sit',mySwing=0,mySaw=0;const parkKid=k=>person({coat:[0x2f6fd9,0xd96aa0,0xe0a92e,0x8a4fd1,0x2f8f5b,0xd9472b][k%6],skin:[0xc68a5a,0xa8724a,0xe0b08a][k%3],noHat:true,female:k%2===1,pants:k%2?0x2a2230:0x22263a,scale:.85});
 let inRoom=null,RI=null,RG=null,roomPitch=.5,roomYaw=.35,roomDist=8,sitting=false,swingT=0,PG=null;const RP={x:0,z:2.6,yaw:Math.PI,walk:0};
@@ -1269,11 +1277,46 @@ function rWalls(col,W=10,D=8,Hh=4,floorC=0x8a5a33){const fl=new THREE.Mesh(new T
 function rPlate(text,x,y,z,w=3,opt={},ry=0){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w*112/512),new THREE.MeshBasicMaterial({map:labelTex(text,opt),transparent:true}));m.position.set(x,y,z);m.rotation.y=ry;RG.add(m);return m}
 function rChair(x,z,ry,c=0x6a4422){const g=new THREE.Group();box(.8,.1,.8,M(c),0,.5,0,g);box(.8,.8,.1,M(c),0,.9,-.36,g);for(const [a,b] of [[-.33,-.33],[.33,-.33],[-.33,.33],[.33,.33]])box(.08,.5,.08,M(c),a,.25,b,g);g.position.set(x,0,z);g.rotation.y=ry;RG.add(g)}
 function rTree(x,z,s=1){const tr=new THREE.Mesh(new THREE.CylinderGeometry(.2*s,.28*s,1.6*s,6),M(0x5a3a22));tr.position.set(x,.8*s,z);RG.add(tr);const tp=new THREE.Mesh(new THREE.ConeGeometry(1.4*s,3.2*s,8),M(0x1f6a30));tp.position.set(x,3*s,z);RG.add(tp)}
+const RT={};
+function homeDecor(){const glow=c=>new THREE.MeshBasicMaterial({color:c,toneMapped:false});
+  /* curtains and rod around the window */
+  for(const s of [-1,1])rb(.55,1.95,.08,0x8a1f2f,2.4+s*1.5,2.25,-3.9);rb(3.6,.06,.06,0xc9a24a,2.4,3.28,-3.88);
+  /* detective desk under the window: laptop, case files, mug, magnifier */
+  rb(1.9,.08,.75,0x6a4422,2.4,.86,-3.5);for(const [a,b] of [[-.88,-.3],[.88,-.3],[-.88,.3],[.88,.3]])rb(.07,.84,.07,0x4a3018,2.4+a,.42,-3.5+b);
+  rb(.62,.03,.42,0x2a2a30,2.3,.915,-3.42);const scr=rb(.62,.4,.03,glow(0x5fc3ff),2.3,1.13,-3.66);scr.rotation.x=-.18;
+  rb(.45,.06,.32,0xe8d9a8,1.75,.93,-3.45);rb(.45,.05,.32,0xd9472b,1.75,.98,-3.43);rb(.42,.05,.3,0x2f6fd9,1.78,1.02,-3.46);
+  {const mg=new THREE.Mesh(new THREE.TorusGeometry(.11,.025,6,16),M(0xc9a24a));mg.rotation.x=-Math.PI/2;mg.position.set(2.95,.92,-3.35);RG.add(mg);rb(.2,.03,.04,0x3a2414,3.12,.92,-3.25)}
+  {const mug=new THREE.Mesh(new THREE.CylinderGeometry(.08,.07,.16,10),M(0xf4f0e6));mug.position.set(2.9,.98,-3.65);RG.add(mug)}
+  rChair(2.4,-2.75,Math.PI,0x3a2a1a);
+  /* clue board with red strings on the left wall */
+  {const bd=new THREE.Mesh(new THREE.PlaneGeometry(2.8,1.8),G&&G.clueBoardTex?LM({map:RT.clue||(RT.clue=G.clueBoardTex())}):M(0xa87a4a));bd.rotation.y=Math.PI/2;bd.position.set(-4.96,2.3,-.6);RG.add(bd)}
+  rPlate('🔍 Case Board',-4.94,3.45,-.6,2.4,{},Math.PI/2);
+  /* wall clock */
+  {const f=new THREE.Mesh(new THREE.CircleGeometry(.36,24),M(0xfaf6ea));f.position.set(-3.3,3.05,-3.97);RG.add(f);const r=new THREE.Mesh(new THREE.TorusGeometry(.37,.04,6,24),M(0x4a3018));r.position.copy(f.position);RG.add(r);
+   const h1=rb(.04,.2,.01,0x222222,-3.3,3.13,-3.95);const h2=rb(.03,.28,.01,0x222222,-3.22,3.05,-3.95);h2.rotation.z=-1.2;h1.rotation.z=.3}
+  /* photo frames on the right wall */
+  [[-2.7,0xe0a92e],[-1.5,0x2f8f5b]].forEach(([z,c],i)=>{rb(.06,1.05,.85,0x3a2414,4.96,2.35-i*.15,z);const p=new THREE.Mesh(new THREE.PlaneGeometry(.7,.9),M(c));p.rotation.y=-Math.PI/2;p.position.set(4.92,2.35-i*.15,z);RG.add(p);
+    const sun=new THREE.Mesh(new THREE.CircleGeometry(.13,12),M(0xfff1c0));sun.rotation.y=-Math.PI/2;sun.position.set(4.91,2.55-i*.15,z+.15);RG.add(sun)});
+  /* side table with a glowing table lamp */
+  rb(.6,.6,.6,0x6a4422,1.15,.3,-2.95);{const sh=new THREE.Mesh(new THREE.CylinderGeometry(.16,.26,.32,12,1,true),new THREE.MeshBasicMaterial({color:0xffd59a,side:THREE.DoubleSide}));sh.position.set(1.15,1.12,-2.95);RG.add(sh);rb(.04,.35,.04,0xc9a24a,1.15,.78,-2.95)}
+  {const pl=new THREE.PointLight(0xffc477,10,7,2);pl.position.set(1.15,1.3,-2.6);RG.add(pl)}
+  /* cushions on the sofa */
+  [[-2.1,0xe0a92e],[0,0xd96aa0]].forEach(([x,c])=>{const cu=rb(.5,.45,.15,c,x,.88,-3.22);cu.rotation.x=-.25});
+  /* corner plant */
+  rb(.55,.6,.55,0xb06a3a,-4.45,.3,-3.5);[[0,1.1,0,.45],[.2,1.5,.1,.35],[-.15,1.45,-.12,.32]].forEach(([a,y,b,r])=>{const l=new THREE.Mesh(new THREE.SphereGeometry(r,8,6),M(0x2f7a3a));l.position.set(-4.45+a,y,-3.5+b);RG.add(l)});
+  /* fairy lights along the top of the walls */
+  const bg=new THREE.SphereGeometry(.07,6,4),BC=[0xffd36b,0xff7ab6,0x5fd4ff,0x8dff7a,0xffb347];
+  for(let i=0;i<26;i++){const x=-4.8+i*.385,b=new THREE.Mesh(bg,glow(BC[i%5]));b.position.set(x,3.75-Math.abs(Math.sin(i*.6))*.22,-3.9);RG.add(b)}
+  for(let i=0;i<18;i++){const z=-3.6+i*.38,b=new THREE.Mesh(bg,glow(BC[(i+2)%5]));b.position.set(-4.9,3.75-Math.abs(Math.sin(i*.6))*.22,z);RG.add(b)}
+  /* toran (marigold string) over the window */
+  for(let i=0;i<14;i++){const x=1.1+i*.2,f=new THREE.Mesh(bg,M(i%2?0xff9a1f:0xffd23a));f.position.set(x,3.42-Math.sin(i/13*Math.PI)*.18,-3.9);RG.add(f)}
+}
 function buildRoom(type,h){if(RG)room.remove(RG);RG=new THREE.Group();room.add(RG);room.background.set(0x0b0e22);rLamp.position.set(-3,3.2,-2);rLamp.intensity=25;
   const I={type,b:[-4.4,4.2,-2.1,3.6],start:[0,2.6],sit:null,acts:[],title:''};
   if(type==='home'){
-    rWalls(new THREE.Color(HOUSECOL[hash(h.name)%HOUSECOL.length]).lerp(new THREE.Color(0xffffff),.55));
-    const rug=new THREE.Mesh(new THREE.PlaneGeometry(4,2.6),M(0xa83a3a));rug.rotation.x=-Math.PI/2;rug.position.set(0,.01,.2);RG.add(rug);
+    const wc=new THREE.Color(HOUSECOL[hash(h.name)%HOUSECOL.length]).lerp(new THREE.Color(0xffffff),.55);rWalls(wc);
+    try{if(G&&G.woodTex){RT.wood=RT.wood||G.woodTex(3);const hx=wc.getHex();RT['w'+hx]=RT['w'+hx]||G.wallpaperTex(hx);RG.children.forEach((m,i)=>{if(i===0)m.material=LM({map:RT.wood,color:0xffffff});else{m.material.map=RT['w'+hx];m.material.color.set(0xffffff);m.material.needsUpdate=true}})}}catch(e){console.warn('walls',e)}
+    const rug=new THREE.Mesh(new THREE.PlaneGeometry(4,2.6),G&&G.rugTex?LM({map:RT.rug||(RT.rug=G.rugTex())}):M(0xa83a3a));rug.rotation.x=-Math.PI/2;rug.position.set(0,.01,.2);RG.add(rug);
     const win=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.6),new THREE.MeshBasicMaterial({color:0x16205a}));win.position.set(2.4,2.3,-3.98);RG.add(win);
     const mn=new THREE.Mesh(new THREE.CircleGeometry(.25,16),new THREE.MeshBasicMaterial({color:0xfff3c4}));mn.position.set(3,2.7,-3.97);RG.add(mn);
     for(const [w,hh,x,y] of [[2.6,.12,2.4,3.12],[2.6,.12,2.4,1.48],[.12,1.7,1.13,2.3],[.12,1.7,3.67,2.3],[.08,1.6,2.4,2.3]]){const f=new THREE.Mesh(new THREE.PlaneGeometry(w,hh),M(0x5a3a22));f.position.set(x,y,-3.96);RG.add(f)}
@@ -1283,6 +1326,7 @@ function buildRoom(type,h){if(RG)room.remove(RG);RG=new THREE.Group();room.add(R
     rb(.25,3,1.6,0x5a3a22,4.8,1.5,1);for(let k=0;k<4;k++)rb(.3,.5,1.2,[0xd9472b,0x2f8f5b,0xe0a92e,0x2f6fd9][k],4.7,.6+k*.7,1);
     rb(.08,2.6,.08,0x333333,-3.6,1.3,-2.6);const shade=new THREE.Mesh(new THREE.ConeGeometry(.45,.5,12,1,true),new THREE.MeshBasicMaterial({color:0xffd08a,side:THREE.DoubleSide}));shade.position.set(-3.6,2.7,-2.6);RG.add(shade);
     const plant=new THREE.Mesh(new THREE.SphereGeometry(.5,10,8),M(0x2f7a3a));plant.position.set(3.8,.8,-3.2);RG.add(plant);rb(.5,.5,.5,0x8a5a33,3.8,.25,-3.2);
+    try{homeDecor()}catch(e){console.warn('homeDecor',e)}
     rPlate('🏠 @'+h.name,-1,3.55,-3.94);
     I.sit={x:-1,z:-2.75,yaw:0,y:.5,label:t('sit')};I.title=t('roomOf',{n:h.name});
     if(h===MY)I.acts.push({l:t('decorate'),f:()=>openShop('home')});
@@ -1696,7 +1740,7 @@ function frame(){const bv=inRoom?'visible':'hidden';if($('back').style.visibilit
   gfxFrame(dt,T,over);requestAnimationFrame(frame)}
 let POST=null;
 function gfxFrame(dt,T,over){const rq=RAINQ,rainy=rq?rq==="1":typeof CFG.rain==="boolean"?CFG.rain:RAINDAY;
-  try{if(GX.sky)GX.sky.position.copy(cam.position);if(G){G.tick(dt);G.waterFrame(cam);G.rainFrame(GX.rain,dt,over?V.x:P.x,over?V.z:P.z,rainy&&dist<OVER*1.5);if(SL&&!over)G.twinkle(SL,T)}
+  try{if(GX.sky)GX.sky.position.copy(cam.position);decUpdate();if(G){G.tick(dt);G.waterFrame(cam);G.rainFrame(GX.rain,dt,over?V.x:P.x,over?V.z:P.z,rainy&&dist<OVER*1.5);if(SL&&!over)G.twinkle(SL,T)}
     if(POST){G.postRender(POST,renderer,scene,cam,dt,{street:dist<OVER,wet:rainy});return}}catch(e){console.warn("gfx frame",e);POST=null}
   renderer.render(scene,cam)}
 if(HQ)try{POST=G.makePost(renderer,scene,cam);G.addReflection(POST,scene,road,EXT*2);POST.onDown=()=>G.GFX.save("low")}catch(e){console.warn("gfx post",e);POST=null}
@@ -1842,7 +1886,7 @@ setTimeout(liveConnect,1500);
 /* ---------- see-through: a house between camera and detective disappears, detective glows through the rest ---------- */
 const HID=new Set(),Z0=new THREE.Matrix4().makeScale(0,0,0);let ghostPairs=[],ghostSig='';
 const GHM=new THREE.MeshBasicMaterial({color:0x7ad0ff,transparent:true,opacity:.5,depthTest:false,depthWrite:false});
-function showCol(c,vis){if(c.obj){c.obj.visible=vis;return}if(c.k===undefined||!COLW)return;const L=[COLW.walls,COLW.roofs,COLW.doors];
+function showCol(c,vis){if(c.obj){c.obj.visible=vis;return}if(c.k===undefined||!COLW)return;vis?HIDK.delete(c.k):HIDK.add(c.k);if(DECAT)DECAT[2]=1;const L=[COLW.walls,COLW.roofs,COLW.doors];
   if(!c.m)c.m=L.map(im=>{const m=new THREE.Matrix4();im.getMatrixAt(c.k,m);return m});L.forEach((im,i)=>{im.setMatrixAt(c.k,vis?c.m[i]:Z0);im.instanceMatrix.needsUpdate=true})}
 function syncGhost(show){const ms=[];if(player.visible)player.traverse(o=>{if(o.isMesh)ms.push(o)});if(rideG)rideG.traverse(o=>{if(o.isMesh)ms.push(o)});
   const sig=ms.map(m=>m.id).join(',');if(sig!==ghostSig){for(const [,g] of ghostPairs)scene.remove(g);ghostPairs=ms.map(m=>{const g=new THREE.Mesh(m.geometry,GHM);g.matrixAutoUpdate=false;g.renderOrder=998;g.frustumCulled=false;scene.add(g);return [m,g]});ghostSig=sig}
