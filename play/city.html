@@ -92,9 +92,10 @@ input{width:100%;font-family:inherit;font-size:16px;padding:10px 12px;border-rad
 <div id="roomT"></div>
 
 <div id="joy"><div id="knob"></div></div>
+<canvas id="mini" width="220" height="220" style="position:fixed;left:10px;top:calc(104px + env(safe-area-inset-top));width:112px;height:112px;border-radius:50%;border:2px solid rgba(255,214,120,.55);box-shadow:0 2px 10px rgba(0,0,0,.5);z-index:4;display:none;cursor:pointer"></canvas>
 <div id="zoom"><button class="ib" id="zIn">＋</button><button class="ib" id="zOut">－</button></div>
 <div class="bar" id="bar">
-  <button class="ib" id="bAll"><span>🌆</span><i id="lAll">पूरा शहर</i></button>
+  <button class="ib" id="bAll" style="display:none"><span>🌆</span><i id="lAll">पूरा शहर</i></button>
   <button class="ib" id="bMap"><span>🧭</span><i id="lMap">कहाँ जाएँ</i></button>
   <button class="ib" id="bHouse"><span>🏠</span><i id="lHouse">मेरा घर</i></button>
   <button class="ib" id="bRide" style="display:none"><span>🚗</span><i id="lRide"></i></button>
@@ -133,7 +134,7 @@ input{width:100%;font-family:inherit;font-size:16px;padding:10px 12px;border-rad
   <ul id="iL"></ul>
   <button class="go" id="iGo" style="width:100%"></button>
   <p class="small" id="iDemo"></p>
-  <p class="small" style="opacity:.6;font-size:10px;margin-top:8px">3D: people by Quaternius (CC0) · cars by Kenney (CC0) · motorbike by Paul Spooner and scooter by Jasmine Roberts (CC-BY 3.0, poly.pizza) · textures by Poly Haven (CC0)</p>
+  <p class="small" style="opacity:.6;font-size:10px;margin-top:8px">3D: people by Quaternius (CC0) · cars by Kenney (CC0) · houses: Kenney City Kit Suburban (CC0) · motorbike by Paul Spooner and scooter by Jasmine Roberts (CC-BY 3.0, poly.pizza) · textures by Poly Haven (CC0)</p>
 </div></div>
 
 <div class="ov" id="ovGame"><div class="box">
@@ -387,11 +388,22 @@ const CELL=10,GRID=new Map(),CGRID=new Map();
 let COLW=null;const COLBYK=new Map();
 let COLDECK=[],DECAT=null;const DECCAP=130,HIDK=new Set(),DECO3=new THREE.Object3D();
 /* porch, balcony and garden decor is drawn only for colony houses near the player, so phones stay fast */
-function decUpdate(){if(!COLW||!COLW.dec||!COLW.dec.length)return;const far=dist>=OVER;for(const m of COLW.dec)m.visible=!far;if(far)return;
-  const px=player.position.x,pz=player.position.z;if(DECAT&&!DECAT[2]&&Math.abs(DECAT[0]-px)+Math.abs(DECAT[1]-pz)<6)return;DECAT=[px,pz,0];let c=0;
+/* near the player, plain houses are drawn as 3D kit houses (with garden-only decor); far away they stay simple boxes */
+function decUpdate(){if(!COLW||!COLW.dec||!COLW.dec.length)return;const far=dist>=OVER;const DY=COLW.decY||[],KM=(HKIT&&COLW.kit)||[];for(const m of COLW.dec)m.visible=!far;for(const m of DY)m.visible=!far;
+  if(far){if(KBOX.size)for(const k of [...KBOX.keys()])kitRestore(k);for(const m of KM)m.count=0;return}
+  const px=player.position.x,pz=player.position.z;if(DECAT&&!DECAT[2]&&Math.abs(DECAT[0]-px)+Math.abs(DECAT[1]-pz)<6)return;DECAT=[px,pz,0];let c=0,cy=0;const KN=new Map(),KC=KM.map(()=>0);
   for(let k=0;k<COLDECK.length&&c<DECCAP;k++){const q=COLDECK[k];if(!q||HIDK.has(k))continue;const dx=q[0]-px,dz=q[1]-pz;if(dx*dx+dz*dz>2500)continue;
-    DECO3.rotation.set(0,q[2]>0?0:Math.PI,0);DECO3.position.set(q[0],.3,q[1]);DECO3.updateMatrix();for(const m of COLW.dec)m.setMatrixAt(c,DECO3.matrix);c++}
-  for(const m of COLW.dec){m.count=c;m.instanceMatrix.needsUpdate=true}}
+    DECO3.rotation.set(0,q[2]>0?0:Math.PI,0);DECO3.position.set(q[0],.3,q[1]);DECO3.updateMatrix();
+    const H=KM.length&&DY.length&&!KDEC.has(k)?HOUSES[k]:null;
+    if(H&&H.name&&cy<DECCAP){for(const m of DY)m.setMatrixAt(cy,DECO3.matrix);cy++;
+      const T=HKIT.T,ti=hash(H.name)%T.length,g=HKIT.geo[T[ti]],sc=Math.min(3.6,4.9/g.w,4.6/g.d),j=KC[ti]++,pal=hash(H.name+'p')%4;
+      KIT3.position.set(H.x,.3,H.z);KIT3.rotation.set(0,H.face>0?0:Math.PI,0);KIT3.scale.set(sc,sc,sc);KIT3.updateMatrix();KM[ti].setMatrixAt(j,KIT3.matrix);KM[ti].geometry.attributes.pal.setXY(j,pal%2,pal>>1);
+      KN.set(k,[g,sc]);continue}
+    for(const m of COLW.dec)m.setMatrixAt(c,DECO3.matrix);c++}
+  for(const m of COLW.dec){m.count=c;m.instanceMatrix.needsUpdate=true}for(const m of DY){m.count=cy;m.instanceMatrix.needsUpdate=true}
+  KM.forEach((m,i)=>{m.count=KC[i];m.instanceMatrix.needsUpdate=true;m.geometry.attributes.pal.needsUpdate=true});
+  for(const k of [...KBOX.keys()])if(!KN.has(k)&&!HIDK.has(k))kitRestore(k);
+  for(const [k,[g,sc]] of KN)kitZero(k,g,sc)}
 function addCol(x,z,w,d,h=7,G=GRID){const c={x,z,hw:w/2,hd:d/2,h};
   for(let i=Math.floor((x-w/2)/CELL);i<=Math.floor((x+w/2)/CELL);i++)for(let j=Math.floor((z-d/2)/CELL);j<=Math.floor((z+d/2)/CELL);j++){const k=i+','+j;(G.get(k)||G.set(k,[]).get(k)).push(c)}return c}
 function colsNear(x,z){const out=new Set();const i0=Math.floor(x/CELL),j0=Math.floor(z/CELL);for(let i=i0-1;i<=i0+1;i++)for(let j=j0-1;j<=j0+1;j++)for(const G of [GRID,CGRID]){const a=G.get(i+','+j);if(a)for(const c of a)out.add(c)}return out}
@@ -422,7 +434,7 @@ const GLOW=glowTex();
 const BIGLABELS=[];   // district names, grow when zoomed out
 
 /* ================= DOWNTOWN (5x5 blocks) ================= */
-const N=5,B=16,R=6,PP=B+R;
+const N=5,B=14.6,R=7.4,PP=B+R;   // wider roads (7.4), same road centres
 const bc=i=>(i-2)*PP;
 const ROADS=[0,1,2,3,4,5].map(k=>(k-2.5)*PP);  // -55 … 55
 const EXT=ROADS[5]+R/2;                          // 58
@@ -556,7 +568,7 @@ const TREEPOS=[];
  const m=labelSprite(t('marketT'),{w:7,fg:'#fff'});m.position.set(x+3,7.6,z);BIGLABELS.push(m);
  addSpot({id:'market',kind:'place',type:'market',x:x+8.6,z,r:2.6});doorMark(x+7.4,z)}
 /* 🏥 hospital (block 3,2) and 🚒 fire station (block 1,4) */
-{const x=bc(3),z=bc(2)-1,g=new THREE.Group();g.position.set(x,.3,z);scene.add(g);
+{const x=bc(3),z=bc(2)-1.8,g=new THREE.Group();g.position.set(x,.3,z);scene.add(g);
  box(13,7,9,LM({color:0xf2f2f2,emissive:0xbfe3ff,emissiveIntensity:.55,map:WALLTEX,emissiveMap:WIN[0]}),0,3.5,0,g);box(13.4,.5,9.4,M(0x9fb3c8),0,7.2,0,g);
  const red=new THREE.MeshBasicMaterial({color:0xff2a2a});box(.9,3,.3,red,0,9,0,g);box(3,.9,.3,red,0,9,0,g);
  box(4,2.6,.2,new THREE.MeshBasicMaterial({color:0x7fd0ff}),0,1.3,4.55,g);box(5,.2,2.2,M(0xd9472b),0,3,5.5,g);try{if(G)G.hospitalDecor(g)}catch(e){console.warn('hosp',e)}
@@ -604,7 +616,7 @@ for(const bz of BRIDGES){
 {const l=labelSprite(t('river'),{w:6,fg:'#cfe6ff',border:'#7ab8ff'});l.position.set((RX0+RX1)/2,2.5,0);BIGLABELS.push(l)}
 
 /* ================= FOLLOWERS COLONY (instanced, loaded from GitHub) ================= */
-const CB=34,CR=6,CP=CB+CR,PER=8;   // block 18, road 6, 8 houses per block (4x2)
+const CB=32.8,CR=7.2,CP=CB+CR,PER=8;   // block 18, road 6, 8 houses per block (4x2)
 const CX0=RX1+4;                    // first colony road at x=84
 let COL_ROWS=5,COL_COLS=1,CZ0=0,BPOS=[],BIDX=new Int32Array(0);
 const HOUSES=[];                    // {name,x,z,door,face}
@@ -699,7 +711,8 @@ function buildColony(names){
   if(walls.instanceColor)walls.instanceColor.needsUpdate=true;if(roofs.instanceColor)roofs.instanceColor.needsUpdate=true;WALLS=walls;NAME2IDX=new Map(names.map((x,i)=>[String(x||'').toLowerCase(),i]).filter(e=>e[0]&&e[0]!==FREE&&e[1]<FILLFROM));
   add(walls);add(roofs);add(doors);
   try{buildCompound(WALLB,add)}catch(e){console.warn('compound',e)}
-  COLDECK=DECK;DECAT=null;COLW.dec=[];try{if(G&&G.colonyDecor){const DG=G.colonyDecor(),MS=G.decorMats();for(const key in DG){const im=new THREE.InstancedMesh(DG[key],MS[key],DECCAP);im.count=0;im.frustumCulled=false;add(im);COLW.dec.push(im)}}}catch(e){console.warn('cdec',e)}
+  COLDECK=DECK;DECAT=null;COLW.dec=[];COLW.decY=[];try{if(G&&G.colonyDecor){const DG=G.colonyDecor(),MS=G.decorMats();for(const key in DG){const im=new THREE.InstancedMesh(DG[key],MS[key],DECCAP);im.count=0;im.frustumCulled=false;add(im);COLW.dec.push(im)}
+    const DY=G.colonyDecor(true);for(const key in DY){const im=new THREE.InstancedMesh(DY[key],MS[key],DECCAP);im.count=0;im.frustumCulled=false;add(im);COLW.decY.push(im)}}}catch(e){console.warn('cdec',e)}
   /* "empty plot" signboards in front of free plots: one instanced post and one instanced board */
   if(FREESIGN.length){const N=FREESIGN.length,sl=new THREE.InstancedMesh(new THREE.BoxGeometry(1,.2,1),M(0x6b5a40),N),po=new THREE.InstancedMesh(new THREE.BoxGeometry(.14,1.5,.14),M(0x6a4a2a),N*2),bo=new THREE.InstancedMesh(new THREE.BoxGeometry(2.2,1.1,.1),new THREE.MeshBasicMaterial({map:freeBoardTex()}),N);
     FREESIGN.forEach(([x,z,f,w,d],i)=>{o.rotation.set(0,0,0);o.scale.set(w,1,d);o.position.set(x,.4,z);o.updateMatrix();sl.setMatrixAt(i,o.matrix);
@@ -720,6 +733,7 @@ function buildColony(names){
   colonySign=new THREE.Group();{const tx=labelTex(t('colony'),{fg:'#fff'}),bw=4.2,bh=bw*112/512;box(.2,2.6,.2,M(0x6a4a2a),0,1.3,0,colonySign);box(bw+.2,bh+.2,.12,M(0x3b2416),0,2.7,0,colonySign);
     for(const sd of [1,-1]){const pl=new THREE.Mesh(new THREE.PlaneGeometry(bw,bh),new THREE.MeshBasicMaterial({map:tx,transparent:true}));pl.position.set(0,2.7,sd*.07);if(sd<0)pl.rotation.y=Math.PI;colonySign.add(pl)}}
   colonySign.position.set(CX0-2.4,0,6.5);colonySign.rotation.y=-Math.PI/2;scene.add(colonySign);
+  try{kitBuild()}catch(e){console.warn('kit houses',e)}
   setupVehicles();computeMy();buildFlags();applyDecor();liveHouses()}
 function mountains(){for(const m of MTN)scene.remove(m);MTN=[];const o=new THREE.Object3D();
   const cx=(BOUND.x0+BOUND.x1)/2,cz=(BOUND.z0+BOUND.z1)/2,rx=(BOUND.x1-BOUND.x0)/2,rz=(BOUND.z1-BOUND.z0)/2;
@@ -831,13 +845,43 @@ const KIT_CARS=['sedan','suv','hatchback-sports','van','sedan','police','taxi','
 function kitKey(col,kind,force){if(force)return force;if(kind==='sports')return 'race';if(kind==='jeep')return 'suv';if(kind==='taxi')return 'taxi';if(kind==='auto')return null;return col===0x2f6fd9?'sedan':KIT_CARS[hash(String(col))%KIT_CARS.length]}
 function kitSwap(g,k,len,o){if(!VEHM||!g||g.userData.kitOn||!VEHM.has(k))return;const m=VEHM.makeVehicle(k,len);if(!m)return;const u=g.userData;
   for(const c of g.children){if(c.isSprite||c===u.brake||c===u.lr||c===u.lb||c===u.lights||(c.userData&&(c.userData.legL||c.userData.keep)))continue;c.visible=false}
-  if(o&&o.lift)m.position.y=o.lift;g.add(m);u.kitOn=m;
+  if(o&&o.lift)m.position.y=o.lift;g.add(m);u.kitOn=m;if(u.open&&(k==='motorbike'||k==='scooter'))u.seat=k==='scooter'?-.42:-.38;   // sit down on the new bike seat
   if(o&&o.sirens&&u.lr&&u.lb){const y=m.userData.h+.06;u.lr.position.set(.35,y,-.3);u.lb.position.set(.35,y,.3);u.lr.scale.setScalar(.7);u.lb.scale.setScalar(.7)}}
 function kitReg(g,k,len,o){if(!g||!k)return g;KITQ.push([g,k,len,o]);if(VEHM)kitSwap(g,k,len,o);return g}
 function vm(col,kind,opt,force){const g=G.vehicleModel(col,kind,opt);const k=kitKey(col,kind,force);return kitReg(g,k,k==='race'?3.1:k==='van'||k==='suv'||k==='suv-luxury'?3:2.85)}
 function bm(col,opt){const g=G.bikeModel(col,opt);return kitReg(g,opt&&opt.scooter?'scooter':'motorbike',opt&&opt.scooter?1.75:2.1)}
 if(G&&new URLSearchParams(location.search).get('veh')!=='old')import('./vehicles.js?v=1').then(async m=>{if(CFG&&CFG.vehicles==='old')return;if(await m.loadVehicles()){VEHM=m;for(const [g,k,len,o] of KITQ)kitSwap(g,k,len,o)}}).catch(e=>console.warn('vehicles',e));
 const VLAST={x:0,z:0};
+/* 3D colony houses: Kenney City Kit Suburban (CC0), 16 house types loaded from GitHub (houses.js) */
+let HKIT=null,KCOLW=null;const KBOX=new Map(),KDEC=new Set(),KZ=new THREE.Matrix4().makeScale(0,0,0),KIT3=new THREE.Object3D();
+if(G&&new URLSearchParams(location.search).get('houses')!=='old')import('./houses.js?v=1').then(async m=>{if(CFG&&CFG.houses==='old')return;const r=await m.loadHouses();if(!r)return;HKIT={geo:r.geo,mat:r.mat,T:m.TYPES.filter(k=>r.geo[k])};if(COLW){kitBuild();try{applyDecor()}catch(e){}}}).catch(e=>console.warn('houses',e));
+function kitBuild(){if(!HKIT||!COLW||!HKIT.T.length)return;
+  if(KCOLW!==COLW){KBOX.clear();KDEC.clear();KCOLW=COLW}else for(const k of [...KBOX.keys()])kitRestore(k);
+  if(COLW.kit)for(const im of COLW.kit){scene.remove(im);const j=colonyMeshes.indexOf(im);if(j>=0)colonyMeshes.splice(j,1)}
+  COLW.kit=HKIT.T.map(t=>{const G2=HKIT.geo[t].g;G2.setAttribute('pal',new THREE.InstancedBufferAttribute(new Float32Array(DECCAP*2),2));const im=new THREE.InstancedMesh(G2,HKIT.mat,DECCAP);
+    im.count=0;im.castShadow=true;im.receiveShadow=true;im.frustumCulled=false;scene.add(im);colonyMeshes.push(im);return im});DECAT=null}
+function kitZero(k,g,sc){if(KBOX.has(k)||!COLW)return;const o={w:new THREE.Matrix4(),r:new THREE.Matrix4(),d:new THREE.Matrix4()};COLW.walls.getMatrixAt(k,o.w);COLW.roofs.getMatrixAt(k,o.r);COLW.doors.getMatrixAt(k,o.d);
+  const cc=COLBYK.get(k);if(cc){o.hw=cc.hw;o.hd=cc.hd;cc.hw=Math.max(cc.hw,g.w*sc/2+.15);cc.hd=Math.max(cc.hd,g.d*sc/2+.15);cc.m=null}
+  KBOX.set(k,o);for(const im of [COLW.walls,COLW.roofs,COLW.doors]){im.setMatrixAt(k,KZ);im.instanceMatrix.needsUpdate=true}}
+function kitRestore(k){const o=KBOX.get(k);if(!o||!COLW)return;KBOX.delete(k);{const cc=COLBYK.get(k);if(cc&&HID.has(cc)){cc.m=[o.w,o.r,o.d];if(o.hw){cc.hw=o.hw;cc.hd=o.hd}return}}   // hidden by the see-through view: it comes back when that ends
+  COLW.walls.setMatrixAt(k,o.w);COLW.roofs.setMatrixAt(k,o.r);COLW.doors.setMatrixAt(k,o.d);
+  for(const im of [COLW.walls,COLW.roofs,COLW.doors])im.instanceMatrix.needsUpdate=true;const cc=COLBYK.get(k);if(cc){if(o.hw){cc.hw=o.hw;cc.hd=o.hd}cc.m=null}}
+/* corner mini-map: roads, river, your house; turns with the camera, tap it to choose where to go */
+const MINI=$('mini'),MCX=MINI.getContext('2d');let miniT=1;const _md=new THREE.Vector3();MINI.onclick=()=>$('bMap').click();
+function miniMap(dt){miniT+=dt;if(miniT<.1)return;miniT=0;const hide=inRoom||dist>OVER||!!ROOFM||!!SWIM;const want=hide?'none':'block';if(MINI.style.display!==want)MINI.style.display=want;if(hide)return;
+  cam.getWorldDirection(_md);let fx=_md.x,fz=_md.z;const l=Math.hypot(fx,fz)||1;fx/=l;fz/=l;const S=2.3,C=110,g=MCX;
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,220,220);g.save();g.beginPath();g.arc(C,C,109,0,7);g.clip();g.fillStyle='#24452c';g.fillRect(0,0,220,220);
+  const a=-S*fz,c=S*fx,b=-S*fx,d=-S*fz;g.setTransform(a,b,c,d,C-a*P.x-c*P.z,C-b*P.x-d*P.z);
+  g.fillStyle='#3d8fd6';g.fillRect(RX0,-400,RX1-RX0,800);
+  g.lineCap='square';g.strokeStyle='#8a8c99';g.lineWidth=R;g.beginPath();for(const r of ROADS){g.moveTo(r,-EXT);g.lineTo(r,EXT);g.moveTo(-EXT,r);g.lineTo(EXT,r)}
+  for(const bz of BRIDGES){g.moveTo(EXT,bz);g.lineTo(RX1+4,bz)}
+  if(COLONY_XS.length){const z0=COLONY_ZS[0],z1=COLONY_ZS[COLONY_ZS.length-1],x0=COLONY_XS[0],x1=COLONY_XS[COLONY_XS.length-1];g.moveTo(RX1,BRIDGES[0]);g.lineTo(x0,BRIDGES[0]);g.moveTo(RX1,BRIDGES[1]);g.lineTo(x0,BRIDGES[1]);g.stroke();g.lineWidth=CR;g.beginPath();for(const x of COLONY_XS){g.moveTo(x,z0);g.lineTo(x,z1)}for(const z of COLONY_ZS){g.moveTo(x0,z);g.lineTo(x1,z)}}
+  g.stroke();
+  if(MY){g.fillStyle='#ffd23a';g.beginPath();g.arc(MY.x,MY.z,3.2,0,7);g.fill()}
+  g.setTransform(1,0,0,1,0,0);
+  if(MY){const dx=MY.x-P.x,dz=MY.z-P.z,sx=C+S*(-fz*dx+fx*dz),sy=C-S*(fx*dx+fz*dz);const k=Math.hypot(sx-C,sy-C);const q=k>96?96/k:1;g.font='22px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('🏠',C+(sx-C)*q,C+(sy-C)*q-(k>96?0:12))}
+  let hx,hz;if(rideG){const h=rideG.rotation.y+Math.PI/2;hx=Math.sin(h);hz=Math.cos(h)}else{hx=Math.sin(player.rotation.y);hz=Math.cos(player.rotation.y)}
+  const ux=-fz*hx+fx*hz,uy=-(fx*hx+fz*hz),px=-uy,py=ux;g.fillStyle='#ff4d4d';g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.moveTo(C+ux*16,C+uy*16);g.lineTo(C-ux*9+px*10,C-uy*9+py*10);g.lineTo(C-ux*4,C-uy*4);g.lineTo(C-ux*9-px*10,C-uy*9-py*10);g.closePath();g.stroke();g.fill();g.restore()}
 function viewBtn(){const b=$('bView');if(!b)return;b.style.display=rideNow()?'flex':'none';$('lView').textContent=C.camIn===0?t('viewIn'):t('viewOut')}
 function makeRide(k){const r=RIDE_BY[k];if(G&&G.vehicleModel)try{let g;if(k==='scooter'||k==='bike'){g=bm(r.col,{scooter:k==='scooter',glow:GLOW});g.userData.seat=.1;g.userData.open=true}
     else{g=vm(r.col,k==='jeep'?'jeep':(k==='sports'||k==='royal')?'sports':'car',{glow:GLOW},k==='royal'?'suv-luxury':null);g.userData.open=false;if(k==='royal'){const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:0xffd86b,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}));gl.scale.set(5,3,1);gl.position.y=.8;g.add(gl)}}
@@ -889,7 +933,7 @@ function car(col){if(G&&G.vehicleModel)try{const g=vm(col,(q=>q<.42?"auto":((q*1
   const hl=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:0xfff2c0,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));hl.scale.set(2,2,1);hl.position.set(1.2,.7,0);g.add(hl);
   const br=new THREE.Mesh(new THREE.BoxGeometry(.06,.18,.9),new THREE.MeshBasicMaterial({color:0x550000}));br.position.set(-1.12,.7,0);g.add(br);g.userData.brake=br;
   scene.add(g);return g}
-function bike(col){if(G&&G.bikeModel)try{const g=bm(col,{glow:GLOW,scooter:hash(String(col))%2===0});const r=person({coat:[0x2f6fd9,0xd9472b,0x2f8f5b][hash(String(col))%3],noHat:true,scale:.72,rider:true});scene.remove(r);r.position.set(-.2,.4,0);r.rotation.y=Math.PI/2;r.userData.legL.rotation.x=r.userData.legR.rotation.x=-.95;r.userData.armL.rotation.x=r.userData.armR.rotation.x=-1.05;g.add(r);
+function bike(col){if(G&&G.bikeModel)try{const g=bm(col,{glow:GLOW,scooter:hash(String(col))%2===0});const r=person({coat:[0x2f6fd9,0xd9472b,0x2f8f5b][hash(String(col))%3],noHat:true,scale:.72,rider:true});scene.remove(r);r.position.set(-.2,.4,0);r.rotation.order='YXZ';r.rotation.y=Math.PI/2;r.rotation.x=.22;r.userData.legL.rotation.x=r.userData.legR.rotation.x=-.95;r.userData.armL.rotation.x=r.userData.armR.rotation.x=-.72;g.add(r);   // sits leaning forward, hands down on the handlebar
   const helmet=new THREE.Mesh(new THREE.SphereGeometry(.26,12,8),M(col));helmet.position.set(-.2,2.2,0);helmet.userData.keep=1;g.add(helmet);scene.add(g);return g}catch(e){console.warn('bike',e)}
   const g=new THREE.Group();box(1.5,.35,.3,M(col),0,.65,0,g);
   for(const x of [-.6,.6]){const w=new THREE.Mesh(new THREE.TorusGeometry(.3,.07,6,14),M(0x111111));w.position.set(x,.35,0);g.add(w)}
@@ -961,9 +1005,12 @@ function setupVehicles(){for(const v of VEH)scene.remove(v.g);VEH.length=0;addEm
 /* nobody walks through anybody: block a step that goes closer than 0.9 m to another person */
 /* vehicles are solid: the detective walks around cars, autos and bikes, never through them */
 const _vb=new THREE.Box3();function vehBox(g){let h=g.userData.hb;if(!h){const ry=g.rotation.y,p=g.position.clone();g.rotation.y=0;g.position.set(0,0,0);g.updateMatrixWorld(true);_vb.makeEmpty();const _bb=new THREE.Box3();g.traverse(m=>{if(!m.isMesh||m.isSprite||!m.visible||!m.geometry)return;const mt=Array.isArray(m.material)?m.material[0]:m.material;if(!mt||mt.transparent||mt.blending!==THREE.NormalBlending||mt.depthWrite===false)return;if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();_bb.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld);if(_bb.max.y<.05)return;_vb.union(_bb)});if(_vb.isEmpty())_vb.set(new THREE.Vector3(-1.2,0,-.6),new THREE.Vector3(1.2,1,.6));g.rotation.y=ry;g.position.copy(p);g.updateMatrixWorld(true);h=g.userData.hb={x0:_vb.min.x,x1:_vb.max.x,z0:_vb.min.z,z1:_vb.max.z}}return h}
-function bumpVeh(x,z){if(rideK||inRoom)return false;const r=.32;const hit=g=>{if(!g||!g.parent||g.visible===false)return false;const dx=x-g.position.x,dz=z-g.position.z;if(dx*dx+dz*dz>16)return false;const h=vehBox(g),c=Math.cos(-g.rotation.y),s=Math.sin(-g.rotation.y),lx=dx*c+dz*s,lz=-dx*s+dz*c;
+function bumpVeh(x,z){if(inRoom)return false;if(rideK&&rideG){/* driving: the vehicle's middle and nose both stop at other vehicles */const op=!!rideG.userData.open,h=rideG.rotation.y+Math.PI/2,fx=Math.sin(h),fz=Math.cos(h),dx=x-P.x,dz=z-P.z,fw=dx*fx+dz*fz>=0?1:-1,L=op?.75:1.25;
+    return bumpVehAt(x,z,op?.38:.62,P.x,P.z)||bumpVehAt(x+fx*L*fw,z+fz*L*fw,op?.25:.5,P.x+fx*L*fw,P.z+fz*L*fw)}
+  return bumpVehAt(x,z,.32,P.x,P.z)}
+function bumpVehAt(x,z,r,px,pz){const hit=g=>{if(!g||!g.parent||g.visible===false||g===rideG)return false;const dx=x-g.position.x,dz=z-g.position.z;if(dx*dx+dz*dz>16)return false;const h=vehBox(g),c=Math.cos(-g.rotation.y),s=Math.sin(-g.rotation.y),lx=dx*c+dz*s,lz=-dx*s+dz*c;
   if(!(lx>h.x0*g.scale.x-r&&lx<h.x1*g.scale.x+r&&lz>h.z0*g.scale.z-r&&lz<h.z1*g.scale.z+r))return false;
-  /* already overlapping (e.g. a car drove into you): let the step out happen */const ox=P.x-g.position.x,oz=P.z-g.position.z,olx=ox*c+oz*s,olz=-ox*s+oz*c;return !(olx>h.x0*g.scale.x-r&&olx<h.x1*g.scale.x+r&&olz>h.z0*g.scale.z-r&&olz<h.z1*g.scale.z+r)};
+  /* already overlapping (e.g. a car drove into you): let the step out happen */const ox=px-g.position.x,oz=pz-g.position.z,olx=ox*c+oz*s,olz=-ox*s+oz*c;return !(olx>h.x0*g.scale.x-r&&olx<h.x1*g.scale.x+r&&olz>h.z0*g.scale.z-r&&olz<h.z1*g.scale.z+r)};
   for(const v of VEH)if(hit(v.g))return true;if(typeof DGROUP!=="undefined"&&DGROUP&&hit(DGROUP))return true;return false}
 function bumpPerson(x,z){const near2=(px,pz)=>{const d=Math.hypot(x-px,z-pz);return d<.9&&d<Math.hypot(P.x-px,P.z-pz)};
   for(const w of WALKERS)if(near2(w.g.position.x,w.g.position.z))return true;
@@ -1388,6 +1435,7 @@ function buildRoom(type,h){if(RG)room.remove(RG);RG=new THREE.Group();room.add(R
     try{homeDecor()}catch(e){console.warn('homeDecor',e)}
     try{homeStairs(I,0)}catch(e){console.warn('stairs',e)}
     I.acts.push({l:t('upBtn'),f:()=>{HFL=1;enterPlace('home',inRoom)}});
+    if(MY&&h===MY)I.acts.push({l:t('terraceBtn'),f:()=>{leaveRoom();startRoof()}});   // roof terrace straight from the ground floor too
     rPlate('🏠 @'+h.name,-1,3.55,-3.94);
     I.sit={x:-1,z:-2.75,yaw:0,y:.5,label:t('sit')};I.title=t('roomOf',{n:h.name});
     if(h===MY)I.acts.push({l:t('decorate'),f:()=>openShop('home')});
@@ -1495,7 +1543,7 @@ function upFloor(h,I){const wc=new THREE.Color(HOUSECOL[hash(h.name)%HOUSECOL.le
   for(let i=0;i<20;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.05,6,5),glow(new THREE.Color().setHSL(i/20,.85,.65)));b.position.set(-4.5+i*.47,3.75,-3.95);RG.add(b)}
   homeStairs(I,1);I.obst=I.obst.concat([[-2.2,-2.6,1.55],[4.55,-2.4,1.1],[4.7,.9,.7]]);
   I.sit={x:-2.2,z:-1.2,yaw:0,y:.6,label:t('sit')};I.title=t('bedroomT')+' · @'+h.name;
-  if(mine)I.acts.push({l:t('terraceBtn'),f:()=>{if(C.deco&&C.deco.floor3){leaveRoom();startRoof()}else{toast(t('terraceLock'),3500);openShop('home')}}})}
+  if(mine)I.acts.push({l:t('terraceBtn'),f:()=>{leaveRoom();startRoof()}})}   // every owner can go up on the roof
 function roomButtons(){const r=$('room');r.innerHTML='';const add=(l,f,cls='go')=>{const b=document.createElement('button');b.className=cls;b.textContent=l;b.onclick=f;r.appendChild(b)};
   if(RI.sit&&!PG)add(sitting&&sitMode==='sit'?t('stand'):RI.sit.label,()=>{if(!(sitting&&sitMode==='sit')&&RI.sit.swing){const lv=liveHere('sw'),f=[0,1,2].find(i=>!lv.has(i));if(f===undefined){toast(t('seatFull'));return}mySwing=f;RI.seat=RI.swings[f];RI.sit.x=RI.swX[f];const nb=liveWho('sw',[f-1,f+1]);if(nb)toast(t('swLive',{n:nb}),3500)}sitting=!(sitting&&sitMode==='sit');sitMode='sit';swingT=0;if(sitting){RP.x=RI.sit.x;RP.z=RI.sit.z;RP.yaw=RI.sit.yaw}else{RP.z=RI.sit.z+1.2}roomButtons()});
   if(RI.saw&&!PG)add(sitting&&sitMode==='saw'?t('stand'):t('sawBtn'),()=>{if(sitting&&sitMode==='saw'){sitting=false;RP.x=RI.saw.x-2.6;RP.z=RI.saw.z+1.4}else{const lv=liveHere('saw'),f=[0,1].find(i=>!lv.has(i));if(f===undefined){toast(t('seatFull'));return}mySaw=f;sitting=true;sitMode='saw';const nb=liveWho('saw',[1-f]);toast(nb?t('sawLive',{n:nb}):t('sawJoin'))}roomButtons()});
@@ -1506,7 +1554,7 @@ function roomButtons(){const r=$('room');r.innerHTML='';const add=(l,f,cls='go')
   add(t('out'),leaveRoom,'go alt')}
 var SWIM=null,HFL=0,DOGF=null,ROOFM=null;
 function roofBtn(on){let b=$('bRoof');if(!b){b=document.createElement('button');b.id='bRoof';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:120px;z-index:30;padding:10px 18px;border-radius:22px;border:1px solid #ffd678;background:rgba(10,14,40,.85);color:#fff;font:800 15px Mukta,sans-serif';b.onclick=()=>endRoof();document.body.appendChild(b)}b.textContent='🌙 → 🚪';b.style.display=on?'block':'none'}
-function startRoof(){if(!MY||!COLW)return;if(rideNow()){C.riding=null;saveC();updateRide()}if(SWIM)endSwim();stopAuto();
+function startRoof(){if(!MY||!COLW)return;if(MY.idx!==undefined){kitRestore(MY.idx);KDEC.add(MY.idx)}if(rideNow()){C.riding=null;saveC();updateRide()}if(SWIM)endSwim();stopAuto();
   const y=MY.top-1.9,f=MY.face,g=new THREE.Group(),glow=c=>new THREE.MeshBasicMaterial({color:c,toneMapped:false});
   box(3.7,.14,3.9,M(0xb9ae9c),0,.07,0,g);for(const [w,d,x,z] of [[3.7,.12,0,1.9],[3.7,.12,0,-1.9],[.12,3.9,1.8,0],[.12,3.9,-1.8,0]]){box(w,.75,d,M(0xe9ddc6),x,.5,z,g);box(w+.06,.06,d+.06,M(0xa8553a),x,.9,z,g)}
   for(let i=0;i<30;i++){const a=i/30,x=a<.5?-1.8+a*2*3.6:1.8,z=a<.5?-1.9:-1.9+(a-.5)*2*3.8;const b=new THREE.Mesh(new THREE.SphereGeometry(.05,6,5),glow(new THREE.Color().setHSL(i/30,.9,.65)));b.position.set(x,.98,z);g.add(b)}
@@ -1608,6 +1656,7 @@ function computeMy(){MY=null;for(const o of [myBeam,myLab,myDoor,myRing])if(o)sc
   if(!C.myHint){C.myHint=1;saveC();setTimeout(()=>toast(t('myHint'),5500),4200)}}
 /* shape of a colony house: extra floors + wall colour (works for my house and other players' houses) */
 function houseShape(h,has,paint){if(!COLW||h.idx===undefined)return;const i=h.idx;
+  if(KBOX.has(i))kitRestore(i);if(COLW.kit){if(DECO.some(d=>has(d.k)))KDEC.add(i);else KDEC.delete(i);DECAT=null}   // a decorated house keeps the old house (its balcony, floors and terrace are built for it)
   if(!HBASE.has(i)){const cc0=COLBYK.get(i),w=new THREE.Matrix4(),r=new THREE.Matrix4(),c=new THREE.Color();
     if(cc0&&cc0.m){w.copy(cc0.m[0]);r.copy(cc0.m[1])}else{COLW.walls.getMatrixAt(i,w);COLW.roofs.getMatrixAt(i,r)}COLW.walls.getColorAt(i,c);HBASE.set(i,{w,r,c,top:h.top})}
   const B=HBASE.get(i),f3=has('floor3'),ex=(has('floor2')||f3?2.4:0)+(f3?2.4:0);
@@ -1830,7 +1879,7 @@ let intro=0;$('iGo').onclick=()=>{closeOv();intro=performance.now();if(!C.av)set
 
 /* ================= MAIN LOOP ================= */
 const clock=new THREE.Clock();
-function frame(){const bv=inRoom?'visible':'hidden';if($('back').style.visibility!==bv)$('back').style.visibility=bv;const dt=Math.min(clock.getDelta(),.05),T=clock.elapsedTime;
+function frame(){const bv=inRoom?'visible':'hidden';if($('back').style.visibility!==bv)$('back').style.visibility=bv;const dt=Math.min(clock.getDelta(),.05),T=clock.elapsedTime;try{miniMap(dt)}catch(e){}
   if(inRoom){roomFrame(dt,T);requestAnimationFrame(frame);return}
   dist+=(distT-dist)*Math.min(1,dt*6);
   const over=dist>OVER;
@@ -1860,6 +1909,7 @@ function frame(){const bv=inRoom?'visible':'hidden';if($('back').style.visibilit
   if(rideG){rideG.position.set(P.x,.3,P.z);rideG.rotation.y=player.rotation.y-Math.PI/2}
   player.rotation.y+=((P.yaw-player.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(1,dt*12);
   const sw=rideG?0:Math.sin(P.walk)*.5*((vx||vz)?1:0);player.userData.legL.rotation.x=rideG?-1.3:sw;player.userData.legR.rotation.x=rideG?-1.3:-sw;
+  {const U=player.userData;if(U.armL&&U.armR&&!ROOFM&&!SWIM){if(rideG&&rideG.userData.open){U.armL.rotation.x=U.armR.rotation.x=-.72;player.rotation.order='YXZ';player.rotation.x=.22;U._rideArms=1}else if(U._rideArms){U.armL.rotation.x=U.armR.rotation.x=0;player.rotation.x=0;U._rideArms=0}}}   // on a bike: lean forward, hands on the handlebar
   if(ROOFM){const U=player.userData;player.rotation.y=P.yaw;player.position.set(P.x,ROOFM.y,P.z);const a=ROOFM.mv?Math.sin(ROOFM.t)*.6:0;if(U.legL){U.legL.rotation.x=a;U.legR.rotation.x=-a}if(U.armL&&U.armR){U.armL.rotation.x=-a*.8;U.armR.rotation.x=a*.8}}
   if(SWIM){const U=player.userData,y=player.rotation.y;player.rotation.order='YXZ';player.rotation.x=1.3;player.position.set(P.x-Math.sin(y)*.9,.3+Math.sin(SWIM.t*.5)*.03,P.z-Math.cos(y)*.9);U.legL.rotation.x=Math.sin(SWIM.t*1.6)*.35;U.legR.rotation.x=-Math.sin(SWIM.t*1.6)*.35;if(U.armL&&U.armR){U.armL.rotation.x=-(SWIM.t%(Math.PI*2));U.armR.rotation.x=-((SWIM.t+Math.PI)%(Math.PI*2))}
     if(!SWIM.ring){SWIM.ring=new THREE.Mesh(new THREE.RingGeometry(.55,.7,28),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5,depthWrite:false}));SWIM.ring.rotation.x=-Math.PI/2;scene.add(SWIM.ring)}const rs=1+(SWIM.t*.6%1)*1.4;SWIM.ring.scale.set(rs,rs,1);SWIM.ring.material.opacity=.55*(1-(SWIM.t*.6%1));SWIM.ring.position.set(P.x,.86,P.z)}
@@ -2065,8 +2115,9 @@ const HID=new Set(),Z0=new THREE.Matrix4().makeScale(0,0,0);let ghostPairs=[],gh
 const GHM=new THREE.MeshBasicMaterial({color:0x7ad0ff,transparent:true,opacity:.5,depthTest:false,depthWrite:false});
 function showCol(c,vis){if(c.obj){c.obj.visible=vis;return}if(c.k===undefined||!COLW)return;vis?HIDK.delete(c.k):HIDK.add(c.k);if(DECAT)DECAT[2]=1;const L=[COLW.walls,COLW.roofs,COLW.doors];
   if(!c.m)c.m=L.map(im=>{const m=new THREE.Matrix4();im.getMatrixAt(c.k,m);return m});L.forEach((im,i)=>{im.setMatrixAt(c.k,vis?c.m[i]:Z0);im.instanceMatrix.needsUpdate=true})}
-function syncGhost(show){const ms=[];if(player.visible)player.traverse(o=>{if(o.isMesh)ms.push(o)});if(rideG)rideG.traverse(o=>{if(o.isMesh)ms.push(o)});
-  const sig=ms.map(m=>m.id).join(',');if(sig!==ghostSig){for(const [,g] of ghostPairs)scene.remove(g);ghostPairs=ms.map(m=>{const g=new THREE.Mesh(m.geometry,GHM);g.matrixAutoUpdate=false;g.renderOrder=998;g.frustumCulled=false;scene.add(g);return [m,g]});ghostSig=sig}
+const visUp=o=>{while(o){if(!o.visible)return false;o=o.parent}return true};
+function syncGhost(show){const ms=[];if(player.visible)player.traverse(o=>{if(o.isMesh&&visUp(o))ms.push(o)});if(rideG)rideG.traverse(o=>{if(o.isMesh&&visUp(o))ms.push(o)});   // only what is really drawn; a posed body keeps its pose
+  const sig=ms.map(m=>m.id).join(',');if(sig!==ghostSig){for(const [,g] of ghostPairs)scene.remove(g);ghostPairs=ms.map(m=>{let g;if(m.isSkinnedMesh){g=new THREE.SkinnedMesh(m.geometry,GHM);g.bind(m.skeleton,m.bindMatrix)}else g=new THREE.Mesh(m.geometry,GHM);g.matrixAutoUpdate=false;g.renderOrder=998;g.frustumCulled=false;scene.add(g);return [m,g]});ghostSig=sig}
   if(show){player.updateMatrixWorld(true);if(rideG)rideG.updateMatrixWorld(true)}for(const [m,g] of ghostPairs){g.visible=show;if(show)g.matrix.copy(m.matrixWorld)}}
 function updateXray(tx,tz,cx,cz,cy){const now=new Set();let occl=false;
   if(tx!==null)for(let s=.04;s<=1.0001;s+=.03){const x=tx+(cx-tx)*s,z=tz+(cz-tz)*s,y=1.4+(cy-1.4)*s;

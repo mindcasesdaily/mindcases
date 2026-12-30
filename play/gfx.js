@@ -495,32 +495,32 @@ export function dropWater(scene){for(const m of WREF){m.userData.on=false;m.mate
 
 /* ======================= v3: colony house decor + home interior textures ======================= */
 /* decor for one colony house in its own space: ground at y=0, front door faces +z, house 3.4 wide x 3.6 deep x 3.6 tall */
-export function colonyDecor(){if(GEO.cdec)return GEO.cdec;const K=new Kit(),C=(r,g,b)=>new THREE.Color(r,g,b);
+export function colonyDecor(yard){const CK=yard?'cdecY':'cdec';if(GEO[CK])return GEO[CK];   /* yard=true: only the garden, gate and walls (for the 3D kit houses) */const K=new Kit(),C=(r,g,b)=>new THREE.Color(r,g,b);
   const stone=C(.66,.63,.58),cream=C(.93,.88,.78),wood=C(.32,.2,.11),green=C(.2,.48,.24),dkgreen=C(.14,.36,.18),white=C(.95,.95,.92);
-  K.box('solid',2.6,.14,1.3,0,.07,2.45,stone);K.box('solid',1.4,.1,.45,0,.05,3.3,C(.58,.56,.52));          // porch + step
-  K.box('solid',2.9,.12,1.15,0,2.32,2.35,cream);                                                              // balcony / porch roof
-  for(const s of [-1,1]){K.box('solid',.16,2.25,.16,s*1.28,1.16,2.82,cream);K.box('solid',.24,.12,.24,s*1.28,.1,2.82,cream)}
-  K.box('plain',2.9,.07,.07,0,2.98,2.9,wood);K.box('plain',2.9,.05,.05,0,2.66,2.9,wood);                     // balcony rails
-  for(const s of [-1,1])K.box('plain',.07,.07,1.05,s*1.42,2.98,2.4,wood);
-  for(let i=-5;i<=5;i++)K.box('plain',.04,.32,.04,i*.26,2.82,2.9,wood);                                        // balusters
-  K.box('solid',1.25,.16,.12,0,2.05,1.86,white);for(const s of [-1,1])K.box('solid',.13,1.8,.12,s*.58,1.15,1.86,white); // door frame
+  if(!yard){K.box('solid',2.6,.14,1.3,0,.07,2.45,stone);K.box('solid',1.4,.1,.45,0,.05,3.3,C(.58,.56,.52));}          // porch + step
+  if(!yard){K.box('solid',2.9,.12,1.15,0,2.32,2.35,cream);}                                                              // balcony / porch roof
+  if(!yard){for(const s of [-1,1]){K.box('solid',.16,2.25,.16,s*1.28,1.16,2.82,cream);K.box('solid',.24,.12,.24,s*1.28,.1,2.82,cream)}}
+  if(!yard){K.box('plain',2.9,.07,.07,0,2.98,2.9,wood);K.box('plain',2.9,.05,.05,0,2.66,2.9,wood);}                     // balcony rails
+  if(!yard){for(const s of [-1,1])K.box('plain',.07,.07,1.05,s*1.42,2.98,2.4,wood);}
+  if(!yard){for(let i=-5;i<=5;i++)K.box('plain',.04,.32,.04,i*.26,2.82,2.9,wood);}                                        // balusters
+  if(!yard){K.box('solid',1.25,.16,.12,0,2.05,1.86,white);for(const s of [-1,1])K.box('solid',.13,1.8,.12,s*.58,1.15,1.86,white);} // door frame
   for(const s of [-1,1]){K.box('solid',1.25,.42,.12,s*1.45,.24,3.62,white);K.box('solid',1.3,.07,.16,s*1.45,.48,3.62,C(.75,.42,.3))} // garden wall with brick cap
   for(const s of [-1,1]){K.box('plain',1.1,.5,.45,s*1.45,.3,3.22,dkgreen);K.sph('plain',.36,.3,.36,s*1.1,.55,3.22,green,6);K.sph('plain',.32,.28,.32,s*1.75,.55,3.22,green,6)} // hedges
-  for(const s of [-1,1]){K.box('plain',.42,.12,.2,s*.95,3.08,2.88,C(.55,.32,.18));K.sph('plain',.2,.16,.12,s*.95,3.2,2.88,C(.85,.25,.45),6)} // balcony flower boxes
+  if(!yard){for(const s of [-1,1]){K.box('plain',.42,.12,.2,s*.95,3.08,2.88,C(.55,.32,.18));K.sph('plain',.2,.16,.12,s*.95,3.2,2.88,C(.85,.25,.45),6)}} // balcony flower boxes
   K.box('plain',.3,.3,.3,s1(-1)*1.05,.29,2.75,C(.62,.36,.2));K.sph('plain',.28,.32,.28,-1.05,.65,2.75,green,6); // potted plant by door
   K.box('plain',.3,.3,.3,1.05,.29,2.75,C(.62,.36,.2));K.sph('plain',.22,.36,.22,1.05,.66,2.75,C(.9,.55,.2),6);
-  for(const s of [-1,1])K.box('glow',.15,.22,.1,s*.78,1.9,1.9,C(1,.78,.42));                                  // wall lamps
-  K.box('glow',2.8,.04,.04,0,3.08,2.95,C(1,.72,.35));                                                         // LED strip on balcony
-  for(let i=0;i<7;i++)K.sph('glow',.06,.06,.06,-1.35+i*.45,2.22,2.95,new THREE.Color().setHSL(i/7,.9,.65),5); // fairy bulbs under balcony
+  if(!yard){for(const s of [-1,1])K.box('glow',.15,.22,.1,s*.78,1.9,1.9,C(1,.78,.42));}                                  // wall lamps
+  if(!yard){K.box('glow',2.8,.04,.04,0,3.08,2.95,C(1,.72,.35));}                                                         // LED strip on balcony
+  if(!yard){for(let i=0;i<7;i++)K.sph('glow',.06,.06,.06,-1.35+i*.45,2.22,2.95,new THREE.Color().setHSL(i/7,.9,.65),5);} // fairy bulbs under balcony
   for(const s of [-1,1]){K.box('solid',.3,.9,.3,s*.82,.45,3.62,white);K.box('solid',.38,.08,.38,s*.82,.94,3.62,C(.75,.42,.3));K.sph('glow',.13,.13,.13,s*.82,1.12,3.62,C(1,.86,.55),8)} // gate pillars + lamp globes
   K.box('paint',.24,.18,.14,.82,.72,3.8,C(.75,.15,.12));                                                     // mailbox
   for(let i=0;i<2;i++)K.box('solid',.6,.04,.32,0,.02,2.95+i*.38,C(.7,.68,.64));K.box('plain',.8,.02,.45,0,.15,2.15,C(.55,.25,.2)); // path stones, door mat
-  for(const s of [-1,1]){K.cyl('metal',.05,3.3,s*1.68,1.65,1.83,C(.45,.45,.48),0,0,0,6);K.box('metal',.14,.06,.14,s*1.68,3.3,1.83,C(.45,.45,.48))} // downpipes
-  K.box('paint',.32,.5,.75,-1.86,2.3,.3,C(.92,.92,.9));K.box('metal',.02,.4,.6,-2.03,2.3,.3,C(.3,.3,.32));K.box('metal',.22,.04,.04,-1.8,2.02,.0,C(.35,.35,.35));K.box('metal',.22,.04,.04,-1.8,2.02,.6,C(.35,.35,.35)); // AC unit
-  K.box('plain',.3,.42,.12,1.75,1.2,.9,C(.82,.8,.74));K.box('glow',.08,.05,.02,1.8,1.3,.9,C(.3,1,.4));             // meter box
-  for(const s of [-1,1]){K.cyl('plain',.008,.35,s*.95,2.1,2.75,C(.2,.2,.2),0,0,0,4);K.sph('paint',.15,.12,.15,s*.95,1.85,2.75,C(.7,.38,.2),8);K.sph('plain',.2,.16,.2,s*.95,1.98,2.75,green,6);K.sph('glow',.05,.05,.05,s*.95+.1,1.95,2.88,C(1,.5,.7),5)} // hanging plants
+  if(!yard){for(const s of [-1,1]){K.cyl('metal',.05,3.3,s*1.68,1.65,1.83,C(.45,.45,.48),0,0,0,6);K.box('metal',.14,.06,.14,s*1.68,3.3,1.83,C(.45,.45,.48))}} // downpipes
+  if(!yard){K.box('paint',.32,.5,.75,-1.86,2.3,.3,C(.92,.92,.9));K.box('metal',.02,.4,.6,-2.03,2.3,.3,C(.3,.3,.32));K.box('metal',.22,.04,.04,-1.8,2.02,.0,C(.35,.35,.35));K.box('metal',.22,.04,.04,-1.8,2.02,.6,C(.35,.35,.35));} // AC unit
+  if(!yard){K.box('plain',.3,.42,.12,1.75,1.2,.9,C(.82,.8,.74));K.box('glow',.08,.05,.02,1.8,1.3,.9,C(.3,1,.4));}             // meter box
+  if(!yard){for(const s of [-1,1]){K.cyl('plain',.008,.35,s*.95,2.1,2.75,C(.2,.2,.2),0,0,0,4);K.sph('paint',.15,.12,.15,s*.95,1.85,2.75,C(.7,.38,.2),8);K.sph('plain',.2,.16,.2,s*.95,1.98,2.75,green,6);K.sph('glow',.05,.05,.05,s*.95+.1,1.95,2.88,C(1,.5,.7),5)}} // hanging plants
   for(const s of [-1,1]){K.box('solid',1.23,.42,.12,s*2.685,.24,3.62,white);K.box('solid',1.27,.07,.16,s*2.685,.48,3.62,C(.75,.42,.3))} // compound wall out to the plot edge
-  const out={};for(const k in K.p)out[k]=merge(K.p[k]);return GEO.cdec=out}
+  const out={};for(const k in K.p)out[k]=merge(K.p[k]);return GEO[CK]=out}
 function s1(v){return v}
 export function decorMats(){return kitMats()}
 export function woodTex(rep){return canvasTex(256,(g,n)=>{const r=rng(31),rows=8,hh=n/rows;
