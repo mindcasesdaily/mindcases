@@ -4,10 +4,5 @@
     "from": "oldname_1234",
     "to": "newname_5678"
   },
-  "moves": [
-    {
-      "from": "nobody_0000",
-      "to": "dtvu6bt_5007"
-    }
-  ]
+  "moves": []
 }
