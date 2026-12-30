@@ -125,7 +125,7 @@ export function makePost(renderer,scene,cam){
 export function addReflection(P,scene,roadMesh,size,cx=0,cz=0){
   const r=new Reflector(new THREE.PlaneGeometry(size,size),{textureWidth:Math.round(innerWidth*.5),textureHeight:Math.round(innerHeight*.5),color:0x8a90b8,clipBias:.003});
   r.rotation.x=-Math.PI/2;r.position.set(cx,-.01,cz);r.material.polygonOffset=true;r.material.polygonOffsetFactor=2;r.material.polygonOffsetUnits=2;scene.add(r);
-  const orig=r.onBeforeRender;let f=0;r.onBeforeRender=function(...a){if(RBUSY||(f++&1))return;RBUSY=true;try{orig.apply(this,a)}finally{RBUSY=false}};   // refresh every 2nd frame
+  const orig=r.onBeforeRender;let f=0,SPR=[];r.onBeforeRender=function(...a){if(RBUSY||(f++&1))return;RBUSY=true;if(f%120<2){SPR=[];scene.traverse(o=>{if(o.isSprite)SPR.push(o)})}const hid=[];for(const o of SPR)if(o.visible){o.visible=false;hid.push(o)}try{orig.apply(this,a)}finally{for(const o of hid)o.visible=true;RBUSY=false}};   // name tags/labels are not mirrored in the road   // refresh every 2nd frame
   roadMesh.material.transparent=true;P.refl={r,road:roadMesh};return r}
 /* call once per frame instead of renderer.render(scene,cam) */
 export function postRender(P,renderer,scene,cam,dt,{street=true,wet=false,blur=true}={}){
