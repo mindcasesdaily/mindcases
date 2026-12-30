@@ -109,7 +109,7 @@ function prep(gltf,fem){const root=gltf.scene;root.updateMatrixWorld(true);
 
 export function loadPeople(){if(REAL.p)return REAL.p;
   REAL.p=Promise.all([load('man.glb'),load('woman.glb'),load('Hair_SimpleParted.glb'),load('Hair_Long.glb'),load('Hair_Buns.glb')]).then(([m,f,h1,h2,h3])=>{
-    TPL.m=prep(m,false);TPL.f=prep(f,true);TPL.hair=[h1.scene,h2.scene,h3.scene];REAL.ready=true;upgradeAll()}).catch(e=>{REAL.failed=true;console.warn('people',e)});
+    TPL.m=prep(m,false);TPL.f=prep(f,true);TPL.hair=[h1.scene,h2.scene,h3.scene];REAL.ready=true;upgradeAll();fightClips()}).catch(e=>{REAL.failed=true;console.warn('people',e)});
   return REAL.p}
 
 /* ---------- build one real person ---------- */
@@ -180,7 +180,7 @@ export function track(g,o){if(!g||(o&&o.inCar))return g;LIST.push({g,o:o||{},rea
 export function untrackDead(){for(let i=LIST.length-1;i>=0;i--){const e=LIST[i];if(e.g.parent){e.lost=0;continue}if(++e.lost>25){if(e.real)dispose(e.real);LIST.splice(i,1)}}}
 function dispose(w){w.traverse(m=>{if(m.isMesh&&m.material&&m.material.dispose)m.material.dispose()})}
 function setOn(e,on){if(e.on===on||(on&&e.bad))return;e.on=on;
-  if(on&&!e.real){try{e.real=build(e.o);e.real.traverse(m=>{if(m.isSkinnedMesh)m.onBeforeRender=()=>pose(e.real.userData.rig,e.g.userData)});e.g.add(e.real)}catch(err){if(!e.bad)console.warn('real person',err);e.bad=true;e.on=false;return}}
+  if(on&&!e.real){try{e.real=build(e.o);e.real.traverse(m=>{if(m.isSkinnedMesh)m.onBeforeRender=()=>{if(!e.anim)pose(e.real.userData.rig,e.g.userData)}});e.g.add(e.real)}catch(err){if(!e.bad)console.warn('real person',err);e.bad=true;e.on=false;return}}
   if(e.real)e.real.visible=on;
   for(const c of e.g.children){if(c===e.real)continue;if(c.isMesh||c.isGroup){if(c.userData.realKeep)continue;c.visible=!on}}}
 function upgradeAll(){/* real bodies are switched on by distance in realFrame */}
@@ -192,3 +192,27 @@ export function realFrame(dt,cam,player,root){if(!REAL.ready)return;tAcc+=dt;if(
   list.sort((a,b)=>a[0]-b[0]);let n=0;
   for(const [d,e,vis] of list){const on=vis&&d<55&&n<REAL.max;if(on)n++;setOn(e,on)}}
 export function forget(g){const i=LIST.findIndex(e=>e.g===g);if(i>=0){const e=LIST[i];if(e.real)dispose(e.real);LIST.splice(i,1)}}
+
+/* ---------- fight: real punch, hit, fall flat and get up (Quaternius Universal Animation Library 2, CC0) ---------- */
+let FIGHT=null,FIGHTP=null;const ACTS=new Set();
+function fightClips(){if(FIGHTP)return FIGHTP;FIGHTP=fetch(BASE+'anim/fight.json').then(r=>r.json()).then(a=>{const o={};for(const c of a){const k=THREE.AnimationClip.parse(c);k.uuid=THREE.MathUtils.generateUUID();o[c.name]=k}FIGHT=o;return o}).catch(e=>{console.warn('fight anim',e);return null});return FIGHTP}
+const FSEQ={punch:()=>[['Melee_Hook',.47],['Melee_Hook_Rec',.6]],
+  fall:h=>[['Hit_Knockback',.83],['Hit_Knockback',h,1],['LayToIdle',1.53]]};
+/* returns how long the move lasts (seconds), or 0 if this person has no real body (city then uses the simple fallback) */
+export function act(g,kind,hold=1.3){const e=LIST.find(x=>x.g===g);if(!e||!e.real||!e.on||!FIGHT||!FSEQ[kind])return 0;
+  const model=e.real.children[0];if(!model)return 0;
+  if(!e.mixer){e.mixer=new THREE.AnimationMixer(model);e.acts={}}
+  if(!e.anim){e.save=[];model.traverse(b=>{if(b.isBone)e.save.push([b,b.position.clone(),b.quaternion.clone()])})}
+  if(e.anim&&e.anim.cur){e.anim.cur.stop();e.anim.cur=null}
+  for(const k in e.acts)e.acts[k].stop();
+  const seq=FSEQ[kind](hold);let tot=0;for(const s of seq)tot+=s[1];
+  e.anim={seq,t:0,tot,cur:null};ACTS.add(e);animStep(e,0);return tot}
+function animStep(e,dt){const A=e.anim;A.t+=dt;if(A.t>=A.tot||!e.real||!e.on){endAnim(e);return}
+  let t=A.t,i=0;while(i<A.seq.length-1&&t>=A.seq[i][1]){t-=A.seq[i][1];i++}
+  const [name,,hold]=A.seq[i],clip=FIGHT[name];if(!clip)return;
+  let ac=e.acts[name];if(!ac){ac=e.acts[name]=e.mixer.clipAction(clip);ac.setLoop(THREE.LoopOnce,1);ac.clampWhenFinished=true}
+  if(A.cur!==ac){if(A.cur)A.cur.stop();ac.reset();ac.play();ac.paused=true;A.cur=ac}
+  ac.time=hold?clip.duration-.001:Math.min(t,clip.duration-.001);e.mixer.update(0)}
+function endAnim(e){const A=e.anim;if(!A)return;if(A.cur)A.cur.stop();for(const [b,p,q] of e.save||[]){b.position.copy(p);b.quaternion.copy(q)}e.anim=null;ACTS.delete(e)}
+export function animFrame(dt){for(const e of [...ACTS])animStep(e,dt)}
+export function acting(g){const e=LIST.find(x=>x.g===g);return !!(e&&e.anim)}

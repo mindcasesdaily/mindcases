@@ -129,7 +129,7 @@ if(!C.bz||C.bz.d!==DAY)C.bz={d:DAY,open:{},solved:{},hint:{}};
 function todays(){if(!DATA||!DATA.list)return[];const L2=DATA.list,set=DATA.days&&DATA.days[DAY];
   if(set)return set.map(id=>L2.find(p=>p.id===id)).filter(Boolean);
   const out=[];for(let k=0;k<3;k++)out.push(L2[(((NUM-1)*3+k)%L2.length+L2.length)%L2.length]);return out}
-const BASE=todays(),BONUS_M=[500,1500],BONUS_C=40;
+const BASE=todays(),BONUS_M=[500,1500],BONUS_C=200;
 function bonusSet(r){if(!DATA||!DATA.list)return[];const L2=DATA.list,ids=new Set(BASE.map(p=>p.id)),out=[];let k=((NUM*7+r*5)%L2.length+L2.length)%L2.length,g=0;
   while(out.length<3&&g++<L2.length*2){const p=L2[k%L2.length];k+=3;if(!ids.has(p.id)){ids.add(p.id);out.push(p)}}return out}
 let PZ=BASE.slice();function buildPZ(){PZ=BASE.slice();for(let r=1;r<=(C.bz.bonus||0);r++)PZ.push(...bonusSet(r).filter(p=>!PZ.includes(p)))}buildPZ();
