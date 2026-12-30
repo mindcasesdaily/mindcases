@@ -10,7 +10,7 @@ import {GLTFLoader} from './vendor/GLTFLoader.js';
 import {clone as skClone} from './vendor/SkeletonUtils.js';
 
 const BASE=(/^(localhost|127\.)/.test(location.hostname)&&location.port!=='')?'./models/':'https://mindcasesdaily.github.io/mindcases/play/models/';
-export const REAL={ready:false,failed:false,max:10};
+export const REAL={ready:false,failed:false,max:14};
 const TPL={};            // m / f templates
 const LIST=[];           // every person made by the city
 const SC=1.45;           // real body (1.8 m) → city person size
