@@ -1,0 +1,13 @@
+{
+  "how": "Same person, new phone: add one line to moves. from = old house name (or the player's Instagram name), to = the Detective ID shown on the NEW phone. The server applies it within about 3 minutes, once per line. Leave old lines here; they never run twice. Check results: https://mindcases-live.mindcases.workers.dev/moves",
+  "example": {
+    "from": "oldname_1234",
+    "to": "newname_5678"
+  },
+  "moves": [
+    {
+      "from": "nobody_0000",
+      "to": "dtvu6bt_5007"
+    }
+  ]
+}
