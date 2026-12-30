@@ -10,7 +10,7 @@ import {GLTFLoader} from './vendor/GLTFLoader.js';
 import {clone as skClone} from './vendor/SkeletonUtils.js';
 
 const BASE=(/^(localhost|127\.)/.test(location.hostname)&&location.port!=='')?'./models/':'https://mindcasesdaily.github.io/mindcases/play/models/';
-export const REAL={ready:false,failed:false,max:14};
+export const REAL={ready:false,failed:false,max:20};
 const TPL={};            // m / f templates
 const LIST=[];           // every person made by the city
 const SC=1.45;           // real body (1.8 m) → city person size
@@ -187,10 +187,10 @@ function upgradeAll(){/* real bodies are switched on by distance in realFrame */
 let tAcc=0;const _v=new THREE.Vector3();
 let lastRoot=null;
 export function realFrame(dt,cam,player,root){if(!REAL.ready)return;tAcc+=dt;if(root!==lastRoot){lastRoot=root;tAcc=1}if(tAcc<.4)return;tAcc=0;untrackDead();
-  const cp=cam.position,list=[];for(const e of LIST){if(!e.g.parent){continue}e.g.getWorldPosition(_v);const d=_v.distanceTo(cp);let vis=true;let p=e.g,top=e.g;while(p){if(p.visible===false){vis=false}top=p;p=p.parent}if(root&&top!==root)vis=false;
+  const cp=cam.position,pp=player&&player.position,list=[];for(const e of LIST){if(!e.g.parent){continue}e.g.getWorldPosition(_v);const d=Math.min(_v.distanceTo(cp),pp?_v.distanceTo(pp)+6:1e9);   /* zoomed out: people near the detective still get real bodies */let vis=true;let p=e.g,top=e.g;while(p){if(p.visible===false){vis=false}top=p;p=p.parent}if(root&&top!==root)vis=false;
     list.push([e.g===player?-1:d,e,vis])}
   list.sort((a,b)=>a[0]-b[0]);let n=0;
-  for(const [d,e,vis] of list){const on=vis&&d<55&&n<REAL.max;if(on)n++;setOn(e,on)}}
+  for(const [d,e,vis] of list){const on=vis&&d<85&&n<REAL.max;if(on)n++;setOn(e,on)}}
 export function forget(g){const i=LIST.findIndex(e=>e.g===g);if(i>=0){const e=LIST[i];if(e.real)dispose(e.real);LIST.splice(i,1)}}
 
 /* ---------- fight: real punch, hit, fall flat and get up (Quaternius Universal Animation Library 2, CC0) ---------- */
@@ -243,10 +243,18 @@ function applyP(rig,P,armsOnly){const Rsp=qy(P.sp[1]).multiply(qx(-P.sp[0]));
 function procPose(rig,K,t){applyP(rig,lerpP(K,t),false)}
 /* rifle held in both hands: grip in the right hand, barrel resting in the left */
 const STANCE=new Set();const RIFLE=Object.assign({},REST,{ra:[-.3,-.8,1.34],re:.8,la:[-.9,.7,1.34],le:.1});
+const PLOUGHP=Object.assign({},REST,{ra:[-.75,-.25,1.34],re:.35,la:[-.75,.25,1.34],le:.35});
+const wheelP=s=>Object.assign({},REST,{ra:[-1.05+.38*s,-.45,1.34],re:.75,la:[-1.05-.38*s,.45,1.34],le:.75});
+/* cricket batting: u 0 = stance, .35 back-lift, .55 contact, .8 follow-through, 1 back to stance */
+const BSTN={sp:[.3,-.5],hd:[.12,.75,0],rt:-.35,rk:.6,lt:-.15,lk:.45,ra:[-.6,-.45,1.3],re:.5,la:[-.65,.35,1.3],le:.35};
+const BATK=[KP(0,BSTN),KP(.35,{...BSTN,ra:[-1.35,.15,1.2],re:1.7,la:[-1.45,.95,1.2],le:1.4}),KP(.55,{...BSTN,ra:[-.9,-.4,1.3],re:.15,la:[-.9,.2,1.3],le:.15}),
+  KP(.8,{...BSTN,ra:[-2.35,-.95,1.2],re:1.0,la:[-2.25,-.6,1.2],le:1.2}),KP(1,BSTN)];
+export function batU(g,u){const e=LIST.find(x=>x.g===g);if(e)e.batU=u}
+export function steer(g,v){const e=LIST.find(x=>x.g===g);if(e)e.steer=v}
 export function stance(g,kind,obj){const e=LIST.find(x=>x.g===g);if(!e)return false;e.stance=kind;e.held=obj||null;if(kind)STANCE.add(e);else STANCE.delete(e);return true}
 const _v1=new THREE.Vector3(),_v2=new THREE.Vector3(),FWD=new THREE.Vector3(0,0,1);
-function stanceStep(e){if(!e.real||!e.on||e.anim||!e.g.parent){if(e.held&&!e.real)e.held.visible=true;return}const rig=e.real.userData.rig;pose(rig,e.g.userData);applyP(rig,RIFLE,true);
+function stanceStep(e){if(!e.real||!e.on||e.anim||!e.g.parent){if(e.held&&!e.real)e.held.visible=true;return}const rig=e.real.userData.rig;pose(rig,e.g.userData);const K=e.stance;if(K==='bat'){applyP(rig,lerpP(BATK,e.batU||0),true);const w=e.held;if(!w)return;const hr=rig.bones['hand'+rig.armR.slice(-2)],lr=rig.bones['lowerarm'+rig.armR.slice(-2)];if(!hr||!lr)return;e.g.updateMatrixWorld(true);hr.getWorldPosition(_v1);lr.getWorldPosition(_v2);e.g.worldToLocal(_v1);e.g.worldToLocal(_v2);const d=_v1.clone().sub(_v2).normalize();w.quaternion.setFromUnitVectors(FWD,d);w.position.copy(_v1).addScaledVector(d,-.04);w.userData.gripped=true;return}applyP(rig,K==='wheel'?wheelP(e.steer||0):K==='plough'?PLOUGHP:RIFLE,true);if(K==='wheel'||K==='plough')return;
   const w=e.held;if(!w)return;const hr=rig.bones['hand'+rig.armR.slice(-2)],hl=rig.bones['hand'+rig.armL.slice(-2)];if(!hr||!hl)return;e.g.updateMatrixWorld(true);
-  hr.getWorldPosition(_v1);hl.getWorldPosition(_v2);e.g.worldToLocal(_v1);e.g.worldToLocal(_v2);const d=_v2.clone().sub(_v1);d.normalize();d.y-=.55;d.z+=.2;d.normalize();
+  hr.getWorldPosition(_v1);hl.getWorldPosition(_v2);e.g.worldToLocal(_v1);e.g.worldToLocal(_v2);const d=_v2.clone().sub(_v1);d.normalize();d.y-=e.stance==='hoe'?1.25:.55;d.z+=.2;d.normalize();
   w.quaternion.setFromUnitVectors(FWD,d);w.position.copy(_v1).addScaledVector(d,.18);w.position.y-=.04;w.rotation.z=0;w.userData.gripped=true}
 export function acting(g){const e=LIST.find(x=>x.g===g);return !!(e&&e.anim)}
