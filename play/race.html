@@ -412,7 +412,9 @@ $('bJoin').onclick=async()=>{audio();msg('');if(!SIGNED&&!(LOCAL&&Q.get('free'))
 $('bAgain').onclick=()=>{show('lobby');ST.mode='lobby';clearRace();paintLobby(lastSt);peek()};
 
 /* ---------- boot ---------- */
-(async()=>{await Promise.all([loadBike(),props(),loadPrice()]);$('load').style.display='none';show('lobby');paintLobby(null);peek();setInterval(()=>{if(ST.mode==='lobby'&&!ST.ws)peek()},4000);
+(async()=>{let open=LOCAL;try{const cf=await (await fetch('https://mindcasesdaily.github.io/mindcases/cases/config.json?t='+Date.now(),{cache:'no-store'})).json();if(cf&&cf.race===true)open=true}catch(e){}
+  if(!open){$('load').innerHTML='<div style="text-align:center;padding:24px"><div style="font-size:54px">🏍️</div><h2>'+({hi:'बाइक रेस जल्द आ रही है!',mr:'बाइक रेस लवकरच!'}[LANG]||'Bike Race is coming soon!')+'</h2><p style="opacity:.8">'+({hi:'हम इसे और बेहतर बना रहे हैं।',mr:'आम्ही ती अजून चांगली करत आहोत.'}[LANG]||'We are making it even better.')+'</p><button class="btn b3" onclick="location.href=\'city.html\'">'+t('city')+'</button></div>';return}
+  await Promise.all([loadBike(),props(),loadPrice()]);$('load').style.display='none';show('lobby');paintLobby(null);peek();setInterval(()=>{if(ST.mode==='lobby'&&!ST.ws)peek()},4000);
   if(LOCAL&&Q.get('test'))window.__race={ST,ME,at,startRace,keys,R,scene,cam};
   frame()})();
 </script>
