@@ -130,7 +130,7 @@ const OUT={
      [3,[0xf4f4f0,0x9cc3e6,0xf8bbd0],[0x2a2a30,0x9a8460],[0]]]};
 let SEQ=0;const rr=(k)=>{let h=(k*2654435761)>>>0;return ()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return (h>>>0)/4294967296}};
 function outfit(o,fem){if(o._v)return o._v;return o._v=outfit0(o,fem)}
-function outfit0(o,fem){if(!o.noHat||o.outfit===0)return {type:0};const R=rr(++SEQ*7919+((o.coat??0)|0));const pick=a=>a[(R()*a.length)|0];
+function outfit0(o,fem){if(o.kit){const R0=rr(++SEQ*7919+((o.kit.coat??0)|0));return Object.assign({type:3,trim:0,shirt:0xf2efe8,skin:SKINS[(R0()*SKINS.length)|0],hair:HAIRS[(R0()*HAIRS.length)|0],w:.96+R0()*.1,h:.97+R0()*.06,bun:false},o.kit)}if(!o.noHat||o.outfit===0)return {type:0};const R=rr(++SEQ*7919+((o.coat??0)|0));const pick=a=>a[(R()*a.length)|0];
   let L=OUT[fem?'f':'m'];if(o.rider)L=L.filter(x=>x[0]===2||x[0]===3||x[0]===6);const [type,cs,ps,ts]=L[(R()*L.length)|0];const old=R()<.15;
   const coat=pick(cs),pants=ps[0]===0?coat:pick(ps),trim=ts[0]===0?new THREE.Color(coat).multiplyScalar(.7).getHex():pick(ts);
   return {type,coat,pants,trim,shirt:type===6?pick([0xf2f2f2,0x9a9a9a,0x222222,0xd2382f]):0xf2efe8,skin:pick(SKINS),hair:old?0x9a958e:pick(HAIRS),
@@ -237,7 +237,7 @@ function applyP(rig,P,armsOnly){const Rsp=qy(P.sp[1]).multiply(qx(-P.sp[0]));
   if(!armsOnly){setB(rig,'spine_02',Rsp,I);setB(rig,'Head',Rsp.clone().multiply(qy(P.hd[1])).multiply(qx(P.hd[0])).multiply(qz(P.hd[2])),Rsp);
     for(const [th,a,k] of [[rig.legL,P.lt,P.lk],[rig.legR,P.rt,P.rk]]){const sx=th.slice(-2);const Rt=qx(a),Rc=qx(a+k);setB(rig,th,Rt,I);setB(rig,'calf'+sx,Rc,Rt);setB(rig,'foot'+sx,Rc,Rc)}}
   for(const [ua,A,el] of [[rig.armL,P.la,P.le],[rig.armR,P.ra,P.re]]){const sx=ua.slice(-2);const side=Math.sign(rig.T.side[ua]||1);
-    const sw=side>0?A[1]:A[1];const Ru=Rsp.clone().multiply(qy(sw)).multiply(qx(A[0])).multiply(qz(-side*A[2]));
+    const sw=side>0?A[1]:A[1];const S0=armsOnly&&P.sp[1]!==0&&P.full===undefined?Rsp:Rsp;const Ru=S0.clone().multiply(qy(sw)).multiply(qx(A[0])).multiply(qz(-side*A[2]));
     const Rl=Rsp.clone().multiply(qy(sw)).multiply(qx(A[0]-el)).multiply(qz(-side*A[2]));
     setB(rig,ua,Ru,armsOnly?I:Rsp);setB(rig,'lowerarm'+sx,Rl,Ru);setB(rig,'hand'+sx,Rl,Rl)}}
 function procPose(rig,K,t){applyP(rig,lerpP(K,t),false)}
@@ -249,11 +249,21 @@ const wheelP=s=>Object.assign({},REST,{ra:[-1.05+.38*s,-.45,1.34],re:.75,la:[-1.
 const BSTN={sp:[.3,-.5],hd:[.12,.75,0],rt:-.35,rk:.6,lt:-.15,lk:.45,ra:[-.6,-.45,1.3],re:.5,la:[-.65,.35,1.3],le:.35};
 const BATK=[KP(0,BSTN),KP(.35,{...BSTN,ra:[-1.35,.15,1.2],re:1.7,la:[-1.45,.95,1.2],le:1.4}),KP(.55,{...BSTN,ra:[-.9,-.4,1.3],re:.15,la:[-.9,.2,1.3],le:.15}),
   KP(.8,{...BSTN,ra:[-2.35,-.95,1.2],re:1.0,la:[-2.25,-.6,1.2],le:1.2}),KP(1,BSTN)];
+const BSETS={mid:BATK,
+  off:[KP(0,BSTN),KP(.35,{...BSTN,ra:[-1.35,.15,1.2],re:1.7,la:[-1.45,.95,1.2],le:1.4}),KP(.55,{...BSTN,ra:[-.95,-.25,1.3],re:.15,la:[-.95,.35,1.3],le:.15}),KP(.8,{...BSTN,ra:[-2.2,.35,1.2],re:.9,la:[-2.1,.6,1.2],le:1.1}),KP(1,BSTN)],
+  leg:[KP(0,BSTN),KP(.35,{...BSTN,ra:[-1.35,.15,1.2],re:1.7,la:[-1.45,.95,1.2],le:1.4}),KP(.55,{...BSTN,ra:[-1.35,-.9,1.25],re:.2,la:[-1.35,-.5,1.25],le:.2}),KP(.8,{...BSTN,ra:[-1.6,-1.7,1.0],re:1.2,la:[-1.5,-1.4,1.0],le:1.3}),KP(1,BSTN)],
+  def:[KP(0,BSTN),KP(.3,{...BSTN,ra:[-.9,-.2,1.25],re:.9,la:[-.95,.4,1.25],le:.8}),KP(.55,{...BSTN,ra:[-.55,-.35,1.3],re:.3,la:[-.6,.3,1.3],le:.3}),KP(.8,{...BSTN,ra:[-.6,-.35,1.3],re:.35,la:[-.65,.3,1.3],le:.35}),KP(1,BSTN)]};
+export function batFull(g,on,set){const e=LIST.find(x=>x.g===g);if(e){e.batFull=on;if(set!==undefined)e.batSet=set}}
+export function batW(g,K){const e=LIST.find(x=>x.g===g);if(e)e.batW=K}
+export function batK(g,k){const e=LIST.find(x=>x.g===g);if(e)e.batK=k}
+export function rigOf(g){const e=LIST.find(x=>x.g===g);return e&&e.real?e.real.userData.rig:null}
+export function attach(g,bone,obj,off){const e=LIST.find(x=>x.g===g);if(!e||!e.real)return false;const rig=e.real.userData.rig,b=rig.bones[bone];if(!b)return false;const model=e.real.children[0];model.updateMatrixWorld(true);const p=new THREE.Vector3();b.getWorldPosition(p);model.worldToLocal(p);obj.position.copy(p);if(off)obj.position.add(off);toBone(model,b,obj);return true}
+export function ready(){return !!REAL.ready}
 export function batU(g,u){const e=LIST.find(x=>x.g===g);if(e)e.batU=u}
 export function steer(g,v){const e=LIST.find(x=>x.g===g);if(e)e.steer=v}
 export function stance(g,kind,obj){const e=LIST.find(x=>x.g===g);if(!e)return false;e.stance=kind;e.held=obj||null;if(kind)STANCE.add(e);else STANCE.delete(e);return true}
 const _v1=new THREE.Vector3(),_v2=new THREE.Vector3(),FWD=new THREE.Vector3(0,0,1);
-function stanceStep(e){if(!e.real||!e.on||e.anim||!e.g.parent){if(e.held&&!e.real)e.held.visible=true;return}const rig=e.real.userData.rig;pose(rig,e.g.userData);const K=e.stance;if(K==='bat'){applyP(rig,lerpP(BATK,e.batU||0),true);const w=e.held;if(!w)return;const hr=rig.bones['hand'+rig.armR.slice(-2)],lr=rig.bones['lowerarm'+rig.armR.slice(-2)];if(!hr||!lr)return;e.g.updateMatrixWorld(true);hr.getWorldPosition(_v1);lr.getWorldPosition(_v2);e.g.worldToLocal(_v1);e.g.worldToLocal(_v2);const d=_v1.clone().sub(_v2).normalize();w.quaternion.setFromUnitVectors(FWD,d);w.position.copy(_v1).addScaledVector(d,-.04);w.userData.gripped=true;return}applyP(rig,K==='wheel'?wheelP(e.steer||0):K==='plough'?PLOUGHP:RIFLE,true);if(K==='wheel'||K==='plough')return;
+function stanceStep(e){if(!e.real||!e.on||e.anim||!e.g.parent){if(e.held&&!e.real)e.held.visible=true;return}const rig=e.real.userData.rig;pose(rig,e.g.userData);const K=e.stance;if(K==='bat'){applyP(rig,e.batP||lerpP(e.batSet||BSETS[e.batK]||BATK,e.batU||0),!e.batFull);const w=e.held;if(!w)return;const hr=rig.bones['hand'+rig.armR.slice(-2)],lr=rig.bones['lowerarm'+rig.armR.slice(-2)];if(!hr||!lr)return;e.g.updateMatrixWorld(true);hr.getWorldPosition(_v1);lr.getWorldPosition(_v2);e.g.worldToLocal(_v1);e.g.worldToLocal(_v2);const d=_v1.clone().sub(_v2).normalize();if(e.batW){const u=e.batU||0,K=e.batW;let i=0;while(i<K.length-2&&u>K[i+1][0])i++;const a=K[i],b=K[i+1],t=Math.min(1,Math.max(0,(u-a[0])/((b[0]-a[0])||1)));d.x+=a[1]+(b[1]-a[1])*t;d.y+=a[2]+(b[2]-a[2])*t;d.z+=a[3]+(b[3]-a[3])*t;d.normalize()}w.quaternion.setFromUnitVectors(FWD,d);w.position.copy(_v1).addScaledVector(d,-.04);w.userData.gripped=true;return}applyP(rig,K==='wheel'?wheelP(e.steer||0):K==='plough'?PLOUGHP:RIFLE,true);if(K==='wheel'||K==='plough')return;
   const w=e.held;if(!w)return;const hr=rig.bones['hand'+rig.armR.slice(-2)],hl=rig.bones['hand'+rig.armL.slice(-2)];if(!hr||!hl)return;e.g.updateMatrixWorld(true);
   hr.getWorldPosition(_v1);hl.getWorldPosition(_v2);e.g.worldToLocal(_v1);e.g.worldToLocal(_v2);const d=_v2.clone().sub(_v1);d.normalize();d.y-=e.stance==='hoe'?1.25:.55;d.z+=.2;d.normalize();
   w.quaternion.setFromUnitVectors(FWD,d);w.position.copy(_v1).addScaledVector(d,.18);w.position.y-=.04;w.rotation.z=0;w.userData.gripped=true}
