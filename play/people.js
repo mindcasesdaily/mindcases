@@ -196,7 +196,7 @@ export function forget(g){const i=LIST.findIndex(e=>e.g===g);if(i>=0){const e=LI
 /* ---------- fight: real punch, hit, fall flat and get up (Quaternius Universal Animation Library 2, CC0) ---------- */
 let FIGHT=null,FIGHTP=null;const ACTS=new Set();
 function fightClips(){if(FIGHTP)return FIGHTP;FIGHTP=fetch(BASE+'anim/fight.json').then(r=>r.json()).then(a=>{const o={};for(const c of a){const k=THREE.AnimationClip.parse(c);k.uuid=THREE.MathUtils.generateUUID();o[c.name]=k}FIGHT=o;return o}).catch(e=>{console.warn('fight anim',e);return null});return FIGHTP}
-const FSEQ={punch:()=>[['Melee_Hook',.47],['Melee_Hook_Rec',.6]],
+const FSEQ={punch:()=>[['Melee_Hook',.47],['Melee_Hook_Rec',.6]],stagger:()=>[['Idle_Shield_Break',1.07]],
   fall:h=>[['Hit_Knockback',.83],['Hit_Knockback',h,1],['LayToIdle',1.53]]};
 /* returns how long the move lasts (seconds), or 0 if this person has no real body (city then uses the simple fallback) */
 export function act(g,kind,hold=1.3){const e=LIST.find(x=>x.g===g);if(!e||!e.real||!e.on||!FIGHT||!FSEQ[kind])return 0;
