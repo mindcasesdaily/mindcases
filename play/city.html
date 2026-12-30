@@ -1967,7 +1967,7 @@ let HOUSEQ=[],houseSent='';
 /* other players' houses: their name on the house + their upgrades (saved on the free server) */
 function liveHouses(){if(!HOUSES.length||!HOUSEQ.length)return;const q=HOUSEQ;HOUSEQ=[];
   for(const e of q){if(!Array.isArray(e))continue;const [i,n,d]=e;if(typeof i!=='number'||typeof n!=='string')continue;
-    if(n===MYID){if(!Object.keys(C.deco).length&&d){for(const k of String(d).split(',')){if(SHARED.has(k))C.deco[k]=1;else if(/^p\d$/.test(k))C.paint=+k.slice(1)}saveC();applyDecor()}continue}
+    if(n===MYID){if(d){let add=0;const empty=!Object.keys(C.deco).length;for(const k of String(d).split(',')){if(SHARED.has(k)&&!C.deco[k]){C.deco[k]=1;add=1}else if(empty&&/^p\d$/.test(k)){C.paint=+k.slice(1);add=1}}if(add){saveC();applyDecor()}}continue}
     applyOther(i,n,d)}}
 function liveSendHouse(){if(!liveWs||liveWs.readyState!==1||!SIGNED||!MY||liveState!=='on')return;
   const d=myCodes(),sv=Object.keys(readS().done||{}).length,sig=[MY.idx,d,C.open,sv].join('|');if(sig===houseSent)return;
