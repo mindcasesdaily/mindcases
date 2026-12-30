@@ -98,6 +98,7 @@ input{width:100%;font-family:inherit;font-size:16px;padding:10px 12px;border-rad
   <button class="ib" id="bMap"><span>🧭</span><i id="lMap">कहाँ जाएँ</i></button>
   <button class="ib" id="bHouse"><span>🏠</span><i id="lHouse">मेरा घर</i></button>
   <button class="ib" id="bRide" style="display:none"><span>🚗</span><i id="lRide"></i></button>
+  <button class="ib" id="bView" style="display:none"><span>👁️</span><i id="lView"></i></button>
   <button class="ib" id="bDog" style="display:none"><span>🐕</span><i id="lDog"></i></button>
   <button class="ib" id="bMenu"><span>☰</span><i id="lMenu">मेनू</i></button>
   <button class="ib" id="bHelp"><span>❓</span><i id="lHelp">मदद</i></button>
@@ -132,6 +133,7 @@ input{width:100%;font-family:inherit;font-size:16px;padding:10px 12px;border-rad
   <ul id="iL"></ul>
   <button class="go" id="iGo" style="width:100%"></button>
   <p class="small" id="iDemo"></p>
+  <p class="small" style="opacity:.6;font-size:10px;margin-top:8px">3D: people by Quaternius (CC0) · cars by Kenney (CC0) · motorbike by Paul Spooner and scooter by Jasmine Roberts (CC-BY 3.0, poly.pizza) · textures by Poly Haven (CC0)</p>
 </div></div>
 
 <div class="ov" id="ovGame"><div class="box">
@@ -267,7 +269,7 @@ hi:{title:'डिटेक्टिव सिटी',all:'पूरा शहर
  shopLook:'🕵️ जासूस का लुक',shopHome:'🏠 घर की सजावट',lookP:'अपने जासूस को नया कोट और टोपी दो। पूरा शहर देखेगा!',wear:'पहनो',wearing:'✔ पहना है',
  l_red:'लाल कोट',l_redS:'क्लासिक जासूस',l_blue:'नीला कोट',l_blueS:'रात का जासूस',l_white:'सफ़ेद कोट',l_whiteS:'लैब वाला जासूस',l_hat:'सुनहरी टोपी',l_hatS:'दूर से चमकेगी',l_royal:'शाही कोट',l_royalS:'बैंगनी-सुनहरा, सबसे अलग',
  worn:'🎉 पहन लिया! पूरा शहर देखेगा।',liveOn:'{n} लाइव',liveFull:'शहर भरा है',liveHint:'🟢 हरे नाम वाले असली जासूस हैं, अभी शहर में!',seatFull:'सारी सीटें भरी हैं, थोड़ी देर में आओ',sawLive:'⚖️ @{n} के साथ सी-सॉ!',swLive:'🛝 @{n} के साथ झूला!',sawBtn:'⚖️ सी-सॉ खेलो',sawJoin:'@demo_zoya आपके साथ सी-सॉ खेल रही है!',swingFr:'🛝 दोस्तों के साथ झूला',noGo:'🚫 वहाँ नहीं जा सकते: शहर यहीं तक है',shopRide:'🚗 गाड़ियाँ',rideP:'सिक्के जमा करो और अपनी गाड़ी लो! गाड़ी से शहर में तेज़ घूमो, सबको दिखेगी।',
- balance:'आपके सिक्के: 🪙 {n}',drive:'🚗 चलाओ',driving:'✔ चला रहे हो',rideBtn:'गाड़ी',walkBtn:'पैदल',boughtRide:'🎉 नई गाड़ी! नीचे 🚗 बटन से चलाओ।',
+ balance:'आपके सिक्के: 🪙 {n}',drive:'🚗 चलाओ',driving:'✔ चला रहे हो',rideBtn:'गाड़ी',walkBtn:'पैदल',viewIn:'अंदर',viewOut:'बाहर',viewInT:'🚗 गाड़ी के अंदर से देखो',viewOutT:'🎥 बाहर से देखो',boughtRide:'🎉 नई गाड़ी! नीचे 🚗 बटन से चलाओ।',
  r_scooter:'स्कूटी',r_scooterS:'तेज़ और हल्की',r_bike:'स्पोर्ट्स बाइक',r_bikeS:'सबसे फुर्तीली',r_jeep:'जासूसी जीप',r_jeepS:'मज़बूत और बड़ी',r_sports:'रेसिंग कार',r_sportsS:'सबसे तेज़ कार',r_royal:'सुनहरी कार',r_royalS:'पूरे शहर में सबसे अलग',shopkeeper:'दुकानदार: "आइए जासूस साहब! सब कुछ सिक्कों में।"',meT:'👤 आपका जासूस',meP:'अपना जासूस चुनो:',male:'जासूस',female:'लेडी जासूस',meIgL:'आपका Instagram नाम (सिर के ऊपर दिखेगा):',meNote:'अगर यह नाम कॉलोनी में है तो वह घर आपका है। डेमो में आज़माने के लिए demo_rahul_100 लिखो।',save:'✔ सेव करो',
  foundHouse:'🏠 आपका घर मिल गया! "मेरा घर" से वहाँ जाओ।',noHouse:'आपका नाम अभी कॉलोनी में नहीं है।',
  decorate:'🛍️ घर सजाओ',shT:'🛍️ घर सजाओ',shP:'सजावट पूरे शहर को दिखती है। सिक्कों से या Google Play से ख़रीदो।',shNo:'सजाने के लिए पहले आपका घर चाहिए: 👤 में अपना Instagram नाम लिखो।',
@@ -321,7 +323,7 @@ en:{title:'Detective City',all:'Whole city',street:'Go down',map:'Where to',hous
  shopLook:'🕵️ Detective look',shopHome:'🏠 House decorations',lookP:'Give your detective a new coat and hat. The whole city will see!',wear:'Wear',wearing:'✔ Wearing',
  l_red:'Red coat',l_redS:'Classic detective',l_blue:'Blue coat',l_blueS:'Night detective',l_white:'White coat',l_whiteS:'Lab detective',l_hat:'Golden hat',l_hatS:'Shines from far away',l_royal:'Royal coat',l_royalS:'Purple and gold, one of a kind',
  worn:'🎉 You\'re wearing it! The whole city will see.',liveOn:'{n} live',liveFull:'City is full',liveHint:'🟢 Green names are real detectives, in the city right now!',seatFull:'All seats are taken, try again soon',sawLive:'⚖️ Seesaw with @{n}!',swLive:'🛝 Swinging with @{n}!',sawBtn:'⚖️ Play seesaw',sawJoin:'@demo_zoya is on the seesaw with you!',swingFr:'🛝 Swing with friends',noGo:'🚫 You can\'t go there: the city ends here',shopRide:'🚗 Vehicles',rideP:'Save coins and get your own ride! Zoom around the city, and everyone sees it.',
- balance:'Your coins: 🪙 {n}',drive:'🚗 Drive',driving:'✔ Driving',rideBtn:'Ride',walkBtn:'Walk',boughtRide:'🎉 New ride! Tap the 🚗 button below to drive.',
+ balance:'Your coins: 🪙 {n}',drive:'🚗 Drive',driving:'✔ Driving',rideBtn:'Ride',walkBtn:'Walk',viewIn:'Inside',viewOut:'Outside',viewInT:'🚗 View from inside the vehicle',viewOutT:'🎥 View from outside',boughtRide:'🎉 New ride! Tap the 🚗 button below to drive.',
  r_scooter:'Scooter',r_scooterS:'Quick and light',r_bike:'Sports bike',r_bikeS:'The nimblest',r_jeep:'Detective jeep',r_jeepS:'Big and tough',r_sports:'Racing car',r_sportsS:'The fastest car',r_royal:'Golden car',r_royalS:'One of a kind in the city',shopkeeper:'Shopkeeper: "Welcome, detective! Everything is in coins."',meT:'👤 Your detective',meP:'Choose your detective:',male:'Detective',female:'Lady detective',meIgL:'Your Instagram name (shown above your head):',meNote:'If this name is in the colony, that house is yours. To try it in the demo, type demo_rahul_100.',save:'✔ Save',
  foundHouse:'🏠 Found your house! Use "My house" to go there.',noHouse:'Your name isn\'t in the colony yet.',
  decorate:'🛍️ Decorate',shT:'🛍️ Decorate your house',shP:'Decorations show to the whole city. Buy with coins or on Google Play.',shNo:'You need a house first: type your Instagram name in 👤.',
@@ -823,8 +825,22 @@ function setAvatar(){scene.remove(player);player=person(avOpts());player.positio
 /* the ride under (or around) the detective */
 let rideG=null,rideK=null;
 function rideNow(){if(tryRide&&Date.now()<tryRide.until)return tryRide.k;return C.riding&&(C.rides[C.riding]||(C.riding==='car'&&C.deco.car))?C.riding:null}
-function makeRide(k){const r=RIDE_BY[k];if(G&&G.vehicleModel)try{let g;if(k==='scooter'||k==='bike'){g=G.bikeModel(r.col,{scooter:k==='scooter',glow:GLOW});g.userData.seat=.1;g.userData.open=true}
-    else{g=G.vehicleModel(r.col,k==='jeep'?'jeep':(k==='sports'||k==='royal')?'sports':'car',{glow:GLOW});g.userData.open=false;if(k==='royal'){const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:0xffd86b,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}));gl.scale.set(5,3,1);gl.position.y=.8;g.add(gl)}}
+/* 3D vehicle models (vehicles.js): the old vehicle stays as the controller, only its look is swapped */
+let VEHM=null;const KITQ=[];
+const KIT_CARS=['sedan','suv','hatchback-sports','van','sedan','police','taxi','suv'];
+function kitKey(col,kind,force){if(force)return force;if(kind==='sports')return 'race';if(kind==='jeep')return 'suv';if(kind==='taxi')return 'taxi';if(kind==='auto')return null;return col===0x2f6fd9?'sedan':KIT_CARS[hash(String(col))%KIT_CARS.length]}
+function kitSwap(g,k,len,o){if(!VEHM||!g||g.userData.kitOn||!VEHM.has(k))return;const m=VEHM.makeVehicle(k,len);if(!m)return;const u=g.userData;
+  for(const c of g.children){if(c.isSprite||c===u.brake||c===u.lr||c===u.lb||c===u.lights||(c.userData&&(c.userData.legL||c.userData.keep)))continue;c.visible=false}
+  if(o&&o.lift)m.position.y=o.lift;g.add(m);u.kitOn=m;
+  if(o&&o.sirens&&u.lr&&u.lb){const y=m.userData.h+.06;u.lr.position.set(.35,y,-.3);u.lb.position.set(.35,y,.3);u.lr.scale.setScalar(.7);u.lb.scale.setScalar(.7)}}
+function kitReg(g,k,len,o){if(!g||!k)return g;KITQ.push([g,k,len,o]);if(VEHM)kitSwap(g,k,len,o);return g}
+function vm(col,kind,opt,force){const g=G.vehicleModel(col,kind,opt);const k=kitKey(col,kind,force);return kitReg(g,k,k==='race'?3.1:k==='van'||k==='suv'||k==='suv-luxury'?3:2.85)}
+function bm(col,opt){const g=G.bikeModel(col,opt);return kitReg(g,opt&&opt.scooter?'scooter':'motorbike',opt&&opt.scooter?1.75:2.1)}
+if(G&&new URLSearchParams(location.search).get('veh')!=='old')import('./vehicles.js?v=1').then(async m=>{if(CFG&&CFG.vehicles==='old')return;if(await m.loadVehicles()){VEHM=m;for(const [g,k,len,o] of KITQ)kitSwap(g,k,len,o)}}).catch(e=>console.warn('vehicles',e));
+const VLAST={x:0,z:0};
+function viewBtn(){const b=$('bView');if(!b)return;b.style.display=rideNow()?'flex':'none';$('lView').textContent=C.camIn===0?t('viewIn'):t('viewOut')}
+function makeRide(k){const r=RIDE_BY[k];if(G&&G.vehicleModel)try{let g;if(k==='scooter'||k==='bike'){g=bm(r.col,{scooter:k==='scooter',glow:GLOW});g.userData.seat=.1;g.userData.open=true}
+    else{g=vm(r.col,k==='jeep'?'jeep':(k==='sports'||k==='royal')?'sports':'car',{glow:GLOW},k==='royal'?'suv-luxury':null);g.userData.open=false;if(k==='royal'){const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:0xffd86b,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}));gl.scale.set(5,3,1);gl.position.y=.8;g.add(gl)}}
     scene.add(g);return g}catch(e){console.warn('ride',e)}
   const g=new THREE.Group();
   if(k==='scooter'||k==='bike'){box(k==='bike'?1.7:1.4,.32,.32,M(r.col),0,.62,0,g);box(.5,.5,.3,M(r.col),.55,.9,0,g);box(.08,.6,.5,M(0x333333),.75,1.25,0,g);
@@ -837,7 +853,7 @@ function makeRide(k){const r=RIDE_BY[k];if(G&&G.vehicleModel)try{let g;if(k==='s
 let RBSIG='';
 function updateRide(){const k=rideNow();if(k!==rideK){if(rideG){scene.remove(rideG);rideG=null}rideK=k;if(k)rideG=makeRide(k)}
   const sig=[k,Object.keys(C.rides).length,!!(C.deco&&C.deco.car),!!(C.deco&&C.deco.dog),dogOn(),JSON.stringify(C.carAt||0)].join('|');if(sig===RBSIG)return;RBSIG=sig;
-  $('bRide').style.display=(Object.keys(C.rides).length||(C.deco&&C.deco.car))?'flex':'none';$('lRide').textContent=rideNow()?t('walkBtn'):t('rideBtn');try{updParked()}catch(e){}
+  $('bRide').style.display=(Object.keys(C.rides).length||(C.deco&&C.deco.car))?'flex':'none';$('lRide').textContent=rideNow()?t('walkBtn'):t('rideBtn');viewBtn();try{updParked()}catch(e){}
   $('bDog').style.display=C.deco&&C.deco.dog?'flex':'none';$('lDog').textContent=(dogOn()?t('dogHome'):t('dogWalk')).replace(/^\S+\s/,'')}
 const arrow=new THREE.Mesh(new THREE.ConeGeometry(.35,1,4),new THREE.MeshBasicMaterial({color:0xffd27a}));arrow.geometry.rotateX(Math.PI/2);scene.add(arrow);
 
@@ -867,14 +883,14 @@ const SUS={kind:'sus',get x(){return sus.position.x},get z(){return sus.position
 
 /* ================= VEHICLES (stop for people and for the car in front) ================= */
 const VEH=[];
-function car(col){if(G&&G.vehicleModel)try{const g=G.vehicleModel(col,(q=>q<.42?"auto":((q*1000)|0)%3===0?"taxi":"car")(rnd()),{glow:GLOW,driver:()=>{const r=person({coat:[0x7a5a3a,0x3a5a7a,0x5a3a6a][(rnd()*3)|0],noHat:true,scale:.72,inCar:true});scene.remove(r);r.userData.legL.rotation.x=-1.3;r.userData.legR.rotation.x=-1.3;return r}});scene.add(g);return g}catch(e){console.warn("car",e)}
+function car(col){if(G&&G.vehicleModel)try{const g=vm(col,(q=>q<.42?"auto":((q*1000)|0)%3===0?"taxi":"car")(rnd()),{glow:GLOW,driver:()=>{const r=person({coat:[0x7a5a3a,0x3a5a7a,0x5a3a6a][(rnd()*3)|0],noHat:true,scale:.72,inCar:true});scene.remove(r);r.userData.legL.rotation.x=-1.3;r.userData.legR.rotation.x=-1.3;return r}});scene.add(g);return g}catch(e){console.warn("car",e)}
   const g=new THREE.Group();box(2.2,.7,1.2,HQ?LM({color:col,roughness:.3,metalness:.15}):M(col),0,.6,0,g);box(1.2,.55,1.1,HQ?LM({color:0x9fb4d8,roughness:.08,metalness:.5}):M(0x9fb4d8),-.1,1.2,0,g);if(HQ)try{const hb=G.headBeam();hb.position.set(1.15,.65,0);g.add(hb)}catch(e){}
   for(const [x,z] of [[-.7,-.62],[.7,-.62],[-.7,.62],[.7,.62]]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.2,10),M(0x111111));w.rotation.x=Math.PI/2;w.position.set(x,.3,z);g.add(w)}
   const hl=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:0xfff2c0,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));hl.scale.set(2,2,1);hl.position.set(1.2,.7,0);g.add(hl);
   const br=new THREE.Mesh(new THREE.BoxGeometry(.06,.18,.9),new THREE.MeshBasicMaterial({color:0x550000}));br.position.set(-1.12,.7,0);g.add(br);g.userData.brake=br;
   scene.add(g);return g}
-function bike(col){if(G&&G.bikeModel)try{const g=G.bikeModel(col,{glow:GLOW,scooter:hash(String(col))%2===0});const r=person({coat:[0x2f6fd9,0xd9472b,0x2f8f5b][hash(String(col))%3],noHat:true,scale:.72,rider:true});scene.remove(r);r.position.set(-.2,.4,0);r.rotation.y=Math.PI/2;r.userData.legL.rotation.x=r.userData.legR.rotation.x=-.95;r.userData.armL.rotation.x=r.userData.armR.rotation.x=-1.05;g.add(r);
-  const helmet=new THREE.Mesh(new THREE.SphereGeometry(.26,12,8),M(col));helmet.position.set(-.2,2.2,0);g.add(helmet);scene.add(g);return g}catch(e){console.warn('bike',e)}
+function bike(col){if(G&&G.bikeModel)try{const g=bm(col,{glow:GLOW,scooter:hash(String(col))%2===0});const r=person({coat:[0x2f6fd9,0xd9472b,0x2f8f5b][hash(String(col))%3],noHat:true,scale:.72,rider:true});scene.remove(r);r.position.set(-.2,.4,0);r.rotation.y=Math.PI/2;r.userData.legL.rotation.x=r.userData.legR.rotation.x=-.95;r.userData.armL.rotation.x=r.userData.armR.rotation.x=-1.05;g.add(r);
+  const helmet=new THREE.Mesh(new THREE.SphereGeometry(.26,12,8),M(col));helmet.position.set(-.2,2.2,0);helmet.userData.keep=1;g.add(helmet);scene.add(g);return g}catch(e){console.warn('bike',e)}
   const g=new THREE.Group();box(1.5,.35,.3,M(col),0,.65,0,g);
   for(const x of [-.6,.6]){const w=new THREE.Mesh(new THREE.TorusGeometry(.3,.07,6,14),M(0x111111));w.position.set(x,.35,0);g.add(w)}
   const r=person({coat:[0x2f6fd9,0xd9472b,0x2f8f5b][hash(String(col))%3],noHat:true,scale:.72,rider:true});scene.remove(r);r.position.set(-.1,.35,0);r.userData.legL.rotation.x=-1.2;r.userData.legR.rotation.x=-1.2;r.userData.armL.rotation.x=r.userData.armR.rotation.x=-1.05;g.add(r);
@@ -894,7 +910,7 @@ function emergVeh(kind){const g=new THREE.Group(),amb=kind==='amb';
   else{box(3.4,.1,.5,M(0xcfcfcf),-.2,1.95,0,g);for(let k=0;k<7;k++)box(.08,.12,.6,M(0xcfcfcf),-1.7+k*.5,1.98,0,g)}
   for(const [x,z] of [[-1.2,-.85],[-1.2,.85],[1.4,-.85],[1.4,.85]]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,.3,12),M(0x111111));w.rotation.x=Math.PI/2;w.position.set(x,.4,z);g.add(w)}
   const lr=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),new THREE.MeshBasicMaterial({color:0x440000})),lb=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),new THREE.MeshBasicMaterial({color:0x000044}));
-  lr.position.set(.6,1.95,-.35);lb.position.set(.6,1.95,.35);g.add(lr,lb);g.userData.lr=lr;g.userData.lb=lb;g.userData.fire=!amb;scene.add(g);return g}
+  lr.position.set(.6,1.95,-.35);lb.position.set(.6,1.95,.35);g.add(lr,lb);g.userData.lr=lr;g.userData.lb=lb;g.userData.fire=!amb;scene.add(g);kitReg(g,amb?'ambulance':'firetruck',amb?3.9:4.3,{sirens:1});return g}
 function addEmerg(kind,hx,hz){const g=emergVeh(kind),i=ROADS.indexOf(near(ROADS,hx)),j=ROADS.indexOf(near(ROADS,hz));
   const v={g,kind:'car',xs:ROADS,zs:ROADS,from:[i,j],to:null,f:0,sp:6.5,v:0,wait:0,dir:[1,0],emerg:kind,on:0,next:25+rnd()*30,lat:1.5};nextLeg(v,null);VEH.push(v)}
 function callEmerg(k){const v=VEH.find(o=>o.emerg===k);if(!v)return;if(v.on>0){toast(t('emBusy',{n:Math.ceil(v.on)}));return}v.on=35;v.next=90;hideCard();toast(t(k==='amb'?'ambGo':'fireGo'),4500)}
@@ -1621,7 +1637,7 @@ function decoGroup(h,has){const g=new THREE.Group();g.position.set(h.x,.3,h.z);c
     for(const [ax,az,bx,bz] of [[-1.8,-1.9,1.8,-1.9],[1.8,-1.9,1.8,1.9],[1.8,1.9,-1.8,1.9],[-1.8,1.9,-1.8,-1.9]])for(let k=0;k<6;k++){const m=new THREE.Mesh(new THREE.SphereGeometry(.09,6,4),new THREE.MeshBasicMaterial({color:cols[n%5]}));m.position.set(ax+(bx-ax)*k/6,H,az+(bz-az)*k/6);m.userData.c=cols[n%5];n++;L2.add(m)}
     g.add(L2);g.userData.lights=L2}
   if(has('dog')){let d;if(true){d=mkDog();d.scale.setScalar(1.25)}else{d=new THREE.Group();box(.7,.4,.35,M(0xc8913a),0,.45,0,d);box(.35,.35,.35,M(0xc8913a),.45,.75,0,d);box(.1,.2,.1,M(0x7a4a1a),.5,.98,.12,d);box(.1,.2,.1,M(0x7a4a1a),.5,.98,-.12,d);for(const [x,z] of [[-.25,-.12],[-.25,.12],[.25,-.12],[.25,.12]])box(.1,.3,.1,M(0xc8913a),x,.15,z,d);box(.3,.08,.08,M(0xc8913a),-.45,.6,0,d)}d.position.set(1.4,0,fz+.6);d.rotation.y=(f>0?-Math.PI/2:Math.PI/2)+(d.userData.legs?Math.PI/2:0);g.add(d);g.userData.dog=d}
-  if(has('car')&&!(h===MY&&(C.riding==='car'||C.carAt))){let c=null;try{if(G&&G.vehicleModel)c=G.vehicleModel(0x2f6fd9,'car',{glow:GLOW})}catch(e){}if(!c){c=car(0x2f6fd9);scene.remove(c)}c.position.set(1.9,0,f*4.3);c.rotation.y=0;g.add(c)}
+  if(has('car')&&!(h===MY&&(C.riding==='car'||C.carAt))){let c=null;try{if(G&&G.vehicleModel)c=vm(0x2f6fd9,'car',{glow:GLOW})}catch(e){}if(!c){c=car(0x2f6fd9);scene.remove(c)}c.position.set(1.9,0,f*4.3);c.rotation.y=0;g.add(c)}
   if(has('vip')){const l=labelTex('👑 @'+h.name,{fg:'#2a1a00',bg:'rgba(255,214,120,.97)',border:'#fff'});const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:l,transparent:true,depthWrite:false}));sp.scale.set(7,7*112/512,1);sp.position.set(0,h.top+2.4,0);sp.renderOrder=6;g.add(sp)}
   const RT=h.top-.3;
   if(has('flag')){box(.1,3.2,.1,M(0xdddddd),1.2,RT+.4,0,g);const fl=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.9),new THREE.MeshBasicMaterial({map:flagTex(),side:THREE.DoubleSide}));fl.position.set(2.02,RT+1.55,0);g.add(fl)}
@@ -1713,10 +1729,11 @@ function openShop(tab){if(IAPC&&!rPriced)rLoadPrices().then(()=>{if(rPriced&&$('
       else{b.className='paid';b.textContent='💎 ₹'+d.r+' · '+t('tryIt');b.onclick=TESTBUY?()=>{rGrant('deco',d.k);openShop()}:()=>{preview={k:d.k,until:Date.now()+20000};applyDecor();closeOv();if(inRoom)leaveRoom();P.x=MY.door.x;P.z=MY.door.z+MY.face*5;camYaw=MY.face>0?0:Math.PI;toast(t('paidDemo',{n:d.r}),4000);setTimeout(applyDecor,20200)}}
       shopRow(d.e,t('d_'+d.k),t('d_'+d.k+'S'),b)}}
   $('ovShop').classList.add('on')}
-$('bDog').onclick=()=>toggleDog();$('tRide').onclick=()=>openShop('ride');$('bRide').onclick=()=>{if(SWIM)endSwim();if(ROOFM)endRoof();const own=Object.keys(C.rides).concat(C.deco.car?['car']:[]);if(!own.length)return;if(rideNow()==='car'){toggleCar();return}if(C.riding&&C.rides[C.riding]){C.riding=null;saveC();updateRide();return}const nx=C.lastRide&&own.includes(C.lastRide)?C.lastRide:own[0];if(nx==='car'){toggleCar();return}C.riding=nx;C.lastRide=nx;saveC();updateRide()};
+$('bDog').onclick=()=>toggleDog();$('tRide').onclick=()=>openShop('ride');$('bView').onclick=()=>{C.camIn=C.camIn===0?1:0;saveC();viewBtn();toast(C.camIn===0?t('viewOutT'):t('viewInT'),1800)};
+$('bRide').onclick=()=>{if(SWIM)endSwim();if(ROOFM)endRoof();const own=Object.keys(C.rides).concat(C.deco.car?['car']:[]);if(!own.length)return;if(rideNow()==='car'){toggleCar();return}if(C.riding&&C.rides[C.riding]){C.riding=null;saveC();updateRide();return}const nx=C.lastRide&&own.includes(C.lastRide)?C.lastRide:own[0];if(nx==='car'){toggleCar();return}C.riding=nx;C.lastRide=nx;saveC();updateRide()};
 var PARK=null,carHint=0;
 function carSpot(){if(C.carAt)return C.carAt;if(!MY)return null;return {x:MY.x+1.9,z:MY.z+MY.face*4.3,yaw:Math.PI/2}}
-function updParked(){if(C.lay!==2){C.lay=2;if(C.carAt){C.carAt=null;saveC()}}const sp=C.deco&&C.deco.car&&rideNow()!=='car'&&C.carAt?C.carAt:null;if(!sp){if(PARK)PARK.visible=false;return}if(!PARK){try{if(G&&G.vehicleModel)PARK=G.vehicleModel(0x2f6fd9,'car',{glow:GLOW})}catch(e){}if(!PARK){PARK=car(0x2f6fd9)}else scene.add(PARK)}PARK.visible=true;PARK.position.set(sp.x,.3,sp.z);PARK.rotation.y=sp.yaw-Math.PI/2}
+function updParked(){if(C.lay!==2){C.lay=2;if(C.carAt){C.carAt=null;saveC()}}const sp=C.deco&&C.deco.car&&rideNow()!=='car'&&C.carAt?C.carAt:null;if(!sp){if(PARK)PARK.visible=false;return}if(!PARK){try{if(G&&G.vehicleModel)PARK=vm(0x2f6fd9,'car',{glow:GLOW})}catch(e){}if(!PARK){PARK=car(0x2f6fd9)}else scene.add(PARK)}PARK.visible=true;PARK.position.set(sp.x,.3,sp.z);PARK.rotation.y=sp.yaw-Math.PI/2}
 function toggleCar(){if(!C.deco.car)return;if(SWIM)endSwim();if(inRoom)leaveRoom();if(rideNow()==='car'){const hs=MY&&Math.hypot(P.x-(MY.x+1.9),P.z-(MY.z+MY.face*4.3))<7;C.carAt=hs?null:{x:P.x,z:P.z,yaw:player.rotation.y};C.riding=null;saveC();updateRide();applyDecor();updParked();
   const sx=Math.cos(player.rotation.y)*1.9,sz=-Math.sin(player.rotation.y)*1.9;if(walkable(P.x+sx,P.z+sz)){P.x+=sx;P.z+=sz}else if(walkable(P.x-sx,P.z-sz)){P.x-=sx;P.z-=sz}toast('🚶 '+t('walkBtn'));return}
   const sp=carSpot();if(!sp)return;const d=Math.hypot(P.x-sp.x,P.z-sp.z);if(d>5){goTo(sp.x,sp.z);toast('🚗 → '+t('d_car')+' · '+t('rideBtn'),3500);return}
@@ -1854,8 +1871,15 @@ function frame(){const bv=inRoom?'visible':'hidden';if($('back').style.visibilit
   if(!over){if(path.length&&(vx||vz)){const want=Math.atan2(-vx,-vz);camYaw+=((want-camYaw+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(1,dt*2)}
     if(ROOFM)updateXray(null);else updateXray(tx,tz,cx,cz,cy)}
   else updateXray(null);
+  const inV=!over&&!intro&&RK&&rideG&&C.camIn!==0&&!ROOFM&&!SWIM;
+  if(inV){const h=rideG.rotation.y+Math.PI/2,hx=Math.sin(h),hz=Math.cos(h),onB=!!rideG.userData.open,mvd=Math.hypot(P.x-VLAST.x,P.z-VLAST.z);VLAST.x=P.x;VLAST.z=P.z;
+    if(mvd>.002||(P.cs||0)>.6)camYaw+=((h+Math.PI-camYaw+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(1,dt*3);   // the view turns with the vehicle
+    const off=((camYaw-(h+Math.PI))%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI,ly=h+off,lp=clamp(-(camPitch-.6)*.8-.1,-.7,.5),back=onB?.3:-.05;
+    cx=P.x-hx*back;cz=P.z-hz*back;cy=onB?1.95:1.42;updateXray(null);if(onB)player.visible=false;   // on a bike: the rider's own eyes
+    cam.position.set(cx,cy,cz);cam.lookAt(cx+Math.sin(ly)*10,cy+Math.sin(lp)*10,cz+Math.cos(ly)*10)}
+  else{
   if(intro){const e0=Math.min(1,(performance.now()-intro)/3500),e=1-Math.pow(1-e0,3);cx=cx*e+(1-e)*(-90);cz=cz*e+(1-e)*120;cy=cy*e+(1-e)*120;if(e0>=1)intro=0}
-  cam.position.set(cx,cy,cz);cam.lookAt(tx,1.6+RY,tz);
+  cam.position.set(cx,cy,cz);cam.lookAt(tx,1.6+RY,tz)}
   for(const m of MTN)m.visible=dist<OVER*2.5;
   funFrame(dt,T);misFrame(dt);ytBlink(T);
   if(myRing){const k=clamp(dist/90,1,9);myRing.scale.set(k,k,1);myRing.material.opacity=.55+.4*Math.sin(T*4)}   // mountains are for street level; from above they would cover the city
