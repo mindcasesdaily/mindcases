@@ -857,7 +857,7 @@ const pickNext=window.__pickNext;
 /* the suspect */
 const SUSSPOTS=[[bc(1)+6.8,bc(2)-6.8],[bc(3)+.2,bc(3)+.2],[bc(2)-7,bc(1)-7],[RX0-3,-12],[bc(1),bc(3)-7.2],[bc(0)-7.3,bc(1)+.5]];
 const DAY=Math.floor((Date.now()+19800000)/86400000);
-const RAINQ=new URLSearchParams(location.search).get("rain");const RAINDAY=((DAY*7919)>>>0)%10<4;try{if(G)GX.rain=G.makeRain(scene,HQ?1400:500)}catch(e){}
+const RAINQ=new URLSearchParams(location.search).get("rain");let RAINT=0,RAINV=false;function rainNow(){const n=Date.now();if(n-RAINT>60000){RAINT=n;const slot=Math.floor((n+19800000)/10800000);let h=Math.imul(slot^0x9e3779b9,0x85ebca6b);h^=h>>>13;h=Math.imul(h,0xc2b2ae35);h^=h>>>16;RAINV=((h>>>0)%100)<25}return RAINV}try{if(G)GX.rain=G.makeRain(scene,HQ?1400:500)}catch(e){}
 /* the suspect can be caught once a day (India time); tomorrow he hides at a new spot */
 Object.defineProperty(C,'susCaught',{get(){return C.sus===DAY},set(v){},configurable:true,enumerable:false});
 const sus=person({coat:0x1a1a22,hat:0x0e0e12,skin:0x9c6b48});
@@ -1892,7 +1892,7 @@ function frame(){const bv=inRoom?'visible':'hidden';if($('back').style.visibilit
   checkNear();ambFrame(dt);
   gfxFrame(dt,T,over);requestAnimationFrame(frame)}
 let POST=null;
-function gfxFrame(dt,T,over){const rq=RAINQ,rainy=rq?rq==="1":typeof CFG.rain==="boolean"?CFG.rain:RAINDAY;try{shadowFrame(T,over?V.x:P.x,over?V.z:P.z)}catch(e){}try{if(PEOPLE)PEOPLE.realFrame(dt,cam,player,scene)}catch(e){}
+function gfxFrame(dt,T,over){const rq=RAINQ,rainy=rq?rq==="1":typeof CFG.rain==="boolean"?CFG.rain:rainNow();try{shadowFrame(T,over?V.x:P.x,over?V.z:P.z)}catch(e){}try{if(PEOPLE)PEOPLE.realFrame(dt,cam,player,scene)}catch(e){}
   try{if(GX.sky)GX.sky.position.copy(cam.position);decUpdate();shopUpdate();dogFrame(dt,T);if(G){G.tick(dt);G.waterFrame(cam);G.rainFrame(GX.rain,dt,over?V.x:P.x,over?V.z:P.z,rainy&&dist<OVER*1.5);if(SL&&!over)G.twinkle(SL,T)}
     if(POST){G.postRender(POST,renderer,scene,cam,dt,{street:dist<OVER,wet:rainy});return}}catch(e){console.warn("gfx frame",e);POST=null}
   renderer.render(scene,cam)}
