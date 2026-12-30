@@ -180,7 +180,7 @@ export function track(g,o){if(!g||(o&&o.inCar))return g;LIST.push({g,o:o||{},rea
 export function untrackDead(){for(let i=LIST.length-1;i>=0;i--){const e=LIST[i];if(e.g.parent){e.lost=0;continue}if(++e.lost>25){if(e.real)dispose(e.real);LIST.splice(i,1)}}}
 function dispose(w){w.traverse(m=>{if(m.isMesh&&m.material&&m.material.dispose)m.material.dispose()})}
 function setOn(e,on){if(e.on===on||(on&&e.bad))return;e.on=on;
-  if(on&&!e.real){try{e.real=build(e.o);e.real.traverse(m=>{if(m.isSkinnedMesh)m.onBeforeRender=()=>{if(!e.anim)pose(e.real.userData.rig,e.g.userData)}});e.g.add(e.real)}catch(err){if(!e.bad)console.warn('real person',err);e.bad=true;e.on=false;return}}
+  if(on&&!e.real){try{e.real=build(e.o);e.real.traverse(m=>{if(m.isSkinnedMesh)m.onBeforeRender=()=>{if(e.anim)return;if(e.stance){const n=performance.now();if(!(n-(e._st||0)<6)){e._st=n;stanceStep(e)}}else pose(e.real.userData.rig,e.g.userData)}});e.g.add(e.real)}catch(err){if(!e.bad)console.warn('real person',err);e.bad=true;e.on=false;return}}
   if(e.real)e.real.visible=on;
   for(const c of e.g.children){if(c===e.real)continue;if(c.isMesh||c.isGroup){if(c.userData.realKeep)continue;c.visible=!on}}}
 function upgradeAll(){/* real bodies are switched on by distance in realFrame */}
@@ -199,7 +199,9 @@ function fightClips(){if(FIGHTP)return FIGHTP;FIGHTP=fetch(BASE+'anim/fight.json
 const FSEQ={punch:()=>[['Melee_Hook',.47],['Melee_Hook_Rec',.6]],stagger:()=>[['Idle_Shield_Break',1.07]],
   fall:h=>[['Hit_Knockback',.83],['Hit_Knockback',h,1],['LayToIdle',1.53]]};
 /* returns how long the move lasts (seconds), or 0 if this person has no real body (city then uses the simple fallback) */
-export function act(g,kind,hold=1.3){const e=LIST.find(x=>x.g===g);if(!e||!e.real||!e.on||!FIGHT||!FSEQ[kind])return 0;
+export function act(g,kind,hold=1.3){const e=LIST.find(x=>x.g===g);if(!e||!e.real||!e.on)return 0;
+  if(PROC[kind]){const K=PROC[kind];if(!e.anim){e.save=[];e.real.children[0].traverse(b=>{if(b.isBone)e.save.push([b,b.position.clone(),b.quaternion.clone()])})}if(e.anim&&e.anim.cur){e.anim.cur.stop()}if(e.acts)for(const k in e.acts)e.acts[k].stop();const tot=K[K.length-1][0];e.anim={proc:K,t:0,tot,cur:null};ACTS.add(e);animStep(e,0);return tot}
+  if(!FIGHT||!FSEQ[kind])return 0;
   const model=e.real.children[0];if(!model)return 0;
   if(!e.mixer){e.mixer=new THREE.AnimationMixer(model);e.acts={}}
   if(!e.anim){e.save=[];model.traverse(b=>{if(b.isBone)e.save.push([b,b.position.clone(),b.quaternion.clone()])})}
@@ -208,11 +210,43 @@ export function act(g,kind,hold=1.3){const e=LIST.find(x=>x.g===g);if(!e||!e.rea
   const seq=FSEQ[kind](hold);let tot=0;for(const s of seq)tot+=s[1];
   e.anim={seq,t:0,tot,cur:null};ACTS.add(e);animStep(e,0);return tot}
 function animStep(e,dt){const A=e.anim;A.t+=dt;if(A.t>=A.tot||!e.real||!e.on){endAnim(e);return}
+  if(A.proc){const rig=e.real.userData.rig;pose(rig,{});procPose(rig,A.proc,A.t);return}
   let t=A.t,i=0;while(i<A.seq.length-1&&t>=A.seq[i][1]){t-=A.seq[i][1];i++}
   const [name,,hold]=A.seq[i],clip=FIGHT[name];if(!clip)return;
   let ac=e.acts[name];if(!ac){ac=e.acts[name]=e.mixer.clipAction(clip);ac.setLoop(THREE.LoopOnce,1);ac.clampWhenFinished=true}
   if(A.cur!==ac){if(A.cur)A.cur.stop();ac.reset();ac.play();ac.paused=true;A.cur=ac}
   ac.time=hold?clip.duration-.001:Math.min(t,clip.duration-.001);e.mixer.update(0)}
 function endAnim(e){const A=e.anim;if(!A)return;if(A.cur)A.cur.stop();for(const [b,p,q] of e.save||[]){b.position.copy(p);b.quaternion.copy(q)}e.anim=null;ACTS.delete(e)}
-export function animFrame(dt){for(const e of [...ACTS])animStep(e,dt)}
+export function animFrame(dt){for(const e of [...ACTS])animStep(e,dt);}
+/* hand-made moves on the same skeleton. Pose keys (character frame, radians):
+   sp=[lean fwd+, twist left+]  hd=[nod, yaw left+, roll]  rt/lt=thigh (fwd -)  rk/lk=knee bend
+   ra/la=[arm fwd(-)/back(+), swing left+, down (1.34 = hanging)]  re/le=elbow bend */
+const REST={sp:[0,0],hd:[0,0,0],rt:0,rk:0,lt:0,lk:0,ra:[0,0,1.34],la:[0,0,1.34],re:.2,le:.2};
+const KP=(t,o)=>[t,Object.assign({},REST,o)];
+const GUARD={ra:[-1.05,.35,1.1],re:1.9,la:[-1.15,-.35,1.1],le:1.9};
+const PROC={
+  kick:[KP(0,{}),KP(.2,{...GUARD,sp:[-.12,0],rt:-1.35,rk:1.45,lk:.2,lt:.08}),KP(.36,{...GUARD,sp:[-.38,.05],rt:-1.75,rk:.02,lk:.15,lt:.12}),KP(.56,{...GUARD,sp:[-.38,.05],rt:-1.7,rk:.05,lk:.15,lt:.12}),KP(.74,{...GUARD,sp:[-.12,0],rt:-1.2,rk:1.3,lk:.2}),KP(1.0,{})],
+  slap:[KP(0,{}),KP(.24,{sp:[0,-.6],ra:[.55,-.35,.55],re:1.3,la:[-.3,0,1.25]}),KP(.34,{sp:[.08,.4],ra:[-1.6,.45,1.34],re:.1,la:[-.3,0,1.25]}),KP(.46,{sp:[.08,.65],ra:[-1.45,.9,1.34],re:.35,la:[-.3,0,1.25]}),KP(.85,{})],
+  slapped:[KP(0,{}),KP(.1,{sp:[-.15,-.45],hd:[.12,-1.0,-.3],la:[-.2,0,1.2],ra:[.25,0,1.2]}),KP(.5,{sp:[-.05,-.2],hd:[.05,-.6,-.18],la:[-1.55,-1.05,1.34],le:2.3}),KP(1.1,{sp:[0,-.1],hd:[0,-.35,-.1],la:[-1.5,-1.0,1.34],le:2.25}),KP(1.45,{})],
+};
+const _qa=new THREE.Quaternion(),_qb=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0);
+const qx=a=>new THREE.Quaternion().setFromAxisAngle(X,a),qy=a=>new THREE.Quaternion().setFromAxisAngle(Y,a),qz=a=>new THREE.Quaternion().setFromAxisAngle(Z,a);
+function lerpP(K,t){let i=0;while(i<K.length-2&&t>K[i+1][0])i++;const [t0,a]=K[i],[t1,b]=K[i+1];let u=Math.min(1,Math.max(0,(t-t0)/(t1-t0||1)));u=u*u*(3-2*u);
+  const o={};for(const k in a){const x=a[k],y=b[k];o[k]=Array.isArray(x)?x.map((v,j)=>v+(y[j]-v)*u):x+(y-x)*u}return o}
+function applyP(rig,P,armsOnly){const Rsp=qy(P.sp[1]).multiply(qx(-P.sp[0]));
+  if(!armsOnly){setB(rig,'spine_02',Rsp,I);setB(rig,'Head',Rsp.clone().multiply(qy(P.hd[1])).multiply(qx(P.hd[0])).multiply(qz(P.hd[2])),Rsp);
+    for(const [th,a,k] of [[rig.legL,P.lt,P.lk],[rig.legR,P.rt,P.rk]]){const sx=th.slice(-2);const Rt=qx(a),Rc=qx(a+k);setB(rig,th,Rt,I);setB(rig,'calf'+sx,Rc,Rt);setB(rig,'foot'+sx,Rc,Rc)}}
+  for(const [ua,A,el] of [[rig.armL,P.la,P.le],[rig.armR,P.ra,P.re]]){const sx=ua.slice(-2);const side=Math.sign(rig.T.side[ua]||1);
+    const sw=side>0?A[1]:A[1];const Ru=Rsp.clone().multiply(qy(sw)).multiply(qx(A[0])).multiply(qz(-side*A[2]));
+    const Rl=Rsp.clone().multiply(qy(sw)).multiply(qx(A[0]-el)).multiply(qz(-side*A[2]));
+    setB(rig,ua,Ru,armsOnly?I:Rsp);setB(rig,'lowerarm'+sx,Rl,Ru);setB(rig,'hand'+sx,Rl,Rl)}}
+function procPose(rig,K,t){applyP(rig,lerpP(K,t),false)}
+/* rifle held in both hands: grip in the right hand, barrel resting in the left */
+const STANCE=new Set();const RIFLE=Object.assign({},REST,{ra:[-.3,-.8,1.34],re:.8,la:[-.9,.7,1.34],le:.1});
+export function stance(g,kind,obj){const e=LIST.find(x=>x.g===g);if(!e)return false;e.stance=kind;e.held=obj||null;if(kind)STANCE.add(e);else STANCE.delete(e);return true}
+const _v1=new THREE.Vector3(),_v2=new THREE.Vector3(),FWD=new THREE.Vector3(0,0,1);
+function stanceStep(e){if(!e.real||!e.on||e.anim||!e.g.parent){if(e.held&&!e.real)e.held.visible=true;return}const rig=e.real.userData.rig;pose(rig,e.g.userData);applyP(rig,RIFLE,true);
+  const w=e.held;if(!w)return;const hr=rig.bones['hand'+rig.armR.slice(-2)],hl=rig.bones['hand'+rig.armL.slice(-2)];if(!hr||!hl)return;e.g.updateMatrixWorld(true);
+  hr.getWorldPosition(_v1);hl.getWorldPosition(_v2);e.g.worldToLocal(_v1);e.g.worldToLocal(_v2);const d=_v2.clone().sub(_v1);d.normalize();d.y-=.55;d.z+=.2;d.normalize();
+  w.quaternion.setFromUnitVectors(FWD,d);w.position.copy(_v1).addScaledVector(d,.18);w.position.y-=.04;w.rotation.z=0;w.userData.gripped=true}
 export function acting(g){const e=LIST.find(x=>x.g===g);return !!(e&&e.anim)}
