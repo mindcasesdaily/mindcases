@@ -128,13 +128,13 @@ export function addReflection(P,scene,roadMesh,size,cx=0,cz=0){
   const orig=r.onBeforeRender;let f=0;r.onBeforeRender=function(...a){if(RBUSY||(f++&1))return;RBUSY=true;try{orig.apply(this,a)}finally{RBUSY=false}};   // refresh every 2nd frame
   roadMesh.material.transparent=true;P.refl={r,road:roadMesh};return r}
 /* call once per frame instead of renderer.render(scene,cam) */
-export function postRender(P,renderer,scene,cam,dt,{street=true,wet=false}={}){
+export function postRender(P,renderer,scene,cam,dt,{street=true,wet=false,blur=true}={}){
   if(!P||!P.on){renderer.render(scene,cam);return}
   // reflection only at street level (from far away it is invisible and costs the most)
   if(P.refl){const on=street;P.refl.r.visible=on;P.refl.road.material.opacity=on?(wet?.62:.8):1}
   // motion blur: only while the camera moves/turns fast
   const mv=cam.position.distanceTo(P.lastCam)/Math.max(dt,.001);P.lastCam.copy(cam.position);
-  const d=Math.min(.55,Math.max(0,(mv-14)/60));const was=P.blur.enabled;P.blur.enabled=d>.03;P.blur.uniforms.damp.value=was?d:0;
+  const d=Math.min(.55,Math.max(0,(mv-14)/60));const was=P.blur.enabled;P.blur.enabled=blur&&d>.03;P.blur.uniforms.damp.value=was?d:0;
   P.comp.render(dt);
   // speed guard: after a warm-up, measure ~3s; if slow, drop reflections, then blur+bloom
   P.warm+=dt;if(P.warm<4)return;P.ft.push(dt);if(P.ft.length<90)return;

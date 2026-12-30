@@ -205,7 +205,7 @@ input{width:100%;font-family:inherit;font-size:16px;padding:10px 12px;border-rad
 <script src="ads.js"></script>
 <script type="module">
 import * as THREE from './three.module.min.js';
-let G=null;try{G=await import('./gfx.js?v=11')}catch(e){console.warn('gfx off',e)}
+let G=null;try{G=await import('./gfx.js?v=12')}catch(e){console.warn('gfx off',e)}
 const HQ=!!(G&&G.GFX.hq);
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -2470,7 +2470,7 @@ function frame(){const bv=inRoom?'visible':'hidden';if($('back').style.visibilit
 let POST=null;
 function gfxFrame(dt,T,over){const rq=RAINQ,rainy=rq?rq==="1":typeof CFG.rain==="boolean"?CFG.rain:rainNow();try{shadowFrame(T,over?V.x:P.x,over?V.z:P.z)}catch(e){}try{if(PEOPLE)PEOPLE.realFrame(dt,cam,player,scene)}catch(e){}
   try{if(GX.sky)GX.sky.position.copy(cam.position);decUpdate();shopUpdate();dogFrame(dt,T);if(G){G.tick(dt);G.waterFrame(cam);G.rainFrame(GX.rain,dt,over?V.x:P.x,over?V.z:P.z,rainy&&dist<OVER*1.5);if(SL&&!over)G.twinkle(SL,T)}
-    if(POST){G.postRender(POST,renderer,scene,cam,dt,{street:dist<OVER,wet:rainy});return}}catch(e){console.warn("gfx frame",e);POST=null}
+    if(POST){G.postRender(POST,renderer,scene,cam,dt,{street:dist<OVER,wet:rainy,blur:!rideNow()});return}}catch(e){console.warn("gfx frame",e);POST=null}
   renderer.render(scene,cam)}
 if(HQ)try{POST=G.makePost(renderer,scene,cam);G.addReflection(POST,scene,road,EXT*2);POST.onDown=()=>G.GFX.save("low")}catch(e){console.warn("gfx post",e);POST=null}
 function roomFrame(dt,T){if(inRoom&&inRoom.type==='akm'&&RG)for(const c of RG.children){const u=c.userData;if(u.spin)c.rotation.y+=dt*u.spin;if(u.hue!=null){u.hue+=dt*.3;c.material.color.setHSL(u.hue%1,.85,.55)}if(u.swing)c.rotation.x=Math.sin(T*1.6)*.35;if(u.snow){const p=c.geometry.attributes.position;for(let i=0;i<p.count;i++){let y=p.getY(i)-dt*.7;if(y<0)y=4.8;p.setY(i,y)}p.needsUpdate=true}}if(inRoom&&inRoom.type==='akm'&&RI&&RI.zones){const z=RI.zones.find(q=>RP.x>q[0]&&RP.x<q[1]&&RP.z>q[2]&&RP.z<q[3]);if(z&&z!==RI._z){RI._z=z;toast(z[4],1500)}}try{hauntTick(dt)}catch(e){console.warn('haunt',e)}if(RI&&RI.fan)RI.fan.rotation.y+=dt*7;let mx=joy.x,mz=joy.y;if(keys.w||keys.arrowup)mz=-1;if(keys.s||keys.arrowdown)mz=1;if(keys.a||keys.arrowleft)mx=-1;if(keys.d||keys.arrowright)mx=1;
