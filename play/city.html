@@ -1435,7 +1435,7 @@ function colLabel(txt,x,y,z){const sp=labelSprite(txt,{w:3.4,fg:'#fff6dc',border
 function freeBoardTex(){if(FREEBOARD)return FREEBOARD;const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');g.fillStyle='#f3e6c4';g.fillRect(0,0,256,128);g.strokeStyle='#7a5a2a';g.lineWidth=8;g.strokeRect(4,4,248,120);
   g.fillStyle='#4a2f12';g.textAlign='center';g.font='bold 34px Mukta, sans-serif';g.fillText(t('freeSign1'),128,56);g.font='bold 26px Mukta, sans-serif';g.fillText(t('freeSign2'),128,98);FREEBOARD=new THREE.CanvasTexture(c);FREEBOARD.colorSpace=THREE.SRGBColorSpace;return FREEBOARD}
 function serverMine(){return SIGNED&&!DEMOV&&typeof C.myHouse==='number'&&Array.isArray(LIST[C.myHouse])}
-const FREE='#free',FILLTO=3000;   // the colony is always full: demo houses fill every plot no real player has taken yet
+const FREE='#free',FILLTO=1000;   // the colony is always full: demo houses fill every plot no real player has taken yet
 let DEMONAMES=null,FILLFROM=0;
 async function demoNames(){if(DEMONAMES)return DEMONAMES;try{const d=await remote('city.json');DEMONAMES=(d&&d.houses||[]).filter(x=>/^demo_/.test(x)).slice(0,FILLTO)}catch(e){}
   if(!DEMONAMES||DEMONAMES.length<FILLTO){const a=DEMONAMES||[];for(let i=a.length;i<FILLTO;i++)a.push('demo_jasoos_'+(i+1));DEMONAMES=a}return DEMONAMES}
