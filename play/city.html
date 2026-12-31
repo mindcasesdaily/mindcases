@@ -1335,7 +1335,7 @@ const LAMPS0=lamps(ROADS,ROADS);try{if(HQ)G.lampBeams(scene,LAMPS0[1].geometry.a
 /* ================= PEOPLE ================= */
 let PEOPLE=null;const PPEND=[];
 function person(o={}){if(G&&G.personModel)try{const g=G.personModel(o);g.scale.setScalar(o.scale||1);scene.add(g);if(PEOPLE)PEOPLE.track(g,o);else PPEND.push([g,o]);return g}catch(e){console.warn('person',e)}return personOld(o)}
-if(G)import('./people.js?v=13').then(m=>{PEOPLE=m;m.REAL.max=HQ?8:5;for(const [g,o] of PPEND)m.track(g,o);PPEND.length=0;m.loadPeople()}).catch(e=>console.warn('people',e));
+if(G)import('./people.js?v=14').then(m=>{PEOPLE=m;m.REAL.max=HQ?8:5;for(const [g,o] of PPEND)m.track(g,o);PPEND.length=0;m.loadPeople()}).catch(e=>console.warn('people',e));
 function personOld({coat=0x7a5230,hat=0x2a2a2a,skin=0xc68a5a,scale=1,pants=0x22263a,noHat=false,female=false,band=0xb8452e,hair=0x1a1410}={}){const g=new THREE.Group();
   const legL=box(.3,.9,.3,M(pants),-.19,.45,0,g),legR=box(.3,.9,.3,M(pants),.19,.45,0,g);
   const body=new THREE.Mesh(new THREE.CylinderGeometry(female?.36:.42,female?.66:.55,1.25,12),M(coat));body.position.y=1.5;g.add(body);
@@ -1405,23 +1405,54 @@ function fuelShow(){const f=C.fuel==null?100:C.fuel;FI.style.width=f+'%';FI.styl
 const fuelCost=()=>Math.ceil((100-(C.fuel==null?100:C.fuel))/2);
 const SB=$('bSweet');let SWEETUP=0;const MITHAIL=[['🍬 काजू कतली','🍬 Kaju katli'],['🥨 गरम जलेबी','🥨 Hot jalebi'],['🟠 मोतीचूर लड्डू','🟠 Motichoor laddoo'],['🟤 गुलाब जामुन','🟤 Gulab jamun'],['⚪ रसगुल्ला','⚪ Rasgulla'],['🟩 पिस्ता बर्फी','🟩 Pista barfi']];
 let BRNEAR=null;function sweetTick(){const ok=!rideK&&!inRoom&&dist<=OVER;BRNEAR=ok?BRANDSHOPS.find(b=>Math.hypot(P.x-b.x,P.z-b.z)<4.5)||null:null;const BB=$('bBrand');const bw=BRNEAR?'block':'none';if(BB.style.display!==bw)BB.style.display=bw;if(BRNEAR){const tx=BRNEAR.B?t('brandVisit',{n:String(BRNEAR.B.name).slice(0,24)}):t('brandRent');if(BB.textContent!==tx)BB.textContent=tx;if(!BRNEAR.B&&once('brtip',60000))toast(t('brandTip'),5000)}
-  const nr=ok&&Math.hypot(P.x-SWEETSHOP.x,P.z-SWEETSHOP.z)<5.5;
+  const nr=ok&&!EAT&&Math.hypot(P.x-SWEETSHOP.x,P.z-SWEETSHOP.z)<5.5;
   if(nr&&!SB.nr){if(once('swin',30000))vo(Math.random()<.25?['s5','s8','s10']:['s1','s2','s3','s4','s9'])}SB.nr=nr;const w=nr?'block':'none';if(SB.style.display!==w)SB.style.display=w;if(nr){const tx=t('sweetBtn',{c:10});if(SB.textContent!==tx)SB.textContent=tx}
   if(SWEETSHOP.kd)SWEETSHOP.kd.material.color.setHSL(.1,.75,.42+.05*Math.sin(performance.now()/180));}
 $('bBrand').onclick=()=>{const b=BRNEAR;if(!b)return;const u=b.B&&/^https:\/\//.test(b.B.url||'')?b.B.url:(b.B?null:'https://ig.me/m/mindcasesdaily');if(!u){toast('🏪 '+b.B.name,2500);return}try{window.open(u,'_blank')}catch(e){}};
-SB.onclick=()=>{if(!once('swbuy',1500))return;if((readS().coins||0)<10){vo('s7');toast(t('sweetNoC'),2500);return}addCoins(-10);const m=pickA(MITHAIL);SWEETUP=performance.now()+60000;fun('auyeah',.6);setTimeout(()=>vo(Math.random()<.3?['s10','s8']:'s6'),250);toast((L==='hi'?m[0]:m[1])+' 😋 · '+t('sweetRush'),3500);startEat(MITHAIL.indexOf(m))};
-let EAT=null;const _eatV=new THREE.Vector3();
+SB.onclick=()=>{if(EAT||!once('swbuy',1500))return;if((readS().coins||0)<10){vo('s7');toast(t('sweetNoC'),2500);return}addCoins(-10);const m=pickA(MITHAIL);SWEETUP=performance.now()+60000;toast((L==='hi'?m[0]:m[1])+' · '+t('sweetRush'),3500);startEat(MITHAIL.indexOf(m))};
+/* buying mithai is a little scene: pay the coin, the halwai hands it over on a leaf plate, three bites with chewing, then "mmm!" */
+let EAT=null;const _eatV=new THREE.Vector3(),_eatW=new THREE.Vector3(),sm1=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
+const EATF={pay:[.25,1.05],give:1.2,recv:[1.9,2.3],bites:[2.9,4.0,5.1],end:5.9,tot:7.6};
 function sweetMesh(i){const g=new THREE.Group(),c=[0xeadfc6,0xf08a1c,0xf7a531,0x5a2410,0xfaf6ea,0x9cc65a][i]||0xf7a531;let m;
   if(i===0){m=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.018,4),LM({color:c,metalness:.55,roughness:.35}))}
   else if(i===1){m=new THREE.Mesh(new THREE.TorusKnotGeometry(.045,.013,48,6,2,3),LM({color:c,emissive:0x552200,emissiveIntensity:.4,roughness:.25}))}
   else if(i===5){m=new THREE.Mesh(new THREE.BoxGeometry(.08,.035,.08),LM({color:c,roughness:.7}))}
-  else m=new THREE.Mesh(new THREE.SphereGeometry(.05,14,10),LM({color:c,roughness:i===3?.2:.65,emissive:i===2?0x331100:0}));g.add(m);return g}
-function startEat(i){if(EAT)return;const s=sweetMesh(i<0?2:i);scene.add(s);let real=false;try{real=!!(PEOPLE&&PEOPLE.act(player,'eat')>0)}catch(e){}EAT={t:0,s,real,dur:4.7,b:0,side:1};try{const r=real&&PEOPLE.rigOf(player);if(r){const v=new THREE.Vector3();player.updateMatrixWorld(true);r.bones[r.armR].getWorldPosition(v);player.worldToLocal(v);EAT.side=v.x>0?-1:1}}catch(e){}}
-function eatTick(dt){if(!EAT)return;EAT.t+=dt;const t=EAT.t,U=player.userData,bites=[.65,1.8,2.95];
-  while(EAT.b<3&&t>=bites[EAT.b]){EAT.b++;EAT.s.scale.setScalar(Math.max(0,1-EAT.b*.34));try{blip(260,.06,.05,'square',140);setTimeout(()=>blip(220,.06,.04,'square',120),120)}catch(e){}if(EAT.b===3){EAT.s.visible=false;setTimeout(()=>{try{vo('s6')}catch(e){}},300)}}
-  let ok=false;if(EAT.real){try{const r=PEOPLE.rigOf(player),b=r&&r.bones['hand'+r.armR.slice(-2)];if(b){b.getWorldPosition(_eatV);EAT.s.position.copy(_eatV);ok=true}}catch(e){}}
-  if(!ok){const up=t<3.3?Math.max(0,Math.sin(Math.min(1,(t%1.15)/1.15)*Math.PI)):0;if(U.armR)U.armR.rotation.x=-2.5*up-.5;const yw=player.rotation.y;player.updateMatrixWorld(true);_eatV.set(-.3,1.25+.4*up,.35+.1*up);player.localToWorld(_eatV);EAT.s.position.copy(_eatV)}
-  if(t>=EAT.dur){scene.remove(EAT.s);if(!EAT.real&&U.armR)U.armR.rotation.x=0;EAT=null;toast(L==='hi'?'😋 वाह! मज़ा आ गया!':L==='mr'?'😋 वा! मजा आली!':'😋 Yum! That was delicious!',2200)}}
+  else m=new THREE.Mesh(new THREE.SphereGeometry(.05,14,10),LM({color:c,roughness:i===3?.2:.65,emissive:i===2?0x331100:0}));g.add(m);g.scale.setScalar(1.7);g.userData.s0=1.7;return g}
+function startEat(i){if(EAT)return;try{stopAuto()}catch(e){}const sw=sweetMesh(i<0?2:i),plate=new THREE.Group();plate.add(new THREE.Mesh(new THREE.CylinderGeometry(.12,.08,.03,14),LM({color:0x4f8a32,roughness:.85})));
+  const coin=new THREE.Group(),cm=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.012,16),LM({color:0xffc83a,metalness:.7,roughness:.3,emissive:0x553300,emissiveIntensity:.5}));cm.rotation.x=Math.PI/2;coin.add(cm);
+  scene.add(plate);scene.add(sw);scene.add(coin);plate.visible=sw.visible=coin.visible=false;
+  let real=false;try{real=!!(PEOPLE&&PEOPLE.act(player,'eat')>0)}catch(e){}
+  EAT={t:0,sw,plate,coin,real,b:0,side:1,tx:SWEETSHOP.x+1.2,tz:-63.1,said:{},cr:[],em:null};
+  try{const r=real&&PEOPLE.rigOf(player);if(r){const v=new THREE.Vector3();player.updateMatrixWorld(true);r.bones[r.armR].getWorldPosition(v);player.worldToLocal(v);EAT.side=v.x>0?-1:1}}catch(e){}}
+function eatHand(w){if(EAT.real){try{const r=PEOPLE.rigOf(player),b=r&&r.bones['hand'+(w==='L'?r.armL:r.armR).slice(-2)];if(b){b.getWorldPosition(_eatV);return _eatV}}catch(e){}}
+  player.updateMatrixWorld(true);const U=player.userData;const a=w==='L'?(U.armL?-U.armL.rotation.x:0):(U.armR?-U.armR.rotation.x:0);_eatV.set(w==='L'?.32:-.32,1.55-Math.cos(a)*.6,Math.sin(a)*.6+.05);return player.localToWorld(_eatV)}
+function eatTip(){if(EAT.real){try{const r=PEOPLE.rigOf(player),sx=r.armR.slice(-2),h=r.bones["hand"+sx],m=r.bones["middle_02"+sx]||r.bones["index_02"+sx];if(h&&m){h.getWorldPosition(_eatV);m.getWorldPosition(_eatW);return _eatV.lerp(_eatW,.85)}}catch(e){}}const p=eatHand("R");p.y+=.08;return p}
+function hwHand(){const h=SWEETSHOP.hw;if(h&&PEOPLE){try{const r=PEOPLE.rigOf(h),b=r&&r.bones['hand'+r.armR.slice(-2)];if(b){b.getWorldPosition(_eatW);return _eatW}}catch(e){}}return _eatW.set(SWEETSHOP.x+1.2,1.45,-65.1)}
+function crumbs(p){for(let k=0;k<7;k++){const m=new THREE.Mesh(new THREE.SphereGeometry(.013,4,3),LM({color:0xf2c46a}));m.position.copy(p);m.userData.v=new THREE.Vector3((Math.random()-.5)*.7,.25+Math.random()*.45,(Math.random()-.5)*.7);scene.add(m);EAT.cr.push(m)}}
+function eatTick(dt){if(!EAT)return;const E=EATF;EAT.t+=dt;const t=EAT.t,U=player.userData;
+  if(t<.7){P.x+=(EAT.tx-P.x)*Math.min(1,dt*7);P.z+=(EAT.tz-P.z)*Math.min(1,dt*7)}P.yaw=Math.PI;   // step up to the counter, face the halwai
+  /* 1 · pay */
+  if(t<E.pay[1]){EAT.coin.visible=t>.15;EAT.coin.position.copy(eatHand('R'))}
+  else if(t<E.pay[1]+.4){if(!EAT.said.c){EAT.said.c=1;EAT.cp0=EAT.coin.position.clone();try{blip(1800,.08,.05,'triangle');setTimeout(()=>blip(2400,.12,.04,'triangle'),80)}catch(e){}toast('🪙 -10',1300)}const a=(t-E.pay[1])/.4;EAT.coin.position.lerpVectors(EAT.cp0,hwHand(),a);EAT.coin.position.y+=Math.sin(a*Math.PI)*.25}
+  else EAT.coin.visible=false;
+  /* 2 · the halwai hands it over */
+  if(t>=E.pay[1]&&!EAT.said.g){EAT.said.g=1;let ok=false;try{ok=!!(PEOPLE&&SWEETSHOP.hw&&PEOPLE.act(SWEETSHOP.hw,'give')>0)}catch(e){}EAT.hwFake=!ok}
+  if(EAT.hwFake&&SWEETSHOP.hw&&SWEETSHOP.hw.userData.armR)SWEETSHOP.hw.userData.armR.rotation.x=t>E.pay[1]&&t<E.recv[1]+.2?-1.3:0;
+  if(t>=E.give&&!EAT.said.h){EAT.said.h=1;vo(C.av==='f'?'hwF':'hwM')}
+  if(t>=E.give&&t<E.recv[1]){EAT.plate.visible=EAT.sw.visible=true;const a=sm1((t-E.give-.2)/(E.recv[1]-E.give-.2));EAT.plate.position.lerpVectors(hwHand().clone(),eatHand('L'),a)}
+  else if(t>=E.recv[1]&&t<E.end){EAT.plate.position.copy(eatHand('L'));EAT.plate.position.y+=.03}
+  else if(t>=E.end)EAT.plate.visible=false;
+  /* 3 · three bites, chewing in between */
+  if(EAT.sw.visible){let inHand=false;for(const b of E.bites)if(Math.abs(t-b)<.42)inHand=true;
+    if(t>=E.recv[1]&&inHand){EAT.sw.position.copy(eatTip())}else{EAT.sw.position.copy(EAT.plate.position);EAT.sw.position.y+=.05}}
+  while(EAT.b<3&&t>=E.bites[EAT.b]){EAT.b++;crumbs(EAT.sw.position);EAT.sw.scale.setScalar(Math.max(0,1-EAT.b*.34)*(EAT.sw.userData.s0||1));if(EAT.b===3)EAT.sw.visible=false}
+  for(const b of E.bites)for(const o of [.18,.4,.62]){const k='m'+b+'_'+o;if(t>=b+o&&!EAT.said[k]){EAT.said[k]=1;try{blip(140+Math.random()*60,.05,.03,'square',90)}catch(e){}}}
+  for(const m of EAT.cr){m.userData.v.y-=9.8*dt;m.position.addScaledVector(m.userData.v,dt);if(m.position.y<.33){m.position.y=.33;m.userData.v.set(0,0,0)}}
+  /* 4 · enjoy it */
+  if(t>=E.end&&!EAT.said.y){EAT.said.y=1;vo(C.av==='f'?'yumF':'yumM');try{EAT.em=labelSprite('😋 😍',{w:.85,fg:'#fff'});if(EAT.em.material){EAT.em.material.depthTest=false}EAT.em.renderOrder=999;scene.add(EAT.em)}catch(e){}}
+  if(EAT.em){const k=t-E.end;{const yw=player.rotation.y,ox=Math.cos(yw)*-EAT.side*.15,oz=-Math.sin(yw)*-EAT.side*.15;EAT.em.position.set(P.x+ox+Math.sin(yw)*.2,(EAT.real?2.98:2.4)+k*.1,P.z+oz+Math.cos(yw)*.2)};if(EAT.em.material){EAT.em.material.transparent=true;EAT.em.material.opacity=Math.max(0,1-Math.max(0,k-1.1)/.6)}}
+  if(!EAT.real&&U.armR){let up=0;for(const b of E.bites)up=Math.max(up,Math.exp(-Math.pow((t-b)/.28,2)));const pay=t>E.pay[0]&&t<E.recv[1]?1:0;U.armR.rotation.x=-(pay*1.3+up*2.6)-(t>E.recv[1]&&t<E.end?.7:0);if(U.armL)U.armL.rotation.x=t>E.recv[0]&&t<E.end?-1.0:(t>=E.end&&t<E.tot-.4?-.5:0)}
+  if(t>=E.tot){for(const o of [EAT.sw,EAT.plate,EAT.coin,EAT.em,...EAT.cr])if(o)scene.remove(o);if(!EAT.real){if(U.armR)U.armR.rotation.x=0;if(U.armL)U.armL.rotation.x=0}if(EAT.hwFake&&SWEETSHOP.hw&&SWEETSHOP.hw.userData.armR)SWEETSHOP.hw.userData.armR.rotation.x=0;EAT=null;try{once("swin",30000)}catch(e){}}}
 function fuelTick(on,sp,dt){sweetTick();
   if(on&&!FUELING&&sp>.3){const f0=C.fuel==null?100:C.fuel,nf=Math.max(0,f0-sp*dt/60);C.fuel=nf;if(Math.floor(f0/2)!==Math.floor(nf/2)){saveC();fuelShow()}
     if(nf<15&&f0>=15){fuelShow();toast(t('fuelLow'),3500);vo('e3')}if(nf<=0&&f0>0){fuelShow();toast(t('fuelEmpty'),4000);vo('e1')}}
@@ -2795,7 +2826,7 @@ function frame(){const bv=inRoom?'visible':'hidden';if($('back').style.visibilit
     P.cs+=clamp(tgt-P.cs,-acc*dt,acc*dt);if(Math.abs(P.cs)<.05&&!tgt)P.cs=0;
     const grip=Math.min(1,Math.abs(P.cs)/2.5),tr=(1.5+Math.min(1,Math.abs(P.cs)/8)*.6)*grip;P.hd-=st*tr*dt*Math.sign(P.cs||1);if(!th&&st)P.hd-=st*1.5*(1-grip)*dt;   // standing still: turn on the spot
     if(Math.abs(P.cs)>.08){const sg=Math.sign(P.cs);vx=Math.sin(P.hd)*sg;vz=Math.cos(P.hd)*sg;spd=Math.abs(P.cs)}else{vx=vz=0}}else if(!RK||path.length){P.cs=0;P.hd=null}
-  if(FUN||FARM||CRK){vx=vz=0}if(FARM)try{farmDrive(mx,mz,dt)}catch(e){console.warn('farm',e)}if(CRK)try{crkTick(dt)}catch(e){console.warn('cricket',e)}
+  if(FUN||FARM||CRK||EAT){vx=vz=0}if(FARM)try{farmDrive(mx,mz,dt)}catch(e){console.warn('farm',e)}if(CRK)try{crkTick(dt)}catch(e){console.warn('cricket',e)}
   if(ROOFM){if(path.length)stopAuto();if(vx||vz){const m=Math.hypot(vx,vz)||1;P.x=clamp(P.x+vx/m*3*dt,ROOFM.x0,ROOFM.x1);P.z=clamp(P.z+vz/m*3*dt,ROOFM.z0,ROOFM.z1);if(ROOFM.akm){const dx=P.x-(AKM.tx-5.2),dz=P.z-AKM.tz,ex=dx/1.6,ez=dz/3.6,e=Math.hypot(ex,ez);if(e<1){P.x=AKM.tx-5.2+dx/(e||1);P.z=AKM.tz+dz/(e||1)}}   /* walk all round the helicopter, not through it */P.yaw=Math.atan2(vx,vz);ROOFM.t+=dt*9;ROOFM.mv=1}else ROOFM.mv=0;vx=vz=0}
   if(SWIM){if(path.length)stopAuto();if(vx||vz){const m=Math.hypot(vx,vz)||1;P.x=clamp(P.x+vx/m*2.4*dt,SWIM.x0,SWIM.x1);P.z=clamp(P.z+vz/m*2.4*dt,SWIM.z0,SWIM.z1);P.yaw=Math.atan2(vx,vz);SWIM.t+=dt*5.5}else SWIM.t+=dt*1.6;vx=vz=0}
   if(C.deco&&C.deco.car&&!rideK&&!SWIM&&!carHint){const sp=carSpot();if(sp&&Math.hypot(P.x-sp.x,P.z-sp.z)<3.2){carHint=1;toast('🚗 '+t('d_car')+': '+t('rideBtn')+' ↘',3500)}}
@@ -2842,7 +2873,9 @@ function frame(){const bv=inRoom?'visible':'hidden';if($('back').style.visibilit
   else{
   if(intro){const e0=Math.min(1,(performance.now()-intro)/3500),e=1-Math.pow(1-e0,3);cx=cx*e+(1-e)*(-90);cz=cz*e+(1-e)*120;cy=cy*e+(1-e)*120;if(e0>=1)intro=0}
   cam.position.set(cx,cy,cz);cam.lookAt(tx,1.6+RY,tz)}
-  if(EAT&&!inRoom&&!rideK){const yw=player.rotation.y,fx=Math.sin(yw),fz=Math.cos(yw);const sd=EAT.side*1.9;cam.position.set(P.x+fx*2.6+fz*sd,2.1,P.z+fz*2.6-fx*sd);cam.lookAt(P.x,1.75,P.z)}   // close-up while eating a sweet
+  if(EAT&&!inRoom&&!rideK){const t=EAT.t,E=EATF;let H=1.95;if(EAT.real)try{const r=PEOPLE.rigOf(player);r.bones.Head.getWorldPosition(_eatW);H=_eatW.y+.1}catch(e){}
+    if(t<E.recv[1]+.15){const mx=(P.x+SWEETSHOP.x+1.2)/2,mz=(P.z-65.7)/2;cam.position.set(mx+2.6,H+.35,P.z+2.6);cam.lookAt(mx,H-.45,mz)}
+    else{const yw=player.rotation.y,fx=Math.sin(yw),fz=Math.cos(yw),sd=-EAT.side*1.45;cam.position.set(P.x+fx*1.55+fz*sd,H-.02,P.z+fz*1.55-fx*sd);cam.lookAt(P.x+fx*.1,H-.2,P.z+fz*.1)}}   // close-up while eating a sweet
   for(const m of MTN)m.visible=dist<OVER*2.5;
   funFrame(dt,T);misFrame(dt);if(CRK)try{crkCam(dt)}catch(e){}ytBlink(T);
   if(myRing){const k=clamp(dist/90,1,9);myRing.scale.set(k,k,1);myRing.material.opacity=.55+.4*Math.sin(T*4)}   // mountains are for street level; from above they would cover the city

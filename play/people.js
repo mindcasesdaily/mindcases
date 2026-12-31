@@ -224,11 +224,14 @@ export function animFrame(dt){for(const e of [...ACTS])animStep(e,dt);}
 const REST={sp:[0,0],hd:[0,0,0],rt:0,rk:0,lt:0,lk:0,ra:[0,0,1.34],la:[0,0,1.34],re:.2,le:.2};
 const KP=(t,o)=>[t,Object.assign({},REST,o)];
 const GUARD={ra:[-1.05,.35,1.1],re:1.9,la:[-1.15,-.35,1.1],le:1.9};
+export const EATT={pay:[.25,1.05],give:1.2,recv:[1.9,2.3],bites:[2.9,4.0,5.1],end:5.9,tot:7.6};
 const PROC={
   kick:[KP(0,{}),KP(.2,{...GUARD,sp:[-.12,0],rt:-1.35,rk:1.45,lk:.2,lt:.08}),KP(.36,{...GUARD,sp:[-.38,.05],rt:-1.75,rk:.02,lk:.15,lt:.12}),KP(.56,{...GUARD,sp:[-.38,.05],rt:-1.7,rk:.05,lk:.15,lt:.12}),KP(.74,{...GUARD,sp:[-.12,0],rt:-1.2,rk:1.3,lk:.2}),KP(1.0,{})],
   slap:[KP(0,{}),KP(.24,{sp:[0,-.6],ra:[.55,-.35,.55],re:1.3,la:[-.3,0,1.25]}),KP(.34,{sp:[.08,.4],ra:[-1.6,.45,1.34],re:.1,la:[-.3,0,1.25]}),KP(.46,{sp:[.08,.65],ra:[-1.45,.9,1.34],re:.35,la:[-.3,0,1.25]}),KP(.85,{})],
-  eat:(()=>{const UP={hd:[.08,0,0]},CH={...UP,hd:[.22,0,0]},DN={hd:[0,0,0]};
-    return [KP(0,{}),KP(.45,UP),KP(.65,CH),KP(.85,UP),KP(1.2,DN),KP(1.6,UP),KP(1.8,CH),KP(2.0,UP),KP(2.35,DN),KP(2.75,UP),KP(2.95,CH),KP(3.15,UP),KP(3.5,{hd:[-.1,0,0]}),KP(3.9,{la:[-.55,-.7,1.15],le:1.5,hd:[-.15,.15,0]}),KP(4.3,{la:[-.6,-.55,1.15],le:1.5,hd:[-.15,-.15,0]}),KP(4.7,{})]})(),
+  eat:(()=>{const E=EATT,K=[KP(0,{})];K.push(KP(.35,{sp:[.12,0],hd:[.12,0,0]}),KP(1.0,{sp:[.12,0],hd:[.12,0,0]}),KP(1.5,{hd:[.05,0,0]}),KP(2.3,{hd:[.18,0,0]}));
+    for(const b of E.bites){K.push(KP(b-.25,{hd:[.12,0,0]}),KP(b,{hd:[-.05,0,0]}));for(let k=0;k<6;k++)K.push(KP(b+.12+k*.11,{hd:[k%2?.13:.02,(k%2?.06:-.06),0]}));K.push(KP(b+.85,{hd:[.12,0,0]}))}
+    K.push(KP(E.end+.2,{hd:[-.12,.2,.12]}),KP(E.end+.6,{hd:[-.15,-.2,-.1],sp:[-.05,0],la:[-.55,-.7,1.15],le:1.5}),KP(E.end+1.0,{hd:[-.12,.2,.12],sp:[-.05,0],la:[-.6,-.5,1.15],le:1.5}),KP(E.end+1.4,{hd:[-.1,0,0]}),KP(E.tot,{}));K.sort((a,b)=>a[0]-b[0]);return K})(),
+  give:[KP(0,{}),KP(.4,{sp:[.18,0],ra:[-1.35,-.15,1.3],re:.45,hd:[.15,0,0]}),KP(1.2,{sp:[.18,0],ra:[-1.35,-.15,1.3],re:.45,hd:[.15,0,0]}),KP(1.6,{hd:[-.05,0,0]}),KP(2.1,{})],
   slapped:[KP(0,{}),KP(.1,{sp:[-.15,-.45],hd:[.12,-1.0,-.3],la:[-.2,0,1.2],ra:[.25,0,1.2]}),KP(.5,{sp:[-.05,-.2],hd:[.05,-.6,-.18],la:[-1.55,-1.05,1.34],le:2.3}),KP(1.1,{sp:[0,-.1],hd:[0,-.35,-.1],la:[-1.5,-1.0,1.34],le:2.25}),KP(1.45,{})],
 };
 const _qa=new THREE.Quaternion(),_qb=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0);
@@ -244,10 +247,14 @@ function applyP(rig,P,armsOnly){const Rsp=qy(P.sp[1]).multiply(qx(-P.sp[0]));
     setB(rig,ua,Ru,armsOnly?I:Rsp);setB(rig,'lowerarm'+sx,Rl,Ru);setB(rig,'hand'+sx,Rl,Rl)}}
 /* eating: the hand really reaches the mouth (two-bone reach), three bites */
 const _e1=new THREE.Vector3(),_e2=new THREE.Vector3(),_e3=new THREE.Vector3(),_e4=new THREE.Vector3();
-function eatIK(e,rig,t){const H=rig.bones.Head,S=rig.bones.spine_02,hd=rig.bones['hand'+rig.armR.slice(-2)];if(!H||!S||!hd)return;e.g.updateMatrixWorld(true);
-  _e4.set(0,0,1).transformDirection(e.g.matrixWorld);H.getWorldPosition(_e1);_e1.addScaledVector(_e4,.17);_e1.y+=.13;S.getWorldPosition(_e2);_e2.addScaledVector(_e4,.34);_e2.y+=.05;hd.getWorldPosition(_e3);
-  let up=0;for(const b of [.65,1.8,2.95])up=Math.max(up,Math.exp(-Math.pow((t-b)/.3,2)));const w=t<.3?t/.3:t<3.3?1:Math.max(0,1-(t-3.3)/.4);if(w<=0)return;
-  _e2.lerp(_e1,up);_e3.lerp(_e2,w);ikArm(rig,rig.armR,_e3)}
+const _e5=new THREE.Vector3(),_e6=new THREE.Vector3();const sm01=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
+export function eatPts(e,rig){const H=rig.bones.Head,S=rig.bones.spine_02;e.g.updateMatrixWorld(true);_e4.set(0,0,1).transformDirection(e.g.matrixWorld);H.getWorldPosition(_e1);_e1.addScaledVector(_e4,.15);_e1.y+=.03;S.getWorldPosition(_e2);return {mouth:_e1,spine:_e2,fwd:_e4}}
+function eatIK(e,rig,t){const E=EATT,H=rig.bones.Head,S=rig.bones.spine_02,hd=rig.bones['hand'+rig.armR.slice(-2)],oL=rig.bones[rig.armL];if(!H||!S||!hd)return;const {mouth,spine,fwd}=eatPts(e,rig);
+  const pay=_e5.copy(spine).addScaledVector(fwd,.66);pay.y+=.16;const hold=_e6.copy(spine).addScaledVector(fwd,.36);hold.y+=.02;
+  let up=0;for(const b of E.bites)up=Math.max(up,Math.exp(-Math.pow((t-b)/.36,2)));
+  const T=new THREE.Vector3();if(t<E.recv[1]){const a=sm01((t-E.pay[1])/(E.recv[0]-E.pay[1]));T.copy(pay).lerp(hold,a)}else{const mw=mouth.clone().addScaledVector(fwd,.11);mw.y-=.13;T.copy(hold).lerp(mw,up)}
+  const w=t<E.pay[0]?sm01(t/E.pay[0]):t<E.end?1:1-sm01((t-E.end)/.45);hd.getWorldPosition(_e3);if(w>0){_e3.lerp(T,w);ikArm(rig,rig.armR,_e3);if(up>.05&&t>E.recv[1])aimHand(rig,rig.armR,mouth,Math.min(1,up*1.4)*w)}
+  if(oL){const w2=t<E.recv[0]?0:t<E.recv[1]?sm01((t-E.recv[0])/(E.recv[1]-E.recv[0])):t<E.end?1:1-sm01((t-E.end)/.4);if(w2>0){const so=new THREE.Vector3();oL.getWorldPosition(so);const P2=hold.clone().lerp(so.setY(hold.y-.06),.42);P2.addScaledVector(fwd,.04);const hl=rig.bones['hand'+rig.armL.slice(-2)];const c=new THREE.Vector3();hl.getWorldPosition(c);c.lerp(P2,w2);ikArm(rig,rig.armL,c)}}}
 function procPose(rig,K,t){applyP(rig,lerpP(K,t),false)}
 /* rifle held in both hands: grip in the right hand, barrel resting in the left */
 const STANCE=new Set();const RIFLE=Object.assign({},REST,{ra:[-.3,-.8,1.34],re:.8,la:[-.9,.7,1.34],le:.1});
@@ -265,6 +272,9 @@ export function batFull(g,on,set){const e=LIST.find(x=>x.g===g);if(e){e.batFull=
 /* two-bone reach: puts the left (top) hand on the bat handle */
 const _ik={A:new THREE.Vector3(),B:new THREE.Vector3(),C:new THREE.Vector3(),E:new THREE.Vector3(),T:new THREE.Vector3(),d:new THREE.Vector3(),p:new THREE.Vector3(),q:new THREE.Quaternion(),w:new THREE.Quaternion(),pq:new THREE.Quaternion(),u:new THREE.Vector3(),v:new THREE.Vector3()};
 function _setWQ(b,qw){b.parent.getWorldQuaternion(_ik.pq);b.quaternion.copy(_ik.pq.invert().multiply(qw));b.updateMatrixWorld(true)}
+/* bend the wrist so the fingers point at a world target (used for eating) */
+const _ah={a:new THREE.Vector3(),b:new THREE.Vector3(),c:new THREE.Vector3(),q:new THREE.Quaternion(),pq:new THREE.Quaternion(),hq:new THREE.Quaternion()};
+function aimHand(rig,ua,T,w){const sx=ua.slice(-2),H=rig.bones["hand"+sx],F=rig.bones["middle_02"+sx]||rig.bones["index_02"+sx]||rig.bones["index_03"+sx];if(!H||!F||!H.parent)return;const {a,b,c,q,pq,hq}=_ah;H.updateMatrixWorld(true);H.getWorldPosition(a);F.getWorldPosition(b);b.sub(a).normalize();c.copy(T).sub(a).normalize();q.setFromUnitVectors(b,c);if(w<1)q.slerp(_ah.pq.identity(),1-w);H.getWorldQuaternion(hq);H.parent.getWorldQuaternion(pq);H.quaternion.copy(pq.invert().multiply(q.multiply(hq)));H.updateMatrixWorld(true)}
 function ikArm(rig,ua,T){const sx=ua.slice(-2),U=rig.bones[ua],L=rig.bones['lowerarm'+sx],H=rig.bones['hand'+sx];if(!U||!L||!H||!U.parent)return;const {A,B,C,E,d,p,q,w,u,v}=_ik;
   U.getWorldPosition(A);L.getWorldPosition(B);H.getWorldPosition(C);const la=A.distanceTo(B),lb=B.distanceTo(C);if(la<1e-4||lb<1e-4)return;
   d.copy(T).sub(A);let lt=d.length();lt=Math.min(la+lb-1e-3,Math.max(Math.abs(la-lb)+1e-3,lt));d.normalize();
