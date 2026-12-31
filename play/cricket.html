@@ -354,7 +354,10 @@ const SND={bat:q=>{noise(.07,2600,1.2,.9*q+.3,'highpass');tone(1400,.06,.35*q+.1
   bounce:()=>{tone(110,.08,.35,'sine',60)},stump:()=>{for(let i=0;i<4;i++)setTimeout(()=>{noise(.06,1800+i*400,3,.6);tone(600-i*80,.05,.25,'triangle')},i*45)},
   swish:()=>noise(.18,900,.7,.35),cheer:(v=1)=>{if(!crowdG||!AC)return;const t=AC.currentTime;crowdG.gain.cancelScheduledValues(t);crowdG.gain.setValueAtTime(crowdG.gain.value,t);crowdG.gain.linearRampToValueAtTime(.018+.16*v,t+.25);crowdG.gain.linearRampToValueAtTime(.018,t+2+v);for(let i=0;i<10*v;i++)setTimeout(()=>noise(.03,2500+Math.random()*2500,1.5,.12),Math.random()*2200*v)},
   groan:()=>{if(!AC)return;tone(300,.9,.12,'sawtooth',150);noise(.9,500,.6,.2)},catchS:()=>tone(240,.08,.3,'sine',120)};
-let VOA=null;function vo(id){try{if(VOA)VOA.pause();const a=new Audio('sfx/vo/'+id+'.mp3');a.onerror=()=>{if(!a.gh){a.gh=1;a.src='https://mindcasesdaily.github.io/mindcases/play/sfx/vo/'+id+'.mp3';a.play().catch(()=>{})}};a.volume=.95;a.play().catch(()=>{});VOA=a}catch(e){}}
+let VOA=null;/* many voices per moment: a shuffled bag, so the same line is never heard twice in a row */
+const VOSET={six:['ck1','ck1b','ck1c','ck1d','ck1e','ck1f'],four:['ck2','ck2b','ck2c','ck2d','ck2e','ck2f'],bowled:['ck3','ck3b','ck3c','ck3d','ck3e'],caught:['ck4','ck4b','ck4c','ck4d','ck4e'],run:['ck5','ck5b','ck5c','ck5d'],win:['ck6','ck6b','ck6c','ck6d'],dot:['ck7a','ck7b','ck7c','ck7d'],lose:['ck8a','ck8b','ck8c'],drop:['ck9a','ck9b','ck9c']},VOBAG={},VOLAST={};
+function voK(k){const L=VOSET[k];if(!L)return;let b=VOBAG[k];if(!b||!b.length){b=VOBAG[k]=L.slice().sort(()=>Math.random()-.5);if(b[0]===VOLAST[k])b.push(b.shift())}const id=b.shift();VOLAST[k]=id;vo(id)}
+function vo(id){try{if(VOA)VOA.pause();const a=new Audio('sfx/vo/'+id+'.mp3');a.onerror=()=>{if(!a.gh){a.gh=1;a.src='https://mindcasesdaily.github.io/mindcases/play/sfx/vo/'+id+'.mp3';a.play().catch(()=>{})}};a.volume=.95;a.play().catch(()=>{});VOA=a}catch(e){}}
 
 /* ---------- match state ---------- */
 const ovs=b=>`${Math.floor(b/6)}.${b%6}`;
@@ -492,11 +495,11 @@ function showTim(a,b){$('tim').textContent=a;$('tim').style.opacity=1;$('shot').
 
 /* ---------- ball result ---------- */
 function settle(){const d=D;if(M&&M.mode==='nets'&&d.netRes){d.res=d.netRes==='drop'?'fielded':d.netRes;d.netRes=null;d.replayed=1}let r=0,out=false,kind=d.res;
-  if(kind==='bowled'){out=true;big(T('BOWLED!','बोल्ड!','त्रिफळाचीत!'),'#ff5252');SND.stump();SND.groan();vo('ck3')}
-  else if(kind==='caught'){out=true;big(T('CAUGHT!','कैच आउट!','झेलबाद!'),'#ff5252');SND.groan();vo('ck4')}
-  else if(kind==='keeper'){out=true;big(T('CAUGHT BEHIND!','विकेटकीपर कैच!','यष्टीमागे झेल!'),'#ff5252');SND.groan();vo('ck4')}
-  else{r=d.runs||0;if(kind==='six'){big('SIX!','#ff4fd8');SND.cheer(1.6);vo('ck1');M.sixes++}else if(kind==='four'){big('FOUR!','#59b0ff');SND.cheer(1.1);vo('ck2');M.fours++}else if(r>0){big(r===1?T('1 RUN','1 रन','1 धाव'):T(`${r} RUNS`,`${r} रन`,`${r} धावा`),'#7dff9b');if(r>=2)vo('ck5')}else{big(T('DOT','डॉट','डॉट'),'#cfd8ff')}
-    if(kind==='drop')showTim(T('😱 Dropped!','😱 कैच छूटा!','😱 झेल सुटला!'),'')}
+  if(kind==='bowled'){out=true;big(T('BOWLED!','बोल्ड!','त्रिफळाचीत!'),'#ff5252');SND.stump();SND.groan();voK('bowled')}
+  else if(kind==='caught'){out=true;big(T('CAUGHT!','कैच आउट!','झेलबाद!'),'#ff5252');SND.groan();voK('caught')}
+  else if(kind==='keeper'){out=true;big(T('CAUGHT BEHIND!','विकेटकीपर कैच!','यष्टीमागे झेल!'),'#ff5252');SND.groan();voK('caught')}
+  else{r=d.runs||0;if(kind==='six'){big('SIX!','#ff4fd8');SND.cheer(1.6);voK('six');M.sixes++}else if(kind==='four'){big('FOUR!','#59b0ff');SND.cheer(1.1);voK('four');M.fours++}else if(r>0){big(r===1?T('1 RUN','1 रन','1 धाव'):T(`${r} RUNS`,`${r} रन`,`${r} धावा`),'#7dff9b');if(r>=2)voK('run')}else{big(T('DOT','डॉट','डॉट'),'#cfd8ff');if(kind!=='drop'&&Math.random()<.35)voK('dot')}
+    if(kind==='drop'){showTim(T('😱 Dropped!','😱 कैच छूटा!','😱 झेल सुटला!'),'');voK('drop')}}
   M.balls++;lvBall(r,out);if(out){M.wk++;M.over.push('W');M.streak=0}else{M.runs+=r;M.over.push(r);if(r>=4){M.streak++;if(M.streak>=2){M.bonus+=10*M.streak;setTimeout(()=>showTim(T(`🔥 ON FIRE x${M.streak}`,`🔥 लगातार x${M.streak}`,`🔥 सलग x${M.streak}`),`+${10*M.streak} 🪙`),900)}}else M.streak=0;if(r===0)M.dots++}
   if(M.over.length>6)M.over=M.over.slice(-6);if(M.balls%6===0)setTimeout(()=>{if(M){M.over=[];hud()}},1500);
   hud();drawScreen(kind==='six'?'SIX!':kind==='four'?'FOUR!':out?'OUT!':null);setTimeout(()=>drawScreen(),2600);
@@ -599,7 +602,7 @@ function netsDone(){ph=PH.idle;$('hud').classList.remove('on');$('x').style.disp
 function resetEndBtn(){$('eA').onclick=()=>{$('end').classList.remove('on');startChase()};$('eS').style.display=''}
 function endMatch(){resetEndBtn();const won=M.mode==='chase'&&M.runs>=M.target;const runC=Math.min(100,M.runs),win=won?50+5*M.lv:0,tot=runC+win+M.bonus;addCoins(tot);const XPG=RANK&&M.mode==='chase'?RANK.addXP(Math.min(30,M.runs/2)+(won?25:0)):null;
   if(won){CR.lv=Math.min(15,M.lv+1)}CR.best=Math.max(CR.best||0,M.runs);CR.sixes=(CR.sixes||0)+M.sixes;CR.games=(CR.games||0)+1;if(won)CR.wins=(CR.wins||0)+1;saveCR();
-  if(won){vo('ck6');SND.cheer(2)}
+  if(won){voK('win');SND.cheer(2)}else voK('lose')
   $('eT').textContent=won?T('🏆 YOU WON!','🏆 आप जीत गए!','🏆 तुम्ही जिंकलात!'):T('😔 So close!','😔 बस थोड़ा सा!','😔 थोडक्यात हुकलं!');
   $('eP').textContent=won?T(`Chased ${M.target} with ${M.maxB-M.balls} balls to spare · Level ${M.lv+1} unlocked`,`${M.target} का लक्ष्य ${M.maxB-M.balls} गेंद पहले पूरा · लेवल ${M.lv+1} खुला`,`${M.target} चे लक्ष्य ${M.maxB-M.balls} चेंडू राखून · लेव्हल ${M.lv+1} उघडली`):T(`Lost by ${M.target-M.runs} runs · Target was ${M.target}`,`${M.target-M.runs} रन से हारे · लक्ष्य ${M.target} था`,`${M.target-M.runs} धावांनी हरलो · लक्ष्य ${M.target}`);
   const sr=M.balls?Math.round(M.runs/M.balls*100):0;$('eS').innerHTML=[[M.runs,T('Runs','रन','धावा')],[M.fours,'4s'],[M.sixes,'6s'],[sr,'SR']].map(x=>`<div><b>${x[0]}</b><small>${x[1]}</small></div>`).join('');
@@ -716,7 +719,7 @@ function lvResults(){$('lvWait').classList.remove('on');if(!LV.myDone)return;
   $('eA').textContent=T('🔴 Next live match','🔴 अगला लाइव मैच','🔴 पुढची लाइव्ह मॅच');$('eB').textContent=T('🏙️ Back to city','🏙️ शहर वापस','🏙️ शहरात परत');
   $('eA').onclick=()=>{$('end').classList.remove('on');$('eS').style.display='';$('eA').onclick=null;resetEndBtn();joinLive()};
   $('end').classList.add('on');$('lvBoard').style.display='none';try{LV.ws&&LV.ws.close()}catch(e){}LV.ws=null;LV.started=false;LV.paid=false;M=null;
-  if(pos===0){vo('ck6');SND.cheer(2)}}
+  if(pos===0){voK('win');SND.cheer(2)}else voK('lose')}
 async function joinLive(){audio();$('msg').textContent='';if(!IAPC&&!(LOCAL&&QS.get('free'))||!SIGNED&&!(LOCAL&&QS.get('free'))){$('msg').textContent=T('Live matches are in the Mind Cases app (needs your Detective ID). Practice is free here.','लाइव मैच Mind Cases ऐप में हैं (आपका Detective ID चाहिए)। यहाँ प्रैक्टिस मुफ़्त है।','लाइव्ह मॅच Mind Cases ॲपमध्ये आहेत (तुमचा Detective ID लागतो). इथे सराव मोफत आहे.');return}
   if(!((CR.pass||0)>0)){const ok=await buyPass();if(!ok)return}openLobby()}
 /* weekly village league: points from every live match, Monday 7 PM to Monday 7 PM; last week's top 3 win coins and a trophy (game prizes only) */
