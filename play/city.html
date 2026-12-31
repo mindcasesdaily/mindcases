@@ -1140,9 +1140,13 @@ function crkBuild(){
   box(7,3.2,.25,LM({color:0xf6f6f2,roughness:.8}),CG.x,1.9,CG.z+CG.R+2.2);for(const sx of [-3.3,3.3])box(.2,3.6,.2,LM({color:0x6a4a2a}),CG.x+sx,1.8,CG.z+CG.R+2.4);
   const WB=LM({color:0x7a5532,roughness:.9});for(const [a,len] of [[-.55,6],[.55,6],[Math.PI+.4,6],[Math.PI-.4,6],[Math.PI/2+.25,5]]){const bx=CG.x+Math.cos(a)*(CG.R+3.2),bz=CG.z+Math.sin(a)*(CG.R+3.2);const b=box(len,.12,.5,WB,bx,.55,bz);b.rotation.y=-a+Math.PI/2;for(const k of [-1,1]){const l=box(.12,.55,.45,WB,bx+Math.cos(-a+Math.PI/2)*k*len*.4,.27,bz-Math.sin(-a+Math.PI/2)*k*len*.4);l.rotation.y=b.rotation.y}}
   CG.sbTex=signTex([{t:'🏏 VILLAGE CRICKET',s:.13,y:.2},{t:'BEST: '+((C&&C.crkBest)||0),s:.17,y:.55},{t:'20 🪙 · 12 balls',s:.11,y:.85}],512,256,'#1c3d1f','#ffffff');
-  const sb=new THREE.Mesh(new THREE.PlaneGeometry(5,2.5),new THREE.MeshBasicMaterial({map:CG.sbTex,toneMapped:false}));sb.position.set(CG.x-CG.R-1.5,3.4,CG.z);sb.rotation.y=Math.PI/2;scene.add(sb);CG.sb=sb;
+  const sb=new THREE.Mesh(new THREE.PlaneGeometry(5,2.5),new THREE.MeshBasicMaterial({map:CG.sbTex,toneMapped:false,side:THREE.DoubleSide}));sb.position.set(CG.x-CG.R-1.5,3.4,CG.z);sb.rotation.y=Math.PI/2;scene.add(sb);CG.sb=sb;
   for(const sx of [-2.2,2.2])box(.18,2.4,.18,LM({color:0x5a3a20}),CG.x-CG.R-1.55,1.2,CG.z+sx);
   const sg=labelSprite(({hi:'🏏 गाँव का क्रिकेट मैदान',mr:'🏏 गावचं क्रिकेट मैदान'})[L]||'🏏 Village cricket ground',{w:6.5});sg.position.set(CG.x,4,CG.z-CG.R-2.5);BIGLABELS.push(sg);
+  { /* 🏏 village champions billboard outside the ground (both sides readable) */
+   const bx=CG.x-10,bz=CG.z-CG.R-7;for(const sx of [-4.4,4.4])box(.3,9.4,.3,LM({color:0x5a3a20}),bx+sx,4.7,bz);
+   CG.chTex=signTex([{t:'🏏 GAON CHAMPION',s:.15,y:.22,c:'#ffd23f'},{t:'—',s:.2,y:.58},{t:'Live match · 12 balls',s:.1,y:.86,c:'#cfe8c8'}],768,352,'#1c3d1f','#ffffff','#c9a23a');
+   for(const ry of [0,Math.PI]){const m=new THREE.Mesh(new THREE.PlaneGeometry(9.6,4.4),new THREE.MeshBasicMaterial({map:CG.chTex,toneMapped:false}));m.position.set(bx,9.2,bz+(ry?.03:-.03));m.rotation.y=ry?0:Math.PI;scene.add(m)}}
   addSpot({id:'v_cricket',kind:'cricket',x:CG.x,z:CG.z-CG.R-2.5,r:2.6});doorMark(CG.x,CG.z-CG.R-2.5);
   // a short path from the village to the ground
   const pth=new THREE.Mesh(new THREE.PlaneGeometry(3,12),LM({map:vMud,roughness:1}));pth.rotation.x=-Math.PI/2;pth.position.set(CG.x,.013,CG.z-CG.R-8);pth.receiveShadow=true;scene.add(pth)}
@@ -2935,7 +2939,17 @@ function solvedCheck(){if(C.solvedSeen===DAY||status(DAILY.id)!=='done')return;i
 setTimeout(guideCheck,3000);setTimeout(solvedCheck,4000);
 function setOpen(v){C.open=v?1:0;saveC();if(MY)MY.open=C.open;$('ovOpen').classList.remove('on');toast(t(v?'openSet':'closedSet'),3500);liveSendHouse()}
 function liveOpt(f,l){const opt=Object.assign({outfit:0},f?FEM:{});const lk=LOOK_BY[l];if(lk){if(lk.coat)opt.coat=lk.coat;if(lk.hat){opt.hat=lk.hat;opt.band=0x2a1a00}}return opt}
-function liveMesh(o,inside){const g=person(liveOpt(o.f,o.l)),lab=labelSprite('@'+o.n,{w:2.6,fg:'#eafff0',border:'#5fd38a'});if(inside){scene.remove(g);scene.remove(lab);room.add(g);room.add(lab)}return[g,lab]}
+/* 🏏 village cricket champions (live matches): board at the ground, billboard outside, 👑 on name tags */
+let CKCH={t:[],y:[]};const isChamp=n=>!!n&&((CKCH.t[0]&&CKCH.t[0][0]===n)||(CKCH.y[0]&&CKCH.y[0][0]===n));
+function paintChamps(){if(!CG.sb)return;const T0=CKCH.t,Y0=CKCH.y[0];const hi=L==='hi'||L==='mr';
+  const rows=[{t:hi?'🏆 गाँव चैंपियन बोर्ड':'🏆 VILLAGE CHAMPIONS',s:.12,y:.13,c:'#ffd23f'}];[0,1,2].forEach(i=>{const r=T0[i];rows.push({t:r?(['👑','2.','3.'][i]+' @'+r[0]+'  '+r[1]+'/'+r[2]):(i?'':(hi?'आज अभी कोई नहीं: पहले आप!':'No champion yet today: be the first!')),s:i?.1:.12,y:.34+i*.17,c:i?'#e8f5e1':'#ffffff'})});
+  rows.push({t:Y0?((hi?'कल: ':'Yesterday: ')+'@'+Y0[0]+'  '+Y0[1]+'/'+Y0[2]):'',s:.09,y:.88,c:'#b9e3ff'});
+  const old=CG.sb.material.map;CG.sb.material.map=CG.sbTex=signTex(rows,512,256,'#1c3d1f','#ffffff');CG.sb.material.needsUpdate=true;if(old)old.dispose();
+  if(CG.chTex){const c=T0[0]||Y0;const nt=signTex([{t:hi?'🏏 गाँव चैंपियन':'🏏 GAON CHAMPION',s:.15,y:.2,c:'#ffd23f'},{t:c?'👑 @'+c[0]:'—',s:.2,y:.54},{t:c?(c[1]+' '+(hi?'रन':'runs')+(T0[0]?(hi?' · आज':' · today'):(hi?' · कल':' · yesterday'))):(hi?'लाइव मैच · 12 गेंद':'Live match · 12 balls'),s:.1,y:.84,c:'#cfe8c8'}],768,352,'#1c3d1f','#ffffff','#c9a23a');
+    scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.map===CG.chTex){o.material.map=nt;o.material.needsUpdate=true}});CG.chTex.dispose();CG.chTex=nt}}
+async function loadChamps(){try{const j=await (await fetch('https://mindcases-live.mindcases.workers.dev/cricket/top',{cache:'no-store'})).json();CKCH={t:j.today||[],y:j.yesterday||[]};paintChamps()}catch(e){}}
+setTimeout(loadChamps,2500);setInterval(loadChamps,600000);
+function liveMesh(o,inside){const g=person(liveOpt(o.f,o.l)),lab=labelSprite((isChamp(o.n)?'👑🏏 ':'')+'@'+o.n,{w:2.6,fg:'#eafff0',border:'#5fd38a'});if(inside){scene.remove(g);scene.remove(lab);room.add(g);room.add(lab)}return[g,lab]}
 function liveDropRoom(o){if(o.rg){room.remove(o.rg);room.remove(o.rlab);o.rg=o.rlab=null}}
 function liveUpsert(a){if(!Array.isArray(a))return;const [id,n,f,x,z,y,l,r,m,st]=a;if(!n||n===MYID||n===myName())return;let o=LIVE.get(id);const key=f+'|'+l,mm=typeof m==='string'?m:'',ss=typeof st==='string'?st:'';
   if(!o){o={id,n,f,l,x,z,walk:0,ride:null,rk:'',m:mm,s:ss,rg:null,rlab:null};[o.g,o.lab]=liveMesh(o,false);o.key=key;LIVE.set(id,o);

@@ -9,7 +9,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#070b1e;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;color:#fff;touch-action:none}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #sw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
-.pan{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:18px;background:linear-gradient(180deg,rgba(6,10,34,.55),rgba(4,6,20,.92) 55%);z-index:20;text-align:center;overflow:auto}
+.pan{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:safe center;overflow-y:auto;padding:18px;background:linear-gradient(180deg,rgba(6,10,34,.55),rgba(4,6,20,.92) 55%);z-index:20;text-align:center;overflow:auto}
 .pan.on{display:flex}
 .pan h1{margin:0;font-size:30px;letter-spacing:.5px;text-shadow:0 3px 12px rgba(0,0,0,.6)}
 .pan h1 b{color:#ffd23f}
@@ -55,6 +55,22 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .stats div{background:rgba(255,255,255,.08);border-radius:10px;padding:8px 2px}
 .stats b{display:block;font-size:20px}
 .stats small{font-size:10.5px;opacity:.75}
+.card.live{border:1px solid rgba(255,82,82,.6);background:linear-gradient(135deg,rgba(255,60,60,.18),rgba(255,255,255,.06))}
+.btn.lv{background:linear-gradient(#ff6b6b,#e02828);color:#fff;box-shadow:0 3px 0 #8e1414}
+#lvChamp{font-size:12.5px;margin:4px 0 8px;color:#ffe082;line-height:1.4}
+#lvRule{display:block;font-size:10.5px;opacity:.7;margin-top:6px}
+#lvL{width:min(360px,92vw);max-height:42vh;overflow:auto;margin:8px auto}
+.lp{padding:8px 12px;margin:4px 0;border-radius:10px;background:rgba(255,255,255,.08);text-align:left;font-weight:800}
+.lp.me{background:rgba(255,210,63,.22)}
+#lvC{font-size:20px;font-weight:900;color:#ffd23f;margin:6px 0}
+#lvN{font-size:12px;opacity:.8;max-width:340px}
+#lvMsg{color:#ffb3b3;font-size:13px;min-height:18px;margin:6px 0}
+#lvBoard{position:fixed;right:6px;top:calc(104px + env(safe-area-inset-top));z-index:5;width:150px;display:none;pointer-events:none;font-size:11.5px}
+#lvBoard .lbh{background:#e02828;border-radius:8px 8px 0 0;padding:3px 7px;font-weight:900;font-size:11px}
+.lb{display:flex;align-items:center;gap:4px;padding:3px 6px;background:rgba(8,12,40,.78);border-bottom:1px solid rgba(255,255,255,.08);position:relative}
+.lb b{width:16px;color:#ffd23f}.lb span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb em{font-style:normal;font-weight:900}.lb small{opacity:.6;font-size:10px;width:22px;text-align:right}
+.lb.me{background:rgba(120,90,0,.85)}.lb.fl{background:rgba(40,120,60,.9)}.lb i{position:absolute;right:-18px;font-style:normal}
+.lvres{width:min(360px,92vw);margin:6px auto;font-size:14px}.lvres .lb{padding:7px 10px;border-radius:8px;margin:3px 0}
 </style>
 </head>
 <body>
@@ -76,12 +92,16 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   <h1>🏏 Mind Cases <b>Cricket</b></h1>
   <div class="sub" id="sSub"></div>
   <div id="coinT"></div>
+  <div class="card live"><h3 id="cT0"></h3><p id="cP0"></p><div id="lvChamp"></div><button class="btn lv" id="bLive"></button><small id="lvRule"></small></div>
   <div class="card"><h3 id="cT1"></h3><p id="cP1"></p><button class="btn" id="bChase"></button></div>
   <div class="card"><h3 id="cT2"></h3><p id="cP2"></p><button class="btn b2" id="bNets"></button></div>
   <div id="msg"></div>
   <button class="btn b3" id="bBack" style="width:min(360px,92vw)"></button>
   <div class="how" id="how"></div>
 </div>
+<div id="lobby" class="pan"><h1 id="lvT"></h1><div id="lvC"></div><div id="lvN"></div><div id="lvL"></div><div id="lvMsg"></div><button class="btn b3" id="lvBack" style="width:min(360px,92vw)"></button></div>
+<div id="lvWait" class="pan"><h1>⏳</h1><div class="sub" id="lvWT"></div></div>
+<div id="lvBoard"></div>
 <div id="end" class="pan">
   <h1 id="eT"></h1>
   <div class="sub" id="eP"></div>
@@ -332,20 +352,21 @@ const PH={idle:0,runup:1,flight:2,play:3,dead:4,replay:5};
 let ph=PH.idle,phT=0;
 const D={};   /* the current delivery */
 const G=9.81,ZC=1.62,SWT=.08,DRAG=.01;
-function newMatch(mode){M={mode,runs:0,wk:0,balls:0,maxB:mode==='chase'?12:9999,maxW:mode==='chase'?3:9999,target:mode==='chase'?14+6*CR.lv+Math.floor(Math.random()*4):0,fours:0,sixes:0,dots:0,over:[],best:0,streak:0,bonus:0,lv:CR.lv};
+function newMatch(mode,seed){const live=mode==='live';M={mode,rng:live?mulberry(seed):null,runs:0,wk:0,balls:0,maxB:mode==='chase'||live?12:9999,maxW:mode==='chase'||live?3:9999,target:mode==='chase'?14+6*CR.lv+Math.floor(Math.random()*4):0,fours:0,sixes:0,dots:0,over:[],best:0,streak:0,bonus:0,lv:live?5:CR.lv};
   $('hud').classList.add('on');$('x').style.display='block';hud();drawScreen();setTimeout(nextBall,900)}
-function hud(){$('bScore').textContent=`${M.runs}/${M.wk}`;$('bOv').textContent=M.mode==='chase'?`${ovs(M.balls)} / 2.0`:`${ovs(M.balls)} ov`;
-  if(M.mode==='chase'){const need=M.target-M.runs,left=M.maxB-M.balls;$('bNeed').style.display='flex';$('bNeed').textContent=need>0?T(`Need ${need} off ${left}`,`${left} गेंद में ${need} चाहिए`,`${left} चेंडूत ${need} हवेत`):T('WON! 🏆','जीत गए! 🏆','जिंकलो! 🏆')}else{$('bNeed').style.display='flex';$('bNeed').textContent=T('🏋️ Nets','🏋️ नेट्स','🏋️ नेट्स')}
+function hud(){$('bScore').textContent=`${M.runs}/${M.wk}`;$('bOv').textContent=M.mode==='chase'||M.mode==='live'?`${ovs(M.balls)} / 2.0`:`${ovs(M.balls)} ov`;
+  if(M.mode==='live'){$('bNeed').style.display='flex';paintBoard()}else if(M.mode==='chase'){const need=M.target-M.runs,left=M.maxB-M.balls;$('bNeed').style.display='flex';$('bNeed').textContent=need>0?T(`Need ${need} off ${left}`,`${left} गेंद में ${need} चाहिए`,`${left} चेंडूत ${need} हवेत`):T('WON! 🏆','जीत गए! 🏆','जिंकलो! 🏆')}else{$('bNeed').style.display='flex';$('bNeed').textContent=T('🏋️ Nets','🏋️ नेट्स','🏋️ नेट्स')}
   $('over').innerHTML=M.over.map(v=>`<i class="${v==='W'?'w':v===4?'f':v===6?'s':v>0?'r':''}">${v===0?'•':v}</i>`).join('')}
 
 /* bowlers: over 1 pace, over 2 spin (nets alternate every 3 balls) */
-function bowlerType(){const b=M.balls;return M.mode==='chase'?(b<6?'pace':'spin'):(Math.floor(b/3)%2?'spin':'pace')}
-function pickDelivery(){const lv=M.lv||1,bt=bowlerType(),r=Math.random();let ty,len,line,spd,swing=0,turn=0,e=.6;
+function bowlerType(){const b=M.balls;return M.mode==='chase'||M.mode==='live'?(b<6?'pace':'spin'):(Math.floor(b/3)%2?'spin':'pace')}
+const RND=()=>M&&M.rng?M.rng():Math.random();
+function pickDelivery(){const lv=M.lv||1,bt=bowlerType(),r=RND();let ty,len,line,spd,swing=0,turn=0,e=.6;
   const hard=Math.min(1,(lv-1)/8);
-  if(bt==='pace'){ty=r<.48?'good':r<.64?'yorker':r<.8?'bouncer':r<.92?'slower':'full';spd=(36+hard*5+Math.random()*3)*(ty==='slower'?.72:1);swing=(Math.random()-.5)*(1.6+hard*1.6);
-    len=ty==='good'?5.6+Math.random()*2.2:ty==='yorker'?1.05+Math.random()*.35:ty==='bouncer'?10.2+Math.random()*1.4:ty==='full'?3+Math.random()*1.3:4.6+Math.random()*2;e=ty==='bouncer'?.78:.62}
-  else{ty=r<.55?'spin':r<.75?'flight':r<.9?'arm':'quick';spd=(ty==='quick'?25:21)+Math.random()*2+hard*2;turn=ty==='arm'?0:(Math.random()<.65?1:-1)*(1.1+Math.random()*1.3+hard*.8);len=ty==='flight'?3+Math.random()*1.2:4+Math.random()*2;e=.5}
-  line=-.28+(Math.random()-.5)*.55;   /* about off stump; off side is -x */
+  if(bt==='pace'){ty=r<.48?'good':r<.64?'yorker':r<.8?'bouncer':r<.92?'slower':'full';spd=(36+hard*5+RND()*3)*(ty==='slower'?.72:1);swing=(RND()-.5)*(1.6+hard*1.6);
+    len=ty==='good'?5.6+RND()*2.2:ty==='yorker'?1.05+RND()*.35:ty==='bouncer'?10.2+RND()*1.4:ty==='full'?3+RND()*1.3:4.6+RND()*2;e=ty==='bouncer'?.78:.62}
+  else{ty=r<.55?'spin':r<.75?'flight':r<.9?'arm':'quick';spd=(ty==='quick'?25:21)+RND()*2+hard*2;turn=ty==='arm'?0:(RND()<.65?1:-1)*(1.1+RND()*1.3+hard*.8);len=ty==='flight'?3+RND()*1.2:4+RND()*2;e=.5}
+  line=-.28+(RND()-.5)*.55;   /* about off stump; off side is -x */
   return {ty,bt,len,line,spd,swing,turn,e}}
 
 /* precompute a ball path (fixed step) from state; stops at time limit, ground stop or out of park */
@@ -362,7 +383,7 @@ function simulate(p0,v0,opt){const pts=[],p=p0.clone(),v=v0.clone(),dt=1/240;let
 function at(path,t){const P=path.pts;if(!P.length)return null;if(t<=P[0][0])return P[0];if(t>=P[P.length-1][0])return P[P.length-1];let lo=0,hi=P.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(P[m][0]<t)lo=m;else hi=m}return P[hi]}
 
 /* ---------- the delivery ---------- */
-function nextBall(){if(!M)return;if(M.mode==='chase'&&(M.wk>=M.maxW||M.balls>=M.maxB||M.runs>=M.target))return endMatch();
+function nextBall(){if(!M)return;if(M.mode==='live'&&(M.wk>=M.maxW||M.balls>=M.maxB))return lvInningsDone();if(M.mode==='chase'&&(M.wk>=M.maxW||M.balls>=M.maxB||M.runs>=M.target))return endMatch();
   ph=PH.runup;phT=0;const d=pickDelivery();for(const k in D)delete D[k];Object.assign(D,d,{hit:null,swung:false,tDown:-1,res:null,rec:[],slow:0});
   resetStumps(SA);ball.visible=false;trail.visible=false;TRL.length=0;land.visible=false;mark.visible=false;
   bowler.g.position.set(-.7,0,d.bt==='pace'?31:25.5);bowler.g.rotation.y=Math.PI;D.runV=d.bt==='pace'?6.2:3.4;
@@ -442,7 +463,7 @@ function settle(){const d=D;let r=0,out=false,kind=d.res;
   else if(kind==='keeper'){out=true;big(T('CAUGHT BEHIND!','विकेटकीपर कैच!','यष्टीमागे झेल!'),'#ff5252');SND.groan();vo('ck4')}
   else{r=d.runs||0;if(kind==='six'){big('SIX!','#ff4fd8');SND.cheer(1.6);vo('ck1');M.sixes++}else if(kind==='four'){big('FOUR!','#59b0ff');SND.cheer(1.1);vo('ck2');M.fours++}else if(r>0){big(r===1?T('1 RUN','1 रन','1 धाव'):T(`${r} RUNS`,`${r} रन`,`${r} धावा`),'#7dff9b');if(r>=2)vo('ck5')}else{big(T('DOT','डॉट','डॉट'),'#cfd8ff')}
     if(kind==='drop')showTim(T('😱 Dropped!','😱 कैच छूटा!','😱 झेल सुटला!'),'')}
-  M.balls++;if(out){M.wk++;M.over.push('W');M.streak=0}else{M.runs+=r;M.over.push(r);if(r>=4){M.streak++;if(M.streak>=2){M.bonus+=10*M.streak;setTimeout(()=>showTim(T(`🔥 ON FIRE x${M.streak}`,`🔥 लगातार x${M.streak}`,`🔥 सलग x${M.streak}`),`+${10*M.streak} 🪙`),900)}}else M.streak=0;if(r===0)M.dots++}
+  M.balls++;lvBall(r,out);if(out){M.wk++;M.over.push('W');M.streak=0}else{M.runs+=r;M.over.push(r);if(r>=4){M.streak++;if(M.streak>=2){M.bonus+=10*M.streak;setTimeout(()=>showTim(T(`🔥 ON FIRE x${M.streak}`,`🔥 लगातार x${M.streak}`,`🔥 सलग x${M.streak}`),`+${10*M.streak} 🪙`),900)}}else M.streak=0;if(r===0)M.dots++}
   if(M.over.length>6)M.over=M.over.slice(-6);if(M.balls%6===0)setTimeout(()=>{if(M){M.over=[];hud()}},1500);
   hud();drawScreen(kind==='six'?'SIX!':kind==='four'?'FOUR!':out?'OUT!':null);setTimeout(()=>drawScreen(),2600);
   ph=PH.dead;phT=0;D.deadWait=kind==='six'&&D.rec.length?2.0:out?2.4:1.9}
@@ -525,7 +546,8 @@ $('skip').onclick=e=>{e.stopPropagation();endReplay()};
 function drawSwipe(dt){const c=swC,w=innerWidth,h=innerHeight;c.clearRect(0,0,w,h);if(swPts.length<2)return;c.lineCap='round';c.strokeStyle='rgba(255,210,63,.8)';c.lineWidth=7;c.beginPath();c.moveTo(swPts[0][0],swPts[0][1]);for(const p of swPts)c.lineTo(p[0],p[1]);c.stroke();if(!ptr){swPts.shift();if(swPts.length)swPts.shift()}}
 
 /* ---------- end of match ---------- */
-function endMatch(){const won=M.mode==='chase'&&M.runs>=M.target;const runC=Math.min(100,M.runs),win=won?50+5*M.lv:0,tot=runC+win+M.bonus;addCoins(tot);
+function resetEndBtn(){$('eA').onclick=()=>{$('end').classList.remove('on');startChase()};$('eS').style.display=''}
+function endMatch(){resetEndBtn();const won=M.mode==='chase'&&M.runs>=M.target;const runC=Math.min(100,M.runs),win=won?50+5*M.lv:0,tot=runC+win+M.bonus;addCoins(tot);
   if(won){CR.lv=Math.min(15,M.lv+1)}CR.best=Math.max(CR.best||0,M.runs);CR.sixes=(CR.sixes||0)+M.sixes;CR.games=(CR.games||0)+1;if(won)CR.wins=(CR.wins||0)+1;saveCR();
   if(won){vo('ck6');SND.cheer(2)}
   $('eT').textContent=won?T('🏆 YOU WON!','🏆 आप जीत गए!','🏆 तुम्ही जिंकलात!'):T('😔 So close!','😔 बस थोड़ा सा!','😔 थोडक्यात हुकलं!');
@@ -547,11 +569,108 @@ function openStart(){$('start').classList.add('on');$('coinT').textContent=`🪙
   $('bChase').textContent=T('▶ Play · 20 🪙','▶ खेलो · 20 🪙','▶ खेळा · 20 🪙');
   $('cT2').textContent=T('🏋️ Nets practice','🏋️ नेट्स प्रैक्टिस','🏋️ नेट्स सराव');$('cP2').textContent=T('Free. Endless balls to learn the timing. No coins.','मुफ़्त। टाइमिंग सीखने के लिए अनगिनत गेंदें।','मोफत. टायमिंग शिकण्यासाठी अमर्याद चेंडू.');$('bNets').textContent=T('▶ Practice free','▶ मुफ़्त प्रैक्टिस','▶ मोफत सराव');
   $('bBack').textContent=T('🏙️ Back to city','🏙️ शहर वापस','🏙️ शहरात परत');
+  $('cT0').textContent=T('🔴 LIVE match · up to 10 players','🔴 लाइव मैच · 10 खिलाड़ी तक','🔴 लाइव्ह मॅच · 10 खेळाडूंपर्यंत');$('cP0').textContent=T('Bat live against real players with their Instagram names. Same 12 balls for all, most runs wins. Winner gets 500 🪙, a trophy and a name on the village champions board.','असली खिलाड़ियों से लाइव खेलो, उनके Instagram नाम के साथ। सबको वही 12 गेंदें, सबसे ज़्यादा रन वाला जीतेगा। विजेता को 500 🪙, ट्रॉफी और गाँव के चैंपियन बोर्ड पर नाम।','खऱ्या खेळाडूंशी लाइव्ह खेळा, त्यांच्या Instagram नावासह. सर्वांना तेच 12 चेंडू, सर्वाधिक धावा जिंकतात. विजेत्याला 500 🪙, ट्रॉफी आणि गावाच्या चॅम्पियन बोर्डवर नाव.');
+  $('bLive').textContent=(CR.pass||0)>0?T('🎟️ Join live match (pass ready)','🎟️ लाइव मैच में जुड़ो (पास तैयार)','🎟️ लाइव्ह मॅचमध्ये सामील व्हा (पास तयार)'):T('🎟️ Join live match · ','🎟️ लाइव मैच में जुड़ो · ','🎟️ लाइव्ह मॅचमध्ये सामील व्हा · ')+passPrice;
+  $('lvRule').textContent=T('Match pass: ₹20 per live match. Prizes are game coins, trophies and badges only, never money.','मैच पास: हर लाइव मैच ₹20। इनाम सिर्फ़ गेम के सिक्के, ट्रॉफी और बैज, कभी पैसे नहीं।','मॅच पास: प्रत्येक लाइव्ह मॅच ₹20. बक्षीस फक्त गेमची नाणी, ट्रॉफी आणि बॅज, कधीही पैसे नाहीत.');$('lvBack').textContent=T('⬅ Leave','⬅ बाहर निकलो','⬅ बाहेर पडा');loadChamps();
   $('how').innerHTML=T('<b>How to bat:</b> watch the yellow ring where the ball will land. Swipe as the ball reaches you. The white dot on the bar must hit the green zone. Swipe ↑ straight, ↗ off side, ↖ leg side, ↘ cut, ↙ pull. A long swipe lifts it for a six (risky), a short swipe keeps it on the ground, a tap defends.','<b>कैसे खेलें:</b> पीला गोला दिखाता है गेंद कहाँ टप्पा खाएगी। गेंद पास आते ही स्वाइप करो। बार पर सफ़ेद बिंदु हरे हिस्से में होना चाहिए। ↑ सीधा, ↗ ऑफ साइड, ↖ लेग साइड, ↘ कट, ↙ पुल। लंबा स्वाइप = छक्का (कैच का ख़तरा), छोटा = ज़मीनी, टैप = डिफेंस।','<b>कसे खेळायचे:</b> पिवळे वर्तुळ दाखवते चेंडू कुठे टप्पा घेईल. चेंडू जवळ आला की स्वाइप करा. ↑ सरळ, ↗ ऑफ, ↖ लेग, ↘ कट, ↙ पुल. लांब स्वाइप = षटकार, छोटा = जमिनीवर, टॅप = डिफेन्स.')}
 $('bChase').onclick=()=>{audio();$('msg').textContent='';startChase()};
 $('bNets').onclick=()=>{audio();$('start').classList.remove('on');newMatch('nets')};
 $('bBack').onclick=goCity;
-$('x').onclick=e=>{e.stopPropagation();if(M&&M.mode==='chase'&&M.balls>0){endMatch()}else{M=null;ph=PH.idle;$('hud').classList.remove('on');$('x').style.display='none';openStart()}};
+$('bLive').onclick=joinLive;$('lvBack').onclick=leaveLobby;
+$('x').onclick=e=>{e.stopPropagation();if(M&&M.mode==='live'){try{LV.ws&&LV.ws.close()}catch(x){}LV.ws=null;LV.started=false;$('lvBoard').style.display='none';M=null;ph=PH.idle;$('hud').classList.remove('on');$('x').style.display='none';openStart();return}if(M&&M.mode==='chase'&&M.balls>0){endMatch()}else{M=null;ph=PH.idle;$('hud').classList.remove('on');$('x').style.display='none';openStart()}};
+
+
+/* ---------- 🔴 LIVE match: up to 10 real players, same 12 balls, most runs wins ----------
+   Needs the app (Detective ID) and a ₹20 match pass. Prizes are coins, trophies and badges only, never money. */
+const LOCAL=/^(localhost|127\.)/.test(location.hostname)&&location.port!=='';
+const QS=new URLSearchParams(location.search);
+const CK_WS=QS.get('local')?'ws://127.0.0.1:8787/cricket':'wss://mindcases-live.mindcases.workers.dev/cricket';
+const CK_HTTP=CK_WS.replace(/^ws/,'http');
+const CSAVE='mc_city_v1';let CC={};try{CC=JSON.parse(localStorage.getItem(CSAVE))||{}}catch(e){}
+const hashS=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+let MEU=null;try{MEU=JSON.parse(localStorage.getItem('mc_user')||'null')}catch(e){}
+const slugName=n=>String(n||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g,'').slice(0,12);
+const SIGNED=!!(MEU&&MEU.uid);
+const MYID=SIGNED?(slugName(MEU.name)||('d'+hashS('p:'+MEU.uid).toString(36).slice(0,7)))+'_'+(hashS(MEU.uid)%9000+1000):'guest';
+const MYSHOW=CC.igOk||MYID;
+const MYCC=(()=>{try{return localStorage.getItem('mc_cc')||''}catch(e){return''}})();
+const flag=cc=>cc&&/^[A-Z]{2}$/.test(cc)?String.fromCodePoint(...[...cc].map(c=>127397+c.charCodeAt(0))):'';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* match pass: Google Play consumable ₹20 (the website has no payment) */
+const IAPC=(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.NativePurchases)||null;
+const PASS_ID='match_pass';let passPrice='₹20';
+(async()=>{if(!IAPC)return;try{const {products}=await IAPC.getProducts({productIdentifiers:[PASS_ID],productType:'inapp'});if(products&&products[0])passPrice=products[0].priceString}catch(e){}})();
+async function buyPass(){if(LOCAL&&QS.get('free')){CR.pass=(CR.pass||0)+1;saveCR();return true}
+  if(!IAPC){$('msg').textContent=T('Live matches are in the Mind Cases app (needs your Detective ID). Practice is free here.','लाइव मैच Mind Cases ऐप में हैं (आपका Detective ID चाहिए)। यहाँ प्रैक्टिस मुफ़्त है।','लाइव्ह मॅच Mind Cases ॲपमध्ये आहेत (तुमचा Detective ID लागतो). इथे सराव मोफत आहे.');return false}
+  try{const tr=await IAPC.purchaseProduct({productIdentifier:PASS_ID,productType:'inapp',quantity:1,isConsumable:true});
+    if(tr&&tr.purchaseState&&tr.purchaseState!=='1'&&tr.purchaseState!=='PURCHASED'){$('msg').textContent=T('Payment did not complete. No money was taken.','पेमेंट पूरा नहीं हुआ। कोई पैसा नहीं कटा।','पेमेंट पूर्ण झालं नाही. पैसे कापले नाहीत.');return false}
+    CR.pass=(CR.pass||0)+1;saveCR();return true}
+  catch(e){if(e&&e.code==='USER_CANCELED')return false;$('msg').textContent=/not.*found|unavailable|product/i.test(String(e&&e.message))?T('Match pass is not ready in the Play Store yet.','मैच पास अभी Play Store में तैयार नहीं है।','मॅच पास अजून Play Store मध्ये तयार नाही.'):T('Payment did not complete. No money was taken.','पेमेंट पूरा नहीं हुआ। कोई पैसा नहीं कटा।','पेमेंट पूर्ण झालं नाही. पैसे कापले नाहीत.');return false}}
+
+const LV={ws:null,id:null,in:false,st:null,skew:0,P:new Map(),bots:[],passUsed:false,res:null,myDone:false,started:false};
+const BOTN=['Raju','Pinky','Golu','Chintu','Bablu','Munni','Pappu','Sonu'];
+function lvNow(){return Date.now()+(LV.skew||0)}
+function lvConnect(){if(LV.ws)return;const uid=SIGNED?MEU.uid:'';
+  const url=CK_WS+'?n='+encodeURIComponent(MYID)+'&uid='+encodeURIComponent(uid)+'&show='+encodeURIComponent(MYSHOW)+'&cc='+encodeURIComponent(MYCC)+'&pass='+((CR.pass||0)>0?1:0);
+  let ws;try{ws=new WebSocket(url)}catch(e){$('msg').textContent=T('Could not reach the match server.','मैच सर्वर से जुड़ नहीं पाए।','मॅच सर्व्हरशी जोडता आलं नाही.');return}LV.ws=ws;
+  ws.onerror=()=>{$('lvMsg').textContent=T('Could not reach the match server.','मैच सर्वर से जुड़ नहीं पाए।','मॅच सर्व्हरशी जोडता आलं नाही.')};
+  ws.onclose=()=>{LV.ws=null;if(!LV.started){LV.in=false;paintLobby()}};
+  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
+    if(m.t==='hi'){LV.id=m.id;LV.in=m.in;if(!m.in){const why={name:T('Live matches need the app with your Detective ID.','लाइव मैच के लिए ऐप और Detective ID चाहिए।','लाइव्ह मॅचसाठी ॲप आणि Detective ID लागतो.'),pass:T('Buy a match pass first.','पहले मैच पास लो।','आधी मॅच पास घ्या.'),dup:T('You are already in this match on another screen.','आप दूसरी स्क्रीन पर पहले से मैच में हो।','तुम्ही दुसऱ्या स्क्रीनवर आधीच मॅचमध्ये आहात.'),full:T('This match is full (10 players). Wait for the next one.','मैच भर गया (10 खिलाड़ी)। अगले का इंतज़ार करो।','मॅच भरली (10 खेळाडू). पुढच्या मॅचची वाट पाहा.'),busy:T('A match is running. The next one opens soon…','अभी एक मैच चल रहा है। अगला जल्दी खुलेगा…','आत्ता मॅच चालू आहे. पुढची लवकरच…')}[m.why]||'';$('lvMsg').textContent=why;setTimeout(()=>{try{ws.close()}catch(x){}},500)}paintLobby()}
+    else if(m.t==='st'){LV.st=m;LV.skew=m.now-Date.now();for(const p of m.p){const o=LV.P.get(p[0])||{};Object.assign(o,{id:p[0],n:p[1],r:p[2],w:p[3],b:p[4],cc:p[5]});LV.P.set(p[0],o)}for(const id of [...LV.P.keys()])if(!m.p.some(p=>p[0]===id)&&!LV.started)LV.P.delete(id);
+      if(m.ph==='run'&&LV.in&&!LV.started&&m.p.some(p=>p[0]===LV.id))lvStart(m);else if(!LV.started)paintLobby()}
+    else if(m.t==='sc'){const o=LV.P.get(m.id);if(o){o.r=m.r;o.w=m.w;o.b=m.b;o.last=m.l;o.flash=2}paintBoard()}
+    else if(m.t==='e'){const o=LV.P.get(m.id);if(o){o.emo=m.e;o.emoT=3}paintBoard()}
+    else if(m.t==='res'){LV.res=m.r;if(LV.myDone)lvResults()}}}
+function paintLobby(){if(!$('lobby').classList.contains('on'))return;const st=LV.st;const L=[...LV.P.values()];
+  $('lvT').textContent=T('🔴 LIVE village match','🔴 लाइव गाँव मैच','🔴 लाइव्ह गाव मॅच');
+  let s='';if(st&&st.ph==='lobby'){const sec=Math.max(0,Math.ceil((st.lob-lvNow())/1000));s=L.length<2?T(`Waiting for rivals… ${sec}s`,`विरोधियों का इंतज़ार… ${sec} सेकंड`,`प्रतिस्पर्ध्यांची वाट… ${sec} से`):T(`Match starts in ${sec}s`,`मैच ${sec} सेकंड में शुरू`,`मॅच ${sec} सेकंदात सुरू`)}
+  else if(st&&st.ph==='run'&&!LV.in)s=T('A match is running. The next one opens soon…','अभी एक मैच चल रहा है। अगला जल्दी खुलेगा…','आत्ता मॅच चालू आहे. पुढची लवकरच…');
+  $('lvC').textContent=s;
+  $('lvL').innerHTML=L.map(p=>`<div class="lp${p.id===LV.id?' me':''}">${flag(p.cc)} @${esc(p.n)}${p.id===LV.id?' <small>('+T('you','आप','तुम्ही')+')</small>':''}</div>`).join('')||`<div class="lp">${T('Nobody yet: be the first!','अभी कोई नहीं: पहले आप!','अजून कोणी नाही: पहिले तुम्ही!')}</div>`;
+  $('lvN').textContent=T(`${L.length}/10 players · everyone bats the same 12 balls · 3 wickets · most runs wins`,`${L.length}/10 खिलाड़ी · सबको वही 12 गेंदें · 3 विकेट · सबसे ज़्यादा रन वाला जीतेगा`,`${L.length}/10 खेळाडू · सर्वांना तेच 12 चेंडू · 3 बळी · सर्वाधिक धावा जिंकतात`)}
+setInterval(()=>{if($('lobby').classList.contains('on'))paintLobby();for(const o of LV.P.values()){if(o.flash>0)o.flash-=.5;if(o.emoT>0)o.emoT-=.5}if(LV.started)lvBots()},500);
+function openLobby(){$('start').classList.remove('on');$('lobby').classList.add('on');$('lvMsg').textContent='';LV.P.clear();LV.res=null;LV.started=false;LV.myDone=false;LV.passUsed=false;paintLobby();lvConnect()}
+function leaveLobby(){try{LV.ws&&LV.ws.close()}catch(e){}LV.ws=null;LV.in=false;$('lobby').classList.remove('on');openStart()}
+function lvStart(st){LV.started=true;$('lobby').classList.remove('on');
+  if(!LV.passUsed){CR.pass=Math.max(0,(CR.pass||0)-1);LV.passUsed=true;saveCR()}
+  const real=[...LV.P.values()];const R=mulberry(st.seed^0x5bd1e995);LV.bots=[];
+  for(let i=real.length;i<4;i++){const n=BOTN[(st.seed+i*7)%BOTN.length];const rr=mulberry(st.seed+i*101);const balls=[];let w=0;for(let b=0;b<12&&w<3;b++){const x=rr();const v=x<.1?'W':x<.43?0:x<.68?1:x<.78?2:x<.8?3:x<.93?4:6;if(v==='W')w++;balls.push(v)}
+    LV.bots.push({id:'bot'+i,n:'🤖 '+n,bot:true,r:0,w:0,b:0,seq:balls,cc:''})}
+  for(const b of LV.bots)LV.P.set(b.id,b);
+  LV.at=st.at;$('lvBoard').style.display='block';paintBoard();
+  const wait=Math.max(0,st.at-lvNow());big(T('🔴 LIVE!','🔴 लाइव!','🔴 लाइव्ह!'),'#ff5252');
+  setTimeout(()=>{newMatch('live',st.seed)},Math.min(5000,wait))}
+function lvBots(){const t=lvNow()-(LV.at||0);let ch=false;for(const b of LV.bots){const due=Math.min(b.seq.length,Math.floor(t/10500));while(b.b<due){const v=b.seq[b.b];b.b++;if(v==='W')b.w++;else b.r+=v;b.last=v;b.flash=2;ch=true}}if(ch)paintBoard()}
+function lvRank(){return [...LV.P.values()].sort((a,b)=>b.r-a.r||a.w-b.w)}
+function paintBoard(){const el=$('lvBoard');if(!LV.started){el.style.display='none';return}const L=lvRank();
+  el.innerHTML='<div class="lbh">🔴 LIVE · '+T('12 balls','12 गेंद','12 चेंडू')+'</div>'+L.map((p,i)=>`<div class="lb${p.id===LV.id?' me':''}${p.flash>0?' fl':''}"><b>${i+1}</b><span>${flag(p.cc)} ${p.bot?esc(p.n):'@'+esc(p.n)}</span><em>${p.r}/${p.w}</em><small>${p.b}b</small>${p.emoT>0?'<i>'+esc(p.emo)+'</i>':''}</div>`).join('');
+  if(M&&M.mode==='live'){const me=L.findIndex(p=>p.id===LV.id);$('bNeed').textContent=`#${me+1} / ${L.length}`}}
+function lvBall(r,out){if(!M||M.mode!=='live')return;const i=M.balls-1;const me=LV.P.get(LV.id);if(me){me.r=M.runs;me.w=M.wk;me.b=M.balls;me.last=out?'W':r;me.flash=2}
+  try{LV.ws&&LV.ws.readyState===1&&LV.ws.send(JSON.stringify({t:'b',i,r:out?0:r,o:out?1:0}))}catch(e){}paintBoard()}
+function lvInningsDone(){LV.myDone=true;ph=PH.idle;$('hud').classList.remove('on');$('x').style.display='none';
+  if(LV.res)return lvResults();$('lvWait').classList.add('on');$('lvWT').textContent=T(`You scored ${M.runs}/${M.wk}. Waiting for the others to finish…`,`आपने ${M.runs}/${M.wk} बनाए। बाकी खिलाड़ियों का इंतज़ार…`,`तुम्ही ${M.runs}/${M.wk} केल्या. इतरांची वाट…`);
+  const t0=Date.now();const iv=setInterval(()=>{const live=[...LV.P.values()].filter(p=>!p.bot);const botsDone=LV.bots.every(b=>b.b>=b.seq.length);
+    if(LV.res||(!LV.ws&&botsDone)||Date.now()-t0>200000){clearInterval(iv);lvResults()}},700)}
+function lvResults(){$('lvWait').classList.remove('on');if(!LV.myDone)return;
+  if(LV.res){for(const r of LV.res){const o=LV.P.get(r[4]);if(o){o.r=r[1];o.w=r[2];o.b=r[3]}}}
+  for(const b of LV.bots){while(b.b<b.seq.length){const v=b.seq[b.b];b.b++;if(v==='W')b.w++;else b.r+=v}}
+  const L=lvRank();const pos=L.findIndex(p=>p.id===LV.id);const prize=[500,200,100][pos]||30;
+  if(!LV.paid){LV.paid=true;addCoins(prize);CR.live=(CR.live||0)+1;if(pos===0){CR.trophy=(CR.trophy||0)+1;CR.lwin=(CR.lwin||0)+1}CR.best=Math.max(CR.best||0,M?M.runs:0);saveCR()}
+  $('eT').textContent=pos===0?T('🏆 VILLAGE CHAMPION!','🏆 गाँव के चैंपियन!','🏆 गावाचे चॅम्पियन!'):T(`#${pos+1} of ${L.length}`,`${L.length} में #${pos+1}`,`${L.length} पैकी #${pos+1}`);
+  $('eP').textContent=pos===0?T('Your name goes on the champions board at the village ground!','आपका नाम गाँव के मैदान के चैंपियन बोर्ड पर लगेगा!','तुमचं नाव गावाच्या मैदानावरील चॅम्पियन बोर्डवर लागेल!'):T('Same 12 balls for everyone. Try again for the top spot!','सबको वही 12 गेंदें। टॉप के लिए फिर कोशिश करो!','सर्वांना तेच 12 चेंडू. पहिल्या क्रमांकासाठी पुन्हा प्रयत्न करा!');
+  $('eS').innerHTML='<div class="lvres">'+L.map((p,i)=>`<div class="lb${p.id===LV.id?' me':''}"><b>${['🥇','🥈','🥉'][i]||i+1}</b><span>${flag(p.cc)} ${p.bot?esc(p.n):'@'+esc(p.n)}</span><em>${p.r}/${p.w}</em><small>${p.b}b</small></div>`).join('')+'</div>';
+  $('eS').style.display='block';$('eC').textContent=`+${prize} 🪙`+(pos===0?'  ·  🏆 +1':'');
+  $('eA').textContent=T('🔴 Next live match','🔴 अगला लाइव मैच','🔴 पुढची लाइव्ह मॅच');$('eB').textContent=T('🏙️ Back to city','🏙️ शहर वापस','🏙️ शहरात परत');
+  $('eA').onclick=()=>{$('end').classList.remove('on');$('eS').style.display='';$('eA').onclick=null;resetEndBtn();joinLive()};
+  $('end').classList.add('on');$('lvBoard').style.display='none';try{LV.ws&&LV.ws.close()}catch(e){}LV.ws=null;LV.started=false;LV.paid=false;M=null;
+  if(pos===0){vo('ck6');SND.cheer(2)}}
+async function joinLive(){audio();$('msg').textContent='';if(!SIGNED&&!(LOCAL&&QS.get('free'))){$('msg').textContent=T('Live matches are in the Mind Cases app (needs your Detective ID). Practice is free here.','लाइव मैच Mind Cases ऐप में हैं (आपका Detective ID चाहिए)। यहाँ प्रैक्टिस मुफ़्त है।','लाइव्ह मॅच Mind Cases ॲपमध्ये आहेत (तुमचा Detective ID लागतो). इथे सराव मोफत आहे.');return}
+  if(!((CR.pass||0)>0)){const ok=await buyPass();if(!ok)return}openLobby()}
+async function loadChamps(){try{const j=await (await fetch(CK_HTTP+'/top',{cache:'no-store'})).json();const t=j.today&&j.today[0],y=j.yesterday&&j.yesterday[0];
+  $('lvChamp').innerHTML=(t?`👑 ${T('Today','आज','आज')}: <b>@${esc(t[0])}</b> ${t[1]}/${t[2]}`:'')+(t&&y?'<br>':'')+(y?`🏆 ${T('Yesterday','कल','काल')}: <b>@${esc(y[0])}</b> ${y[1]}/${y[2]}`:'')}catch(e){}}
 
 /* go */
 PEOPLE.loadPeople();drawScreen();openStart();$('load').style.display='none';requestAnimationFrame(frame);
