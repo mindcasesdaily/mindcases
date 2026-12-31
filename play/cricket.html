@@ -612,7 +612,7 @@ async function buyPass(){if(LOCAL&&QS.get('free')){CR.pass=(CR.pass||0)+1;saveCR
 const LV={ws:null,id:null,in:false,st:null,skew:0,P:new Map(),bots:[],passUsed:false,res:null,myDone:false,started:false};
 const BOTN=['Raju','Pinky','Golu','Chintu','Bablu','Munni','Pappu','Sonu'];
 function lvNow(){return Date.now()+(LV.skew||0)}
-function lvConnect(){if(LV.ws)return;const uid=SIGNED?MEU.uid:'';
+function lvConnect(){if(LV.ws)return;if(!IAPC&&!(LOCAL&&QS.get('free')))return;const uid=SIGNED?MEU.uid:'';
   const url=CK_WS+'?n='+encodeURIComponent(MYID)+'&uid='+encodeURIComponent(uid)+'&show='+encodeURIComponent(MYSHOW)+'&cc='+encodeURIComponent(MYCC)+'&pass='+((CR.pass||0)>0?1:0);
   let ws;try{ws=new WebSocket(url)}catch(e){$('msg').textContent=T('Could not reach the match server.','मैच सर्वर से जुड़ नहीं पाए।','मॅच सर्व्हरशी जोडता आलं नाही.');return}LV.ws=ws;
   ws.onerror=()=>{$('lvMsg').textContent=T('Could not reach the match server.','मैच सर्वर से जुड़ नहीं पाए।','मॅच सर्व्हरशी जोडता आलं नाही.')};
@@ -667,7 +667,7 @@ function lvResults(){$('lvWait').classList.remove('on');if(!LV.myDone)return;
   $('eA').onclick=()=>{$('end').classList.remove('on');$('eS').style.display='';$('eA').onclick=null;resetEndBtn();joinLive()};
   $('end').classList.add('on');$('lvBoard').style.display='none';try{LV.ws&&LV.ws.close()}catch(e){}LV.ws=null;LV.started=false;LV.paid=false;M=null;
   if(pos===0){vo('ck6');SND.cheer(2)}}
-async function joinLive(){audio();$('msg').textContent='';if(!SIGNED&&!(LOCAL&&QS.get('free'))){$('msg').textContent=T('Live matches are in the Mind Cases app (needs your Detective ID). Practice is free here.','लाइव मैच Mind Cases ऐप में हैं (आपका Detective ID चाहिए)। यहाँ प्रैक्टिस मुफ़्त है।','लाइव्ह मॅच Mind Cases ॲपमध्ये आहेत (तुमचा Detective ID लागतो). इथे सराव मोफत आहे.');return}
+async function joinLive(){audio();$('msg').textContent='';if(!IAPC&&!(LOCAL&&QS.get('free'))||!SIGNED&&!(LOCAL&&QS.get('free'))){$('msg').textContent=T('Live matches are in the Mind Cases app (needs your Detective ID). Practice is free here.','लाइव मैच Mind Cases ऐप में हैं (आपका Detective ID चाहिए)। यहाँ प्रैक्टिस मुफ़्त है।','लाइव्ह मॅच Mind Cases ॲपमध्ये आहेत (तुमचा Detective ID लागतो). इथे सराव मोफत आहे.');return}
   if(!((CR.pass||0)>0)){const ok=await buyPass();if(!ok)return}openLobby()}
 async function loadChamps(){try{const j=await (await fetch(CK_HTTP+'/top',{cache:'no-store'})).json();const t=j.today&&j.today[0],y=j.yesterday&&j.yesterday[0];
   $('lvChamp').innerHTML=(t?`👑 ${T('Today','आज','आज')}: <b>@${esc(t[0])}</b> ${t[1]}/${t[2]}`:'')+(t&&y?'<br>':'')+(y?`🏆 ${T('Yesterday','कल','काल')}: <b>@${esc(y[0])}</b> ${y[1]}/${y[2]}`:'')}catch(e){}}
