@@ -2947,7 +2947,7 @@ function paintChamps(){if(!CG.sb)return;const T0=CKCH.t,Y0=CKCH.y[0];const hi=L=
   const old=CG.sb.material.map;CG.sb.material.map=CG.sbTex=signTex(rows,512,256,'#1c3d1f','#ffffff');CG.sb.material.needsUpdate=true;if(old)old.dispose();
   if(CG.chTex){const c=T0[0]||Y0;const nt=signTex([{t:hi?'🏏 गाँव चैंपियन':'🏏 GAON CHAMPION',s:.15,y:.2,c:'#ffd23f'},{t:c?'👑 @'+c[0]:'—',s:.2,y:.54},{t:c?(c[1]+' '+(hi?'रन':'runs')+(T0[0]?(hi?' · आज':' · today'):(hi?' · कल':' · yesterday'))):(hi?'लाइव मैच · 12 गेंद':'Live match · 12 balls'),s:.1,y:.84,c:'#cfe8c8'}],768,352,'#1c3d1f','#ffffff','#c9a23a');
     scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.map===CG.chTex){o.material.map=nt;o.material.needsUpdate=true}});CG.chTex.dispose();CG.chTex=nt}}
-async function loadChamps(){try{const j=await (await fetch('https://mindcases-live.mindcases.workers.dev/cricket/top',{cache:'no-store'})).json();CKCH={t:j.today||[],y:j.yesterday||[]};paintChamps()}catch(e){}}
+async function loadChamps(){try{const j=await (await fetch('https://mindcases-cricket.mindcases-cricket.workers.dev/cricket/top',{cache:'no-store'})).json();CKCH={t:j.today||[],y:j.yesterday||[]};paintChamps()}catch(e){}}
 setTimeout(loadChamps,2500);setInterval(loadChamps,600000);
 function liveMesh(o,inside){const g=person(liveOpt(o.f,o.l)),lab=labelSprite((isChamp(o.n)?'👑🏏 ':'')+'@'+o.n,{w:2.6,fg:'#eafff0',border:'#5fd38a'});if(inside){scene.remove(g);scene.remove(lab);room.add(g);room.add(lab)}return[g,lab]}
 function liveDropRoom(o){if(o.rg){room.remove(o.rg);room.remove(o.rlab);o.rg=o.rlab=null}}

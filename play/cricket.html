@@ -584,7 +584,7 @@ $('x').onclick=e=>{e.stopPropagation();if(M&&M.mode==='live'){try{LV.ws&&LV.ws.c
    Needs the app (Detective ID) and a ₹20 match pass. Prizes are coins, trophies and badges only, never money. */
 const LOCAL=/^(localhost|127\.)/.test(location.hostname)&&location.port!=='';
 const QS=new URLSearchParams(location.search);
-const CK_WS=QS.get('local')?'ws://127.0.0.1:8787/cricket':'wss://mindcases-live.mindcases.workers.dev/cricket';
+const CK_WS=QS.get('local')?'ws://127.0.0.1:8787/cricket':'wss://mindcases-cricket.mindcases-cricket.workers.dev/cricket';
 const CK_HTTP=CK_WS.replace(/^ws/,'http');
 const CSAVE='mc_city_v1';let CC={};try{CC=JSON.parse(localStorage.getItem(CSAVE))||{}}catch(e){}
 const hashS=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
