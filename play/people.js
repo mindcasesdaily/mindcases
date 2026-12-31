@@ -153,6 +153,7 @@ function build(o){const fem=!!o.female,T=fem?TPL.f:TPL.m;const model=skClone(T.r
   let len=null,ov=(ty===1||ty===5)?.07:0;if(ty===1)len=fem?[[.15,1.0],[.19,.82],[.22,.6]]:[[.165,.98],[.2,.8],[.215,.62]];
   else if(ty===5)len=fem?[[.15,1.0],[.2,.78],[.24,.52]]:[[.165,.98],[.205,.75],[.23,.5]];
   else if(ty===4){len=[[.15,1.0],[.21,.7],[.27,.3],[.29,.08]];ov=.12}
+  else if(ty===0&&v.long)len=fem?[[.15,1.0],[.2,.72],[.24,.42]]:[[.165,.98],[.215,.7],[.25,.4]];
   if(ty===0||len){const col=new THREE.Color(ty===4?pantsC:coatC);for(const h of [1,-1]){const t=coatTail(col,fem,h,len,ov);const bn=bones[(T.side.thigh_l>0)===(h>0)?"thigh_l":"thigh_r"];if(bn)toBone(model,bn,t);else model.add(t)}}
   const wrap=new THREE.Group();wrap.add(model);const w=v.w||1,hh=v.h||1;wrap.scale.set(SC*w,SC*hh,SC*w);
   const pick=(base,s)=>{const k1=base+'_l',k2=base+'_r';return (T.side[k1]<0)===(s<0)?k1:k2};

@@ -340,6 +340,13 @@ const ball=new THREE.Mesh(new THREE.SphereGeometry(BR0,18,12),LM({map:ballTex,ro
 
 const bGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,opacity:.55}));bGlow.scale.set(.6,.6,1);ball.add(bGlow);
 const TRN=22,trailP=new Float32Array(TRN*3),trail=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.55}));trail.geometry.setAttribute('position',new THREE.BufferAttribute(trailP,3));trail.frustumCulled=false;scene.add(trail);
+const IMPN=28,impG=new THREE.BufferGeometry(),impP=new Float32Array(IMPN*3);impG.setAttribute('position',new THREE.BufferAttribute(impP,3));const impM=new THREE.PointsMaterial({color:0xfff2b0,size:.08,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending});const impPts=new THREE.Points(impG,impM);impPts.frustumCulled=false;scene.add(impPts);
+const impRing=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffffff,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,depthTest:false,opacity:0}));impRing.renderOrder=5;scene.add(impRing);
+const IMP={t:9,v:[],o:new THREE.Vector3(),q:0};
+function impactFX(p,q,edge){IMP.t=0;IMP.o.copy(p);IMP.q=q;IMP.v=[];for(let i=0;i<IMPN;i++){const a=Math.random()*6.28,b=(Math.random()-.25)*1.3,sp=(1.4+Math.random()*3.4)*(.5+q);IMP.v.push([Math.cos(a)*Math.cos(b)*sp,Math.sin(b)*sp+1,Math.sin(a)*Math.cos(b)*sp])}
+  impM.color.set(edge?0xcdb98a:q>=.95?0xffd84a:0xfff2d0);impRing.position.copy(p);D.hitStop=edge?.03:.05+q*.06;camShake=.1+q*.2}
+function impTick(dt){if(IMP.t>.55){impM.opacity=0;impRing.material.opacity=0;return}IMP.t+=dt;const t=IMP.t;for(let i=0;i<IMPN;i++){const v=IMP.v[i];impP[i*3]=IMP.o.x+v[0]*t;impP[i*3+1]=IMP.o.y+v[1]*t-4.9*t*t;impP[i*3+2]=IMP.o.z+v[2]*t}impG.attributes.position.needsUpdate=true;
+  impM.opacity=Math.max(0,1-t/.55);const sc=.2+t*3*(.6+IMP.q);impRing.scale.set(sc,sc,1);impRing.material.opacity=Math.max(0,.95-t*3.2)}
 const TRL=[];function trailPush(p){TRL.unshift(p.clone());if(TRL.length>TRN)TRL.pop();for(let i=0;i<TRN;i++){const q=TRL[Math.min(i,TRL.length-1)]||p;trailP[i*3]=q.x;trailP[i*3+1]=q.y;trailP[i*3+2]=q.z}trail.geometry.attributes.position.needsUpdate=true}
 const mark=new THREE.Group();{const r=new THREE.Mesh(new THREE.RingGeometry(.2,.27,32),new THREE.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:.95,depthWrite:false}));r.rotation.x=-Math.PI/2;mark.add(r);const d=new THREE.Mesh(new THREE.CircleGeometry(.07,20),r.material);d.rotation.x=-Math.PI/2;mark.add(d);mark.position.y=.02}scene.add(mark);mark.visible=false;
 const land=new THREE.Mesh(new THREE.RingGeometry(.9,1.25,32),new THREE.MeshBasicMaterial({color:0x7cf7ff,transparent:true,opacity:.8,depthWrite:false}));land.rotation.x=-Math.PI/2;land.position.y=.03;scene.add(land);land.visible=false;
@@ -467,6 +474,7 @@ function contact(){const d=D;const sv=curSwipe();const len=Math.hypot(sv.dx,sv.d
   else if(loft){v=16+q*26;th=.44+(1-q)*.6}else{v=14+q*22;th=.05+Math.random()*.05+(q<.6?.12:0)}
   if(!edge)SND.bat(q);d.q=q;d.loft=loft;d.edge=edge;d.th=th;
   const p0=new THREE.Vector3(bs[1],Math.max(.25,bs[2]),bs[3]);const vel=new THREE.Vector3(-Math.sin(dir)*Math.cos(th)*v,Math.sin(th)*v,Math.cos(dir)*Math.cos(th)*v);
+  try{impactFX(p0,q,edge)}catch(e){}
   d.hit=simulate(p0,vel,{drag:DRAG,bound:true,tmax:10});d.hitT=0;d.shotName=shotName(dir,loft,kind,edge);
   showTim(tm,d.shotName);if(loft&&q>=.95){d.slow=1.1}
   planField();return true}
@@ -512,15 +520,15 @@ function applySnap(fr){ball.position.set(fr.b[0],fr.b[1],fr.b[2]);ball.visible=!
 function setBatU(u){bat.batU=u;PEOPLE.batU(bat.g,u)}
 
 /* ---------- camera ---------- */
-let camMode='bat';const camP=new THREE.Vector3(.2,2.1,-3.7),camL=new THREE.Vector3(0,1,13),_cl=new THREE.Vector3(),_cp=new THREE.Vector3();
+let camMode='bat',camShake=0;const _bc=new THREE.Vector3(0,99,0),camReady=()=>camMode==='bat'&&camP.distanceTo(_bc)<.7;const camP=new THREE.Vector3(.2,2.1,-3.7),camL=new THREE.Vector3(0,1,13),_cl=new THREE.Vector3(),_cp=new THREE.Vector3();
 function camUpdate(dt){let p,l;
-  if(camMode==='bat'){const a=innerWidth/innerHeight;p=new THREE.Vector3(a<.8?-1.05:-.9,a<.8?2.85:2.5,a<.8?-5.6:-5.0);l=new THREE.Vector3(-.35,a<.8?1.05:.95,14)}
+  if(camMode==='bat'){const a=innerWidth/innerHeight;p=new THREE.Vector3(a<.8?-1.05:-.9,a<.8?2.85:2.5,a<.8?-5.6:-5.0);l=new THREE.Vector3(-.35,a<.8?1.05:.95,14);_bc.copy(p)}
   else if(camMode==='follow'){const b=ball.position;const dz=b.z-1,dx=b.x;const far=Math.hypot(dx,dz);p=new THREE.Vector3(dx*.35,4+Math.min(20,far*.28)+b.y*.2,Math.min(-4,-6-far*.08)+dz*.25);l=b.clone()}
   else if(camMode==='replay'){const k=RP&&RP.hitI&&RP.i>RP.hitI?Math.min(1,(RP.i-RP.hitI)/90):0;p=new THREE.Vector3(7.2-k*2.5,1.8+k*7,2.2-k*5);l=k>0?new THREE.Vector3().lerpVectors(new THREE.Vector3(.2,1,1.5),ball.position,Math.min(1,k*2.5)):new THREE.Vector3(.1,1,2.2)}
   else if(camMode==='field'){const a=innerWidth/innerHeight;p=new THREE.Vector3(0,a<.8?58:44,a<.8?-26:-20);l=new THREE.Vector3(0,0,CEN.z+(a<.8?6:4))}
   else{p=new THREE.Vector3(0,9,-12);l=new THREE.Vector3(0,0,14)}
   if(camMode==='field'){fieldHold-=dt;if(fieldHold<=0&&ph!==PH.idle){camMode='bat';fieldHold=0}}
-  const k=camMode==='field'?Math.min(1,dt*2.4):camMode==='bat'?Math.min(1,dt*5):camMode==='replay'?Math.min(1,dt*6):Math.min(1,dt*3.2);camP.lerp(p,k);camL.lerp(l,camMode==='follow'?Math.min(1,dt*7):k);cam.position.copy(camP);cam.lookAt(camL)}
+  const k=camMode==='field'?Math.min(1,dt*2.4):camMode==='bat'?Math.min(1,dt*5):camMode==='replay'?Math.min(1,dt*6):Math.min(1,dt*3.2);camP.lerp(p,k);camL.lerp(l,camMode==='follow'?Math.min(1,dt*7):k);cam.position.copy(camP);cam.lookAt(camL);if(camShake>0){camShake=Math.max(0,camShake-dt);const a=camShake*.35;cam.position.x+=(Math.random()-.5)*a;cam.position.y+=(Math.random()-.5)*a}}
 
 /* field radar: every fielder, the keeper, bowler, batsman and the ball, seen from above (batsman at the bottom) */
 const RDR=$('radar'),rx=RDR.getContext('2d');let fieldHold=0;
@@ -544,6 +552,7 @@ function face(a,x,z,dt){const p=a.g.position;const want=Math.atan2(x-p.x,z-p.z);
 let last=performance.now(),ledO=0;
 function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;
   if(D.slow>0&&ph===PH.play){D.slow-=dt;dt*=.35}
+  impTick(dt);if(D.hitStop>0){D.hitStop-=dt;dt*=.06}
   ledO+=dt;ANIMALS.forEach((g,i)=>{g.rotation.y+=Math.sin(ledO*.3+i*2)*.0015});
   if(bigT>0){bigT-=dt;if(bigT<=0)$('big').classList.remove('on')}
   for(const a of ACT)dress(a);
@@ -552,7 +561,7 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
 function step(dt){phT+=dt;const d=D;
   for(const f of FLD){if(ph===PH.play&&d.field&&d.field.f===f)continue;if(ph===PH.play){/* nearby fielders jog towards the ball */const b=ball.position;const dd=Math.hypot(b.x-f.g.position.x,b.z-f.g.position.z);if(dd<24&&ball.visible)moveTo(f,b.x,b.z,3.2,dt);else{face(f,b.x,b.z,dt);idleAnim(f,dt)}}else if(ph===PH.runup||ph===PH.flight){/* walk in with the bowler */const hx=f.home.x,hz=f.home.z,dx=hx-1*(hx-0)*0,ux=-hx,uz=1-hz,ul=Math.hypot(ux,uz)||1;const k=Math.min(1.4,phT*.9)*(ph===PH.flight?1:1);if(ph===PH.runup)moveTo(f,hx+ux/ul*k,hz+uz/ul*k,1.2,dt);else{face(f,0,1,dt);idleAnim(f,dt)}}else{moveTo(f,f.home.x,f.home.z,2.2,dt)}}
   idleAnim(ump,dt);idleAnim(ump2,dt);face(ump2,0,2,dt);
-  if(ph===PH.runup){const b=bowler,p=b.g.position;const relZ=19.6;if(p.z>relZ+1.3){p.z-=d.runV*dt;runAnim(b,d.runV,dt);b.g.rotation.y=Math.PI}else{/* delivery stride: windmill arm, release at the top */d.ds=(d.ds||0)+dt;const k=Math.min(1,d.ds/.42);p.z-=d.runV*.55*dt;b.ud.armR.rotation.x=.4-k*3.9;b.ud.armL.rotation.x=-1.4+k*1.6;b.ud.legL.rotation.x=-.7*k;b.ud.legR.rotation.x=.5*k;if(k>=.82&&!d.rel){d.rel=1;d.ds=0;release()}}
+  if(ph===PH.runup&&!camReady()){idleAnim(bowler,dt)}else if(ph===PH.runup){const b=bowler,p=b.g.position;const relZ=19.6;if(p.z>relZ+1.3){p.z-=d.runV*dt;runAnim(b,d.runV,dt);b.g.rotation.y=Math.PI}else{/* delivery stride: windmill arm, release at the top */d.ds=(d.ds||0)+dt;const k=Math.min(1,d.ds/.42);p.z-=d.runV*.55*dt;b.ud.armR.rotation.x=.4-k*3.9;b.ud.armL.rotation.x=-1.4+k*1.6;b.ud.legL.rotation.x=-.7*k;b.ud.legR.rotation.x=.5*k;if(k>=.82&&!d.rel){d.rel=1;d.ds=0;release()}}
     /* pitch marker shows where it will land */
     if(!mark.visible&&p.z<relZ+5){mark.position.set(d.line,.02,d.len);mark.visible=true;mark.scale.setScalar(1.8)}
     idleAnim(bat,dt*.6);idleAnim(keeper,dt);idleAnim(non,dt)}
@@ -607,19 +616,20 @@ function endMatch(){resetEndBtn();const won=M.mode==='chase'&&M.runs>=M.target;c
   $('eP').textContent=won?T(`Chased ${M.target} with ${M.maxB-M.balls} balls to spare · Level ${M.lv+1} unlocked`,`${M.target} का लक्ष्य ${M.maxB-M.balls} गेंद पहले पूरा · लेवल ${M.lv+1} खुला`,`${M.target} चे लक्ष्य ${M.maxB-M.balls} चेंडू राखून · लेव्हल ${M.lv+1} उघडली`):T(`Lost by ${M.target-M.runs} runs · Target was ${M.target}`,`${M.target-M.runs} रन से हारे · लक्ष्य ${M.target} था`,`${M.target-M.runs} धावांनी हरलो · लक्ष्य ${M.target}`);
   const sr=M.balls?Math.round(M.runs/M.balls*100):0;$('eS').innerHTML=[[M.runs,T('Runs','रन','धावा')],[M.fours,'4s'],[M.sixes,'6s'],[sr,'SR']].map(x=>`<div><b>${x[0]}</b><small>${x[1]}</small></div>`).join('');
   $('eC').textContent=`+${tot} 🪙`+(M.bonus?` (${T('streak bonus','बोनस','बोनस')} +${M.bonus})`:'')+xpLine(XPG);
-  $('eA').textContent=(won?T(`▶ Level ${CR.lv}`,`▶ लेवल ${CR.lv}`,`▶ लेव्हल ${CR.lv}`):T('🔁 Try again','🔁 फिर से','🔁 पुन्हा'))+' · 20 🪙';$('eB').textContent=T('🏙️ Back to city','🏙️ शहर वापस','🏙️ शहरात परत');
+  $('eA').textContent=(won?T(`▶ Level ${CR.lv}`,`▶ लेवल ${CR.lv}`,`▶ लेव्हल ${CR.lv}`):T('🔁 Try again','🔁 फिर से','🔁 पुन्हा'))+' · '+chasePrice()+' 🪙';$('eB').textContent=T('🏙️ Back to city','🏙️ शहर वापस','🏙️ शहरात परत');
   $('end').classList.add('on');$('hud').classList.remove('on');$('x').style.display='none';ph=PH.idle;M=null}
 $('eA').onclick=()=>{$('end').classList.remove('on');startChase()};
 $('eB').onclick=()=>goCity();
 
 /* ---------- start screen ---------- */
 function goCity(){location.href='city.html'}
-function startChase(){if(coins()<20){$('end').classList.remove('on');openStart();$('msg').textContent=T('Not enough coins: you need 20 🪙','कम सिक्के: 20 🪙 चाहिए','नाणी कमी: 20 🪙 लागतील');return}addCoins(-20);$('start').classList.remove('on');newMatch('chase')}
+function chasePrice(){if(CR.cd!==netDay()){CR.cd=netDay();CR.cn=0}const n=CR.cn||0;return n<1?20:n<3?40:60}
+function startChase(){const pr=chasePrice();if(coins()<pr){$('end').classList.remove('on');openStart();$('msg').textContent=T(`Not enough coins: you need ${pr} 🪙`,`कम सिक्के: ${pr} 🪙 चाहिए`,`नाणी कमी: ${pr} 🪙 लागतील`);return}addCoins(-pr);CR.cn=(CR.cn||0)+1;saveCR();$('start').classList.remove('on');newMatch('chase')}
 function openStart(){$('start').classList.add('on');$('coinT').textContent=`🪙 ${coins()}`+(CR.best?`   ·   🏆 ${T('Best','बेस्ट','सर्वोत्तम')} ${CR.best}`:'');
   $('sSub').textContent=T('Village ground, real bowlers and fielders, the whole village watching. Swipe your shot, time it perfectly and clear the rope!','गाँव का मैदान, असली गेंदबाज़ और फील्डर। स्वाइप करके शॉट मारो, सही टाइमिंग से गेंद बाउंड्री के पार!','गावाचं मैदान, खरे गोलंदाज आणि क्षेत्ररक्षक. स्वाइप करून फटका मारा, अचूक टायमिंगने चेंडू सीमापार!');
   $('cT1').textContent=T(`🎯 Chase · Level ${CR.lv}`,`🎯 लक्ष्य का पीछा · लेवल ${CR.lv}`,`🎯 लक्ष्याचा पाठलाग · लेव्हल ${CR.lv}`);
   $('cP1').textContent=T('2 overs, 3 wickets. Over 1 is pace, over 2 is spin. Win to unlock the next level. 1 🪙 per run, +50 for a win, bonus for boundary streaks.','2 ओवर, 3 विकेट। पहला ओवर तेज़, दूसरा स्पिन। जीतोगे तो अगला लेवल। हर रन 1 🪙, जीत पर +50, लगातार चौके-छक्के पर बोनस।','2 षटके, 3 बळी. पहिले षटक वेगवान, दुसरे फिरकी. जिंकल्यास पुढची लेव्हल. प्रत्येक धावेला 1 🪙, विजयाला +50.');
-  $('bChase').textContent=T('▶ Play · 20 🪙','▶ खेलो · 20 🪙','▶ खेळा · 20 🪙');
+  {const pr=chasePrice();$('bChase').textContent=T(`▶ Play · ${pr} 🪙`,`▶ खेलो · ${pr} 🪙`,`▶ खेळा · ${pr} 🪙`)+(pr>20?'':T(' · first match today',' · आज का पहला मैच',' · आजची पहिली मॅच'))}
   $('cT2').textContent=T('🏋️ Nets practice','🏋️ नेट्स प्रैक्टिस','🏋️ नेट्स सराव');{const nl=netsLeft();$('cP2').textContent=T(`Free, inside the practice nets. 50 balls a day to learn every shot. ${nl} left today.`,`मुफ़्त, नेट्स के अंदर। हर शॉट सीखने के लिए रोज़ 50 गेंदें। आज ${nl} बाकी।`,`मोफत, नेट्सच्या आत. प्रत्येक फटका शिकण्यासाठी रोज 50 चेंडू. आज ${nl} शिल्लक.`);$('bNets').textContent=nl>0?T('▶ Practice free','▶ मुफ़्त प्रैक्टिस','▶ मोफत सराव'):T('⏳ Back tomorrow','⏳ कल आना','⏳ उद्या या')}
   $('bBack').textContent=T('🏙️ Back to city','🏙️ शहर वापस','🏙️ शहरात परत');
   $('cT0').textContent=T('🔴 LIVE match · up to 10 players','🔴 लाइव मैच · 10 खिलाड़ी तक','🔴 लाइव्ह मॅच · 10 खेळाडूंपर्यंत');$('cP0').textContent=T('Bat live against real players with their Instagram names. Same 12 balls for all, most runs wins. Winner gets 500 🪙, a trophy and a name on the village champions board.','असली खिलाड़ियों से लाइव खेलो, उनके Instagram नाम के साथ। सबको वही 12 गेंदें, सबसे ज़्यादा रन वाला जीतेगा। विजेता को 500 🪙, ट्रॉफी और गाँव के चैंपियन बोर्ड पर नाम।','खऱ्या खेळाडूंशी लाइव्ह खेळा, त्यांच्या Instagram नावासह. सर्वांना तेच 12 चेंडू, सर्वाधिक धावा जिंकतात. विजेत्याला 500 🪙, ट्रॉफी आणि गावाच्या चॅम्पियन बोर्डवर नाव.');
