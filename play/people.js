@@ -200,7 +200,7 @@ const FSEQ={punch:()=>[['Melee_Hook',.47],['Melee_Hook_Rec',.6]],stagger:()=>[['
   fall:h=>[['Hit_Knockback',.83],['Hit_Knockback',h,1],['LayToIdle',1.53]]};
 /* returns how long the move lasts (seconds), or 0 if this person has no real body (city then uses the simple fallback) */
 export function act(g,kind,hold=1.3){const e=LIST.find(x=>x.g===g);if(!e||!e.real||!e.on)return 0;
-  if(PROC[kind]){const K=PROC[kind];if(!e.anim){e.save=[];e.real.children[0].traverse(b=>{if(b.isBone)e.save.push([b,b.position.clone(),b.quaternion.clone()])})}if(e.anim&&e.anim.cur){e.anim.cur.stop()}if(e.acts)for(const k in e.acts)e.acts[k].stop();const tot=K[K.length-1][0];e.anim={proc:K,t:0,tot,cur:null};ACTS.add(e);animStep(e,0);return tot}
+  if(PROC[kind]){const K=PROC[kind];if(!e.anim){e.save=[];e.real.children[0].traverse(b=>{if(b.isBone)e.save.push([b,b.position.clone(),b.quaternion.clone()])})}if(e.anim&&e.anim.cur){e.anim.cur.stop()}if(e.acts)for(const k in e.acts)e.acts[k].stop();const tot=K[K.length-1][0];e.anim={proc:K,t:0,tot,cur:null,ik:kind==='eat'?eatIK:null};ACTS.add(e);animStep(e,0);return tot}
   if(!FIGHT||!FSEQ[kind])return 0;
   const model=e.real.children[0];if(!model)return 0;
   if(!e.mixer){e.mixer=new THREE.AnimationMixer(model);e.acts={}}
@@ -210,7 +210,7 @@ export function act(g,kind,hold=1.3){const e=LIST.find(x=>x.g===g);if(!e||!e.rea
   const seq=FSEQ[kind](hold);let tot=0;for(const s of seq)tot+=s[1];
   e.anim={seq,t:0,tot,cur:null};ACTS.add(e);animStep(e,0);return tot}
 function animStep(e,dt){const A=e.anim;A.t+=dt;if(A.t>=A.tot||!e.real||!e.on){endAnim(e);return}
-  if(A.proc){const rig=e.real.userData.rig;pose(rig,{});procPose(rig,A.proc,A.t);return}
+  if(A.proc){const rig=e.real.userData.rig;pose(rig,{});procPose(rig,A.proc,A.t);if(A.ik)try{A.ik(e,rig,A.t)}catch(x){}return}
   let t=A.t,i=0;while(i<A.seq.length-1&&t>=A.seq[i][1]){t-=A.seq[i][1];i++}
   const [name,,hold]=A.seq[i],clip=FIGHT[name];if(!clip)return;
   let ac=e.acts[name];if(!ac){ac=e.acts[name]=e.mixer.clipAction(clip);ac.setLoop(THREE.LoopOnce,1);ac.clampWhenFinished=true}
@@ -227,6 +227,8 @@ const GUARD={ra:[-1.05,.35,1.1],re:1.9,la:[-1.15,-.35,1.1],le:1.9};
 const PROC={
   kick:[KP(0,{}),KP(.2,{...GUARD,sp:[-.12,0],rt:-1.35,rk:1.45,lk:.2,lt:.08}),KP(.36,{...GUARD,sp:[-.38,.05],rt:-1.75,rk:.02,lk:.15,lt:.12}),KP(.56,{...GUARD,sp:[-.38,.05],rt:-1.7,rk:.05,lk:.15,lt:.12}),KP(.74,{...GUARD,sp:[-.12,0],rt:-1.2,rk:1.3,lk:.2}),KP(1.0,{})],
   slap:[KP(0,{}),KP(.24,{sp:[0,-.6],ra:[.55,-.35,.55],re:1.3,la:[-.3,0,1.25]}),KP(.34,{sp:[.08,.4],ra:[-1.6,.45,1.34],re:.1,la:[-.3,0,1.25]}),KP(.46,{sp:[.08,.65],ra:[-1.45,.9,1.34],re:.35,la:[-.3,0,1.25]}),KP(.85,{})],
+  eat:(()=>{const UP={hd:[.08,0,0]},CH={...UP,hd:[.22,0,0]},DN={hd:[0,0,0]};
+    return [KP(0,{}),KP(.45,UP),KP(.65,CH),KP(.85,UP),KP(1.2,DN),KP(1.6,UP),KP(1.8,CH),KP(2.0,UP),KP(2.35,DN),KP(2.75,UP),KP(2.95,CH),KP(3.15,UP),KP(3.5,{hd:[-.1,0,0]}),KP(3.9,{la:[-.55,-.7,1.15],le:1.5,hd:[-.15,.15,0]}),KP(4.3,{la:[-.6,-.55,1.15],le:1.5,hd:[-.15,-.15,0]}),KP(4.7,{})]})(),
   slapped:[KP(0,{}),KP(.1,{sp:[-.15,-.45],hd:[.12,-1.0,-.3],la:[-.2,0,1.2],ra:[.25,0,1.2]}),KP(.5,{sp:[-.05,-.2],hd:[.05,-.6,-.18],la:[-1.55,-1.05,1.34],le:2.3}),KP(1.1,{sp:[0,-.1],hd:[0,-.35,-.1],la:[-1.5,-1.0,1.34],le:2.25}),KP(1.45,{})],
 };
 const _qa=new THREE.Quaternion(),_qb=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0);
@@ -240,6 +242,12 @@ function applyP(rig,P,armsOnly){const Rsp=qy(P.sp[1]).multiply(qx(-P.sp[0]));
     const sw=side>0?A[1]:A[1];const S0=armsOnly&&P.sp[1]!==0&&P.full===undefined?Rsp:Rsp;const Ru=S0.clone().multiply(qy(sw)).multiply(qx(A[0])).multiply(qz(-side*A[2]));
     const Rl=Rsp.clone().multiply(qy(sw)).multiply(qx(A[0]-el)).multiply(qz(-side*A[2]));
     setB(rig,ua,Ru,armsOnly?I:Rsp);setB(rig,'lowerarm'+sx,Rl,Ru);setB(rig,'hand'+sx,Rl,Rl)}}
+/* eating: the hand really reaches the mouth (two-bone reach), three bites */
+const _e1=new THREE.Vector3(),_e2=new THREE.Vector3(),_e3=new THREE.Vector3(),_e4=new THREE.Vector3();
+function eatIK(e,rig,t){const H=rig.bones.Head,S=rig.bones.spine_02,hd=rig.bones['hand'+rig.armR.slice(-2)];if(!H||!S||!hd)return;e.g.updateMatrixWorld(true);
+  _e4.set(0,0,1).transformDirection(e.g.matrixWorld);H.getWorldPosition(_e1);_e1.addScaledVector(_e4,.17);_e1.y+=.13;S.getWorldPosition(_e2);_e2.addScaledVector(_e4,.34);_e2.y+=.05;hd.getWorldPosition(_e3);
+  let up=0;for(const b of [.65,1.8,2.95])up=Math.max(up,Math.exp(-Math.pow((t-b)/.3,2)));const w=t<.3?t/.3:t<3.3?1:Math.max(0,1-(t-3.3)/.4);if(w<=0)return;
+  _e2.lerp(_e1,up);_e3.lerp(_e2,w);ikArm(rig,rig.armR,_e3)}
 function procPose(rig,K,t){applyP(rig,lerpP(K,t),false)}
 /* rifle held in both hands: grip in the right hand, barrel resting in the left */
 const STANCE=new Set();const RIFLE=Object.assign({},REST,{ra:[-.3,-.8,1.34],re:.8,la:[-.9,.7,1.34],le:.1});
