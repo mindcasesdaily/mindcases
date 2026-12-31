@@ -100,6 +100,8 @@ h1{font-family:"Rozha One",serif;font-weight:400;color:#ffd678;font-size:26px;ma
 <script type="importmap">{"imports":{"https://mindcasesdaily.github.io/mindcases/play/three.module.min.js":"./three.module.min.js"}}</script>
 <script type="module">
 const $=id=>document.getElementById(id);
+let RANK=null;try{RANK=await import('./rank.js?v=1')}catch(e){console.warn('rank off',e)}
+const xpLine=g=>g&&g.gained?`  ·  🎖️ +${g.gained} XP`+(g.up?' ⬆️':''):'';
 const TEST=location.port==='8766';
 const GH='https://mindcasesdaily.github.io/mindcases/';
 const LIVE=(TEST&&new URLSearchParams(location.search).get('live'))||'https://mindcases-live.mindcases.workers.dev';
@@ -188,6 +190,7 @@ $('quit').onclick=()=>{PID++;$('cd').style.display='none';RUN&&RUN.stop();RUN=nu
 async function onEnd(r){RUN&&RUN.stop();RUN=null;$('game').classList.remove('on');$('res').classList.add('on');
   $('whyT').textContent=t(r.reason);$('scoreL').textContent=t('total')+' / 1000';$('partsT').innerHTML='';
   for(const [k,v] of r.parts){const d=document.createElement('div');d.innerHTML='<span></span><b></b>';d.children[0].textContent=t(k);d.children[1].textContent=v;$('partsT').appendChild(d)}
+  {const g=RANK?RANK.addXP(10+Math.min(20,Math.round((r.score||0)/50))):null;if(g&&g.gained){const d=document.createElement('div');d.innerHTML='<span></span><b></b>';d.children[0].textContent='🎖️ Detective XP'+(g.up?' ⬆️':'');d.children[1].textContent='+'+g.gained;$('partsT').appendChild(d)}}
   $('ruleOkT').textContent=r.rule?t('ruleDone'):'';{const lf=maxP()-playsUsed(),ex=lf<=0&&canExtra();$('again').textContent=lf>0?t('again')+' ('+t('leftN',{n:lf})+')':ex?t('adPlay'):'🔒 '+t('noLeftB');$('again').disabled=lf<=0&&!ex;$('again').style.opacity=(lf>0||ex)?1:.55}$('lbB2').textContent=t('lb');$('back2').textContent=t('city');
   let s=0;const sc=$('scoreT'),tick=()=>{s=Math.min(r.score,s+Math.max(7,r.score/40|0));sc.textContent=s;if(s<r.score)requestAnimationFrame(tick)};tick();
   if(!C.dcBest||C.dcBest.d!==DAY||r.score>C.dcBest.s){C.dcBest={d:DAY,s:r.score}}

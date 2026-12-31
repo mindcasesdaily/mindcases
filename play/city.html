@@ -180,6 +180,7 @@ input{width:100%;font-family:inherit;font-size:16px;padding:10px 12px;border-rad
     <label class="small" style="display:none"><input type="checkbox" id="meIgOwn" checked><span id="meIgOwnL"></span></label></div>
    <p class="small" id="meIgMsg" style="margin:8px 0 0;white-space:pre-line;font-weight:700"></p>
   </div>
+  <div id="meRank" style="margin:0 0 10px;padding:8px 10px;border-radius:12px;background:rgba(255,210,80,.12);border:1px solid rgba(255,210,80,.35);font-size:13px;line-height:1.45"></div>
   <p class="small" id="meRec" style="margin:0 0 10px;user-select:text"></p>
   <div class="row"><button class="go" id="meGo"></button><button class="go alt" id="meX">✕</button></div>
 </div></div>
@@ -206,6 +207,8 @@ input{width:100%;font-family:inherit;font-size:16px;padding:10px 12px;border-rad
 <script type="module">
 import * as THREE from './three.module.min.js';
 let G=null;try{G=await import('./gfx.js?v=12')}catch(e){console.warn('gfx off',e)}
+let RANK=null;try{RANK=await import('./rank.js?v=1')}catch(e){console.warn('rank off',e)}
+const myRank=()=>RANK?RANK.rankOf(RANK.getR().xp):0;const rkLang=()=>L==='hi'?'hi':L==='mr'?'mr':'en';
 const HQ=!!(G&&G.GFX.hq);
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1308,7 +1311,7 @@ let player=person(avOpts());
 let SAVEDPOS=null;try{SAVEDPOS=JSON.parse(sessionStorage.getItem('mc_city_pos')||'null')}catch(e){}
 const P={x:SAVEDPOS?SAVEDPOS.x:0,z:SAVEDPOS?SAVEDPOS.z:8,yaw:Math.PI,walk:0};player.position.set(P.x,.3,P.z);
 const meLab=labelSprite('…',{w:2.8,fg:'#fff',border:'#7ad0ff'});
-function setMeLabel(){meLab.material.map.dispose();meLab.material.map=labelTex('@'+myName(),{fg:'#fff',border:C.av==='f'?'#ff8cc6':'#7ad0ff'});meLab.material.needsUpdate=true}
+function setMeLabel(){meLab.material.map.dispose();meLab.material.map=labelTex((RANK?RANK.badge(myRank())+' ':'')+'@'+myName(),{fg:'#fff',border:C.av==='f'?'#ff8cc6':'#7ad0ff'});meLab.material.needsUpdate=true}
 setMeLabel();
 function setAvatar(){scene.remove(player);player=person(avOpts());player.position.set(P.x,.3,P.z);if(typeof room!=='undefined'){room.remove(roomPlayer);roomPlayer=person(avOpts());scene.remove(roomPlayer);room.add(roomPlayer)}}
 /* the ride under (or around) the detective */
@@ -2621,7 +2624,9 @@ $('tLook').onclick=()=>openShop('look');$('tHome').onclick=()=>openShop('home');
 
 /* ================= PROFILE ================= */
 let avSel='m';const IGCODE='MC-'+(hash('ig:'+MYID)%2176782336).toString(36).toUpperCase().padStart(6,'0');
-function openMe(){avSel=C.av||'m';$('meRec').textContent=t('recP',{c:IGCODE});$('avM').classList.toggle('on',avSel==='m');$('avF').classList.toggle('on',avSel==='f');
+function paintRank(){const el=$('meRank');if(!el)return;if(!RANK){el.style.display='none';return}const R=RANK.getR(),p=RANK.progress(R.xp),lg=rkLang(),nx=RANK.RANKS[p.i+1];
+  el.innerHTML=`<b style="font-size:15px">${RANK.badge(p.i)} ${RANK.rankName(p.i,lg)}</b> · ${R.xp} XP<div style="height:8px;border-radius:5px;background:rgba(255,255,255,.15);margin:6px 0;overflow:hidden"><div style="height:100%;width:${Math.round(p.frac*100)}%;background:linear-gradient(90deg,#ffd23f,#ff9f1c)"></div></div>`+(nx?(lg==='hi'?`${nx[1]} ${RANK.rankName(p.i+1,lg)} बनने के लिए ${p.need} XP और`:lg==='mr'?`${nx[1]} ${RANK.rankName(p.i+1,lg)} होण्यासाठी आणखी ${p.need} XP`:`${p.need} XP more to ${nx[1]} ${RANK.rankName(p.i+1,lg)}`):(lg==='hi'?'सबसे ऊँची रैंक! 👑':lg==='mr'?'सर्वोच्च रँक! 👑':'Top rank reached! 👑'))+`<div style="opacity:.75;font-size:11.5px;margin-top:4px">${lg==='hi'?'XP: डेली चैलेंज, ब्रेन पहेली, क्रिकेट मैच। रोज़ ज़्यादा से ज़्यादा 400 XP।':lg==='mr'?'XP: डेली चॅलेंज, ब्रेन कोडे, क्रिकेट मॅच. रोज जास्तीत जास्त 400 XP.':'Earn XP from the Daily Challenge, brain puzzles and cricket. Up to 400 XP a day.'}</div>`}
+function openMe(){paintRank();avSel=C.av||'m';$('meRec').textContent=t('recP',{c:IGCODE});$('avM').classList.toggle('on',avSel==='m');$('avF').classList.toggle('on',avSel==='f');
   $('meId').textContent='@'+myName();$('meGuest').textContent=(SIGNED?'':t('meGuest')+' ')+t('misMe',{n:C.misTot||0})+(C.hero?' 🏅':'');$('meSign').style.display=SIGNED?'none':'block';$('meIgP').textContent=SIGNED?t('igP'):t('igSignFirst');$('meIgF').style.display=SIGNED?'block':'none';$('meIgMsg').textContent='';$('meIgIn').placeholder=t('igPh');$('meIgGo').textContent=t('igGo');$('meIgOwnL').textContent=t('igOwn');$('ovMe').classList.add('on')}
 $('avM').onclick=()=>{avSel='m';$('avM').classList.add('on');$('avF').classList.remove('on')};
 $('avF').onclick=()=>{avSel='f';$('avF').classList.add('on');$('avM').classList.remove('on')};
@@ -2950,12 +2955,15 @@ function paintChamps(){if(!CG.sb)return;const T0=CKCH.t,Y0=CKCH.y[0];const hi=L=
 async function loadChamps(){const B='https://mindcases-cricket.mindcases-cricket.workers.dev/cricket/';try{const j=await (await fetch(B+'top',{cache:'no-store'})).json();CKCH={t:j.today||[],y:j.yesterday||[]}}catch(e){}
   try{CKLG=await (await fetch(B+'league',{cache:'no-store'})).json();const w={};(CKLG.last||[]).forEach((r,i)=>{w[r[0]]=['🥇','🥈','🥉'][i]+' '});LGW=w}catch(e){}paintChamps()}
 setTimeout(loadChamps,2500);setInterval(loadChamps,600000);
-function liveMesh(o,inside){const g=person(liveOpt(o.f,o.l)),lab=labelSprite((isChamp(o.n)?'👑🏏 ':'')+'@'+o.n,{w:2.6,fg:'#eafff0',border:'#5fd38a'});if(inside){scene.remove(g);scene.remove(lab);room.add(g);room.add(lab)}return[g,lab]}
+function checkPromo(){if(!RANK)return;const pr=RANK.takePromotion();if(!pr)return;const lg=rkLang(),rw=100*pr.to;addCoins(rw);try{setMeLabel()}catch(e){}
+  toast(`🎉 ${lg==='hi'?'प्रमोशन! अब आप':lg==='mr'?'पदोन्नती! आता तुम्ही':'Promoted! You are now'} ${RANK.badge(pr.to)} ${RANK.rankName(pr.to,lg)} · +${rw} 🪙`,6500);try{fun&&fun('fanfare',.7)}catch(e){}}
+setTimeout(checkPromo,4000);addEventListener('focus',()=>setTimeout(checkPromo,800));
+function liveMesh(o,inside){const g=person(liveOpt(o.f,o.l)),lab=labelSprite((isChamp(o.n)?'👑🏏 ':'')+(o.rn>0&&RANK?RANK.badge(o.rn)+' ':'')+'@'+o.n,{w:2.6,fg:'#eafff0',border:'#5fd38a'});if(inside){scene.remove(g);scene.remove(lab);room.add(g);room.add(lab)}return[g,lab]}
 function liveDropRoom(o){if(o.rg){room.remove(o.rg);room.remove(o.rlab);o.rg=o.rlab=null}}
-function liveUpsert(a){if(!Array.isArray(a))return;const [id,n,f,x,z,y,l,r,m,st]=a;if(!n||n===MYID||n===myName())return;let o=LIVE.get(id);const key=f+'|'+l,mm=typeof m==='string'?m:'',ss=typeof st==='string'?st:'';
-  if(!o){o={id,n,f,l,x,z,walk:0,ride:null,rk:'',m:mm,s:ss,rg:null,rlab:null};[o.g,o.lab]=liveMesh(o,false);o.key=key;LIVE.set(id,o);
+function liveUpsert(a){if(!Array.isArray(a))return;const [id,n,f,x,z,y,l,r,m,st]=a;if(!n||n===MYID||n===myName())return;let o=LIVE.get(id);const rn=Math.max(0,Math.min(6,a[10]|0)),key=f+'|'+l+'|'+rn,mm=typeof m==='string'?m:'',ss=typeof st==='string'?st:'';
+  if(!o){o={id,n,f,l,rn,x,z,walk:0,ride:null,rk:'',m:mm,s:ss,rg:null,rlab:null};[o.g,o.lab]=liveMesh(o,false);o.key=key;LIVE.set(id,o);
     if(!liveHinted&&dist<=OVER&&!inRoom){liveHinted=true;toast(t('liveHint'),4000)}}
-  else if(o.key!==key){o.f=f;o.l=l;o.key=key;scene.remove(o.g);scene.remove(o.lab);[o.g,o.lab]=liveMesh(o,false);liveDropRoom(o)}
+  else if(o.key!==key){o.f=f;o.l=l;o.rn=rn;o.key=key;scene.remove(o.g);scene.remove(o.lab);[o.g,o.lab]=liveMesh(o,false);liveDropRoom(o)}
   if(o.m!==mm){o.x=x;o.z=z}   // moved between city and a place: jump, don't slide
   o.m=mm;o.s=ss;o.tx=x;o.tz=z;o.ty=y;o.seen=performance.now();
   if(o.rk!==r){if(o.ride){scene.remove(o.ride);o.ride=null}o.rk=r;if(r&&RIDE_BY[r])o.ride=makeRide(r)}}
@@ -2977,8 +2985,8 @@ function liveFrame(dt){const k=roomKey(),now=performance.now();
     if(here&&!o.rg)[o.rg,o.rlab]=liveMesh(o,true);
     if(o.rg){o.rg.visible=o.rlab.visible=here;if(here)livePose(o,mv)}}
   if(!liveWs||liveWs.readyState!==1||!SIGNED)return;
-  const msg=inRoom?{t:'p',x:+RP.x.toFixed(1),z:+RP.z.toFixed(1),y:+RP.yaw.toFixed(1),l:liveLook(),r:'',f:C.av==='f'?1:0,m:k,s:mySeat()}
-    :{t:'p',x:+P.x.toFixed(1),z:+P.z.toFixed(1),y:+player.rotation.y.toFixed(1),l:liveLook(),r:ROOFM?'':(rideK||''),f:C.av==='f'?1:0,m:'',s:ROOFM?'r'+ROOFM.y.toFixed(1):''};
+  const msg=inRoom?{t:'p',x:+RP.x.toFixed(1),z:+RP.z.toFixed(1),y:+RP.yaw.toFixed(1),l:liveLook(),r:'',f:C.av==='f'?1:0,m:k,s:mySeat(),rn:myRank()}
+    :{t:'p',x:+P.x.toFixed(1),z:+P.z.toFixed(1),y:+player.rotation.y.toFixed(1),l:liveLook(),r:ROOFM?'':(rideK||''),f:C.av==='f'?1:0,m:'',s:ROOFM?'r'+ROOFM.y.toFixed(1):'',rn:myRank()};
   const sig=JSON.stringify(msg);
   if((sig!==liveLast&&now-liveSent>SEND_MS)||now-liveSent>BEAT_MS){try{liveWs.send(sig)}catch(e){}liveSent=now;liveLast=sig}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(liveWs)liveWs.close()}else liveConnect()});

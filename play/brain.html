@@ -90,6 +90,8 @@ h1{font-family:"Rozha One",serif;font-weight:400;color:#ffd678;font-size:28px;ma
 <script src="ads.js"></script>
 <script type="module">
 const $=id=>document.getElementById(id);
+let RANK=null;try{RANK=await import('./rank.js?v=1')}catch(e){console.warn('rank off',e)}
+const xpLine=g=>g&&g.gained?`  ·  🎖️ +${g.gained} XP`+(g.up?' ⬆️':''):'';
 const GH='https://mindcasesdaily.github.io/mindcases/';
 const TEST=location.hostname==='localhost'||location.hostname==='127.0.0.1';
 const SAVE='mindcases_demo_v1',CSAVE='mc_city_v1';
@@ -186,7 +188,7 @@ $('pH').onclick=async()=>{const p=PZ[CUR];if(!p)return;
   if(!C.bz.hint[p.id]){const ok=await pay(HINT_C,t('hT'),t('hS'));if(!ok)return;C.bz.hint[p.id]=1;saveC()}
   msg('💡 '+ENG.txt(p.hint,L),3500)};
 function won(i,ms){fun('boing3',.6);const p=PZ[i];let c=0;
-  if(!C.bz.solved[p.id]){C.bz.solved[p.id]=ms;c=WIN_C;addCoins(c)}
+  if(!C.bz.solved[p.id]){C.bz.solved[p.id]=ms;c=WIN_C;addCoins(c);if(RANK)RANK.addXP(15)}
   else if(ms<C.bz.solved[p.id])C.bz.solved[p.id]=ms;
   let extra='';
   if(PZ.every(x=>C.bz.solved[x.id])&&!C.bz.all){C.bz.all=1;addCoins(ALL_C);extra=t('wAll',{c:ALL_C});

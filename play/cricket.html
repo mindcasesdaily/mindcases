@@ -116,6 +116,8 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 </div>
 <script type="module">
 import * as THREE from './three.module.min.js';
+let RANK=null;try{RANK=await import('./rank.js?v=1')}catch(e){console.warn('rank off',e)}
+const xpLine=g=>g&&g.gained?`  ·  🎖️ +${g.gained} XP`+(g.up?' ⬆️':''):'';
 import * as PEOPLE from './people.js?v=12';
 
 /* ---------- saved data shared with the city ---------- */
@@ -595,13 +597,13 @@ function drawSwipe(dt){const c=swC,w=innerWidth,h=innerHeight;c.clearRect(0,0,w,
 /* ---------- end of match ---------- */
 function netsDone(){ph=PH.idle;$('hud').classList.remove('on');$('x').style.display='none';setNets(false);M=null;openStart();$('msg').textContent=T('🏏 Nets closed for today: all 50 balls used. Come back tomorrow!','🏏 आज की नेट्स बंद: 50 गेंदें पूरी। कल फिर आना!','🏏 आजचे नेट्स बंद: 50 चेंडू संपले. उद्या परत या!')}
 function resetEndBtn(){$('eA').onclick=()=>{$('end').classList.remove('on');startChase()};$('eS').style.display=''}
-function endMatch(){resetEndBtn();const won=M.mode==='chase'&&M.runs>=M.target;const runC=Math.min(100,M.runs),win=won?50+5*M.lv:0,tot=runC+win+M.bonus;addCoins(tot);
+function endMatch(){resetEndBtn();const won=M.mode==='chase'&&M.runs>=M.target;const runC=Math.min(100,M.runs),win=won?50+5*M.lv:0,tot=runC+win+M.bonus;addCoins(tot);const XPG=RANK&&M.mode==='chase'?RANK.addXP(Math.min(30,M.runs/2)+(won?25:0)):null;
   if(won){CR.lv=Math.min(15,M.lv+1)}CR.best=Math.max(CR.best||0,M.runs);CR.sixes=(CR.sixes||0)+M.sixes;CR.games=(CR.games||0)+1;if(won)CR.wins=(CR.wins||0)+1;saveCR();
   if(won){vo('ck6');SND.cheer(2)}
   $('eT').textContent=won?T('🏆 YOU WON!','🏆 आप जीत गए!','🏆 तुम्ही जिंकलात!'):T('😔 So close!','😔 बस थोड़ा सा!','😔 थोडक्यात हुकलं!');
   $('eP').textContent=won?T(`Chased ${M.target} with ${M.maxB-M.balls} balls to spare · Level ${M.lv+1} unlocked`,`${M.target} का लक्ष्य ${M.maxB-M.balls} गेंद पहले पूरा · लेवल ${M.lv+1} खुला`,`${M.target} चे लक्ष्य ${M.maxB-M.balls} चेंडू राखून · लेव्हल ${M.lv+1} उघडली`):T(`Lost by ${M.target-M.runs} runs · Target was ${M.target}`,`${M.target-M.runs} रन से हारे · लक्ष्य ${M.target} था`,`${M.target-M.runs} धावांनी हरलो · लक्ष्य ${M.target}`);
   const sr=M.balls?Math.round(M.runs/M.balls*100):0;$('eS').innerHTML=[[M.runs,T('Runs','रन','धावा')],[M.fours,'4s'],[M.sixes,'6s'],[sr,'SR']].map(x=>`<div><b>${x[0]}</b><small>${x[1]}</small></div>`).join('');
-  $('eC').textContent=`+${tot} 🪙`+(M.bonus?` (${T('streak bonus','बोनस','बोनस')} +${M.bonus})`:'');
+  $('eC').textContent=`+${tot} 🪙`+(M.bonus?` (${T('streak bonus','बोनस','बोनस')} +${M.bonus})`:'')+xpLine(XPG);
   $('eA').textContent=(won?T(`▶ Level ${CR.lv}`,`▶ लेवल ${CR.lv}`,`▶ लेव्हल ${CR.lv}`):T('🔁 Try again','🔁 फिर से','🔁 पुन्हा'))+' · 20 🪙';$('eB').textContent=T('🏙️ Back to city','🏙️ शहर वापस','🏙️ शहरात परत');
   $('end').classList.add('on');$('hud').classList.remove('on');$('x').style.display='none';ph=PH.idle;M=null}
 $('eA').onclick=()=>{$('end').classList.remove('on');startChase()};
@@ -706,11 +708,11 @@ function lvResults(){$('lvWait').classList.remove('on');if(!LV.myDone)return;
   if(LV.res){for(const r of LV.res){const o=LV.P.get(r[4]);if(o){o.r=r[1];o.w=r[2];o.b=r[3]}}}
   for(const b of LV.bots){while(b.b<b.seq.length){const v=b.seq[b.b];b.b++;if(v==='W')b.w++;else b.r+=v}}
   const L=lvRank();const pos=L.findIndex(p=>p.id===LV.id);const prize=[500,200,100][pos]||30;
-  if(!LV.paid){LV.paid=true;addCoins(prize);CR.live=(CR.live||0)+1;if(pos===0){CR.trophy=(CR.trophy||0)+1;CR.lwin=(CR.lwin||0)+1}CR.best=Math.max(CR.best||0,M?M.runs:0);saveCR()}
+  let XPG=null;if(!LV.paid){LV.paid=true;addCoins(prize);XPG=RANK?RANK.addXP(20+(pos===0?30:pos<3?10:0)):null;CR.live=(CR.live||0)+1;if(pos===0){CR.trophy=(CR.trophy||0)+1;CR.lwin=(CR.lwin||0)+1}CR.best=Math.max(CR.best||0,M?M.runs:0);saveCR()}
   $('eT').textContent=pos===0?T('🏆 VILLAGE CHAMPION!','🏆 गाँव के चैंपियन!','🏆 गावाचे चॅम्पियन!'):T(`#${pos+1} of ${L.length}`,`${L.length} में #${pos+1}`,`${L.length} पैकी #${pos+1}`);
   $('eP').textContent=pos===0?T('Your name goes on the champions board at the village ground!','आपका नाम गाँव के मैदान के चैंपियन बोर्ड पर लगेगा!','तुमचं नाव गावाच्या मैदानावरील चॅम्पियन बोर्डवर लागेल!'):T('Same 12 balls for everyone. Try again for the top spot!','सबको वही 12 गेंदें। टॉप के लिए फिर कोशिश करो!','सर्वांना तेच 12 चेंडू. पहिल्या क्रमांकासाठी पुन्हा प्रयत्न करा!');
   $('eS').innerHTML='<div class="lvres">'+L.map((p,i)=>`<div class="lb${p.id===LV.id?' me':''}"><b>${['🥇','🥈','🥉'][i]||i+1}</b><span>${flag(p.cc)} ${p.bot?esc(p.n):'@'+esc(p.n)}</span><em>${p.r}/${p.w}</em><small>${p.b}b</small></div>`).join('')+'</div>';
-  $('eS').style.display='block';const lpt=LV.lp&&LV.lp[LV.id];$('eC').textContent=`+${prize} 🪙`+(pos===0?'  ·  🏆 +1':'')+(lpt?T(`  ·  League +${lpt} pts`,`  ·  लीग +${lpt} अंक`,`  ·  लीग +${lpt} गुण`):'');LV.lp=null;setTimeout(loadLeague,1500);
+  $('eS').style.display='block';const lpt=LV.lp&&LV.lp[LV.id];$('eC').textContent=`+${prize} 🪙`+(pos===0?'  ·  🏆 +1':'')+(lpt?T(`  ·  League +${lpt} pts`,`  ·  लीग +${lpt} अंक`,`  ·  लीग +${lpt} गुण`):'')+xpLine(XPG);LV.lp=null;setTimeout(loadLeague,1500);
   $('eA').textContent=T('🔴 Next live match','🔴 अगला लाइव मैच','🔴 पुढची लाइव्ह मॅच');$('eB').textContent=T('🏙️ Back to city','🏙️ शहर वापस','🏙️ शहरात परत');
   $('eA').onclick=()=>{$('end').classList.remove('on');$('eS').style.display='';$('eA').onclick=null;resetEndBtn();joinLive()};
   $('end').classList.add('on');$('lvBoard').style.display='none';try{LV.ws&&LV.ws.close()}catch(e){}LV.ws=null;LV.started=false;LV.paid=false;M=null;
