@@ -1767,8 +1767,8 @@ function refreshSigns(){
 /* ---------- house name labels: a small pool reused for the nearest houses ---------- */
 const POOL=[],TEXC=new Map();
 for(let k=0;k<26;k++){const s=new THREE.Sprite(new THREE.SpriteMaterial({depthWrite:false,transparent:true}));s.scale.set(4.2,4.2*112/512,1);s.visible=false;s.renderOrder=5;scene.add(s);POOL.push(s)}
-function nameTex(n,v,f){const key=n+(v?'|v':'')+(f?'|f':'');let tx=TEXC.get(key);if(tx){TEXC.delete(key);TEXC.set(key,tx);return tx}
-  tx=labelTex((f?'🎖️ ':'')+'@'+n+(v?' ✓':''),f?{fg:'#2a1700',bg:'rgba(255,200,70,.96)',border:'#fff4c8'}:{fg:'#f5ecd9',border:'rgba(255,214,120,.55)'});TEXC.set(key,tx);if(TEXC.size>160){const [k,v]=TEXC.entries().next().value;v.dispose();TEXC.delete(k)}return tx}
+var LGW={};function nameTex(n,v,f){const lg=LGW[n]||'';const key=lg+n+(v?'|v':'')+(f?'|f':'');let tx=TEXC.get(key);if(tx){TEXC.delete(key);TEXC.set(key,tx);return tx}
+  tx=labelTex((f?'🎖️ ':'')+lg+'@'+n+(v?' ✓':''),f?{fg:'#2a1700',bg:'rgba(255,200,70,.96)',border:'#fff4c8'}:{fg:'#f5ecd9',border:'rgba(255,214,120,.55)'});TEXC.set(key,tx);if(TEXC.size>160){const [k,v]=TEXC.entries().next().value;v.dispose();TEXC.delete(k)}return tx}
 function housesNear(x,z,r){const out=[];if(!HOUSES.length||x<CX0-r)return out;
   const ci0=Math.floor((x-r-CX0)/CP),ci1=Math.floor((x+r-CX0)/CP),cj0=Math.floor((z-r-CZ0)/CP),cj1=Math.floor((z+r-CZ0)/CP);
   for(let ci=Math.max(0,ci0);ci<=Math.min(COL_COLS-1,ci1);ci++)for(let cj=Math.max(0,cj0);cj<=Math.min(COL_ROWS-1,cj1);cj++){const b=BIDX[ci*COL_ROWS+cj],st=b>=0?BSTART[b]:-1;if(st===undefined||st<0)continue;
@@ -2940,14 +2940,15 @@ setTimeout(guideCheck,3000);setTimeout(solvedCheck,4000);
 function setOpen(v){C.open=v?1:0;saveC();if(MY)MY.open=C.open;$('ovOpen').classList.remove('on');toast(t(v?'openSet':'closedSet'),3500);liveSendHouse()}
 function liveOpt(f,l){const opt=Object.assign({outfit:0},f?FEM:{});const lk=LOOK_BY[l];if(lk){if(lk.coat)opt.coat=lk.coat;if(lk.hat){opt.hat=lk.hat;opt.band=0x2a1a00}}return opt}
 /* 🏏 village cricket champions (live matches): board at the ground, billboard outside, 👑 on name tags */
-let CKCH={t:[],y:[]};const isChamp=n=>!!n&&((CKCH.t[0]&&CKCH.t[0][0]===n)||(CKCH.y[0]&&CKCH.y[0][0]===n));
+let CKCH={t:[],y:[]},CKLG=null;const isChamp=n=>!!n&&((CKCH.t[0]&&CKCH.t[0][0]===n)||(CKCH.y[0]&&CKCH.y[0][0]===n)||!!LGW[n]);
 function paintChamps(){if(!CG.sb)return;const T0=CKCH.t,Y0=CKCH.y[0];const hi=L==='hi'||L==='mr';
-  const rows=[{t:hi?'🏆 गाँव चैंपियन बोर्ड':'🏆 VILLAGE CHAMPIONS',s:.12,y:.13,c:'#ffd23f'}];[0,1,2].forEach(i=>{const r=T0[i];rows.push({t:r?(['👑','2.','3.'][i]+' @'+r[0]+'  '+r[1]+'/'+r[2]):(i?'':(hi?'आज अभी कोई नहीं: पहले आप!':'No champion yet today: be the first!')),s:i?.1:.12,y:.34+i*.17,c:i?'#e8f5e1':'#ffffff'})});
-  rows.push({t:Y0?((hi?'कल: ':'Yesterday: ')+'@'+Y0[0]+'  '+Y0[1]+'/'+Y0[2]):'',s:.09,y:.88,c:'#b9e3ff'});
+  const LG=CKLG&&CKLG.top||[],LW=CKLG&&CKLG.last&&CKLG.last[0];const rows=[{t:hi?'🏆 साप्ताहिक गाँव लीग':'🏆 WEEKLY VILLAGE LEAGUE',s:.11,y:.12,c:'#ffd23f'}];[0,1,2].forEach(i=>{const r=LG[i];rows.push({t:r?(['🥇','🥈','🥉'][i]+' @'+r[0]+'  '+r[2]+(hi?' अंक':' pts')):(i?'':(hi?'इस हफ़्ते अभी कोई नहीं: पहले आप!':'No points yet this week: be the first!')),s:i?.095:.11,y:.32+i*.165,c:i?'#e8f5e1':'#ffffff'})});
+  rows.push({t:LW?((hi?'पिछला हफ़्ता: ':'Last week: ')+'🏆 @'+LW[0]):Y0?((hi?'कल का चैंपियन: ':'Yesterday: ')+'@'+Y0[0]+'  '+Y0[1]+'/'+Y0[2]):'',s:.085,y:.88,c:'#b9e3ff'});
   const old=CG.sb.material.map;CG.sb.material.map=CG.sbTex=signTex(rows,512,256,'#1c3d1f','#ffffff');CG.sb.material.needsUpdate=true;if(old)old.dispose();
   if(CG.chTex){const c=T0[0]||Y0;const nt=signTex([{t:hi?'🏏 गाँव चैंपियन':'🏏 GAON CHAMPION',s:.15,y:.2,c:'#ffd23f'},{t:c?'👑 @'+c[0]:'—',s:.2,y:.54},{t:c?(c[1]+' '+(hi?'रन':'runs')+(T0[0]?(hi?' · आज':' · today'):(hi?' · कल':' · yesterday'))):(hi?'लाइव मैच · 12 गेंद':'Live match · 12 balls'),s:.1,y:.84,c:'#cfe8c8'}],768,352,'#1c3d1f','#ffffff','#c9a23a');
     scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.map===CG.chTex){o.material.map=nt;o.material.needsUpdate=true}});CG.chTex.dispose();CG.chTex=nt}}
-async function loadChamps(){try{const j=await (await fetch('https://mindcases-cricket.mindcases-cricket.workers.dev/cricket/top',{cache:'no-store'})).json();CKCH={t:j.today||[],y:j.yesterday||[]};paintChamps()}catch(e){}}
+async function loadChamps(){const B='https://mindcases-cricket.mindcases-cricket.workers.dev/cricket/';try{const j=await (await fetch(B+'top',{cache:'no-store'})).json();CKCH={t:j.today||[],y:j.yesterday||[]}}catch(e){}
+  try{CKLG=await (await fetch(B+'league',{cache:'no-store'})).json();const w={};(CKLG.last||[]).forEach((r,i)=>{w[r[0]]=['🥇','🥈','🥉'][i]+' '});LGW=w}catch(e){}paintChamps()}
 setTimeout(loadChamps,2500);setInterval(loadChamps,600000);
 function liveMesh(o,inside){const g=person(liveOpt(o.f,o.l)),lab=labelSprite((isChamp(o.n)?'👑🏏 ':'')+'@'+o.n,{w:2.6,fg:'#eafff0',border:'#5fd38a'});if(inside){scene.remove(g);scene.remove(lab);room.add(g);room.add(lab)}return[g,lab]}
 function liveDropRoom(o){if(o.rg){room.remove(o.rg);room.remove(o.rlab);o.rg=o.rlab=null}}

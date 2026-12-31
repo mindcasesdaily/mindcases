@@ -60,6 +60,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .card.live{border:1px solid rgba(255,82,82,.6);background:linear-gradient(135deg,rgba(255,60,60,.18),rgba(255,255,255,.06))}
 .btn.lv{background:linear-gradient(#ff6b6b,#e02828);color:#fff;box-shadow:0 3px 0 #8e1414}
 #lvChamp{font-size:12.5px;margin:4px 0 8px;color:#ffe082;line-height:1.4}
+#lgBox{margin:2px 0 8px;background:rgba(0,0,0,.22);border:1px solid rgba(255,214,90,.35);border-radius:10px;padding:6px 8px;font-size:12px;text-align:left}#lgBox:empty{display:none}#lgBox .lgh{font-weight:900;color:#ffd23f;display:flex;justify-content:space-between;gap:6px}#lgBox .lgh small{color:#cfd8ff;font-weight:700}#lgBox .lr{display:flex;gap:6px;padding:2px 0;border-top:1px solid rgba(255,255,255,.08)}#lgBox .lr span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lgBox .lr em{font-style:normal;font-weight:900;color:#7dff9b}#lgBox .lr.me{color:#ffe082}#lgBox .lgf{color:#cfd8ff;margin-top:3px;font-size:11px}
 #lvRule{display:block;font-size:10.5px;opacity:.7;margin-top:6px}
 #lvL{width:min(360px,92vw);max-height:42vh;overflow:auto;margin:8px auto}
 .lp{padding:8px 12px;margin:4px 0;border-radius:10px;background:rgba(255,255,255,.08);text-align:left;font-weight:800}
@@ -96,7 +97,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   <h1>🏏 Mind Cases <b>Cricket</b></h1>
   <div class="sub" id="sSub"></div>
   <div id="coinT"></div>
-  <div class="card live"><h3 id="cT0"></h3><p id="cP0"></p><div id="lvChamp"></div><button class="btn lv" id="bLive"></button><small id="lvRule"></small></div>
+  <div class="card live"><h3 id="cT0"></h3><p id="cP0"></p><div id="lvChamp"></div><div id="lgBox"></div><button class="btn lv" id="bLive"></button><small id="lvRule"></small></div>
   <div class="card"><h3 id="cT1"></h3><p id="cP1"></p><button class="btn" id="bChase"></button></div>
   <div class="card"><h3 id="cT2"></h3><p id="cP2"></p><button class="btn b2" id="bNets"></button></div>
   <div id="msg"></div>
@@ -670,7 +671,7 @@ function lvConnect(){if(LV.ws)return;if(!IAPC&&!(LOCAL&&QS.get('free')))return;c
       if(m.ph==='run'&&LV.in&&!LV.started&&m.p.some(p=>p[0]===LV.id))lvStart(m);else if(!LV.started)paintLobby()}
     else if(m.t==='sc'){const o=LV.P.get(m.id);if(o){o.r=m.r;o.w=m.w;o.b=m.b;o.last=m.l;o.flash=2}paintBoard()}
     else if(m.t==='e'){const o=LV.P.get(m.id);if(o){o.emo=m.e;o.emoT=3}paintBoard()}
-    else if(m.t==='res'){LV.res=m.r;if(LV.myDone)lvResults()}}}
+    else if(m.t==='res'){LV.res=m.r;LV.lp=m.lp||{};if(LV.myDone)lvResults()}}}
 function paintLobby(){if(!$('lobby').classList.contains('on'))return;const st=LV.st;const L=[...LV.P.values()];
   $('lvT').textContent=T('🔴 LIVE village match','🔴 लाइव गाँव मैच','🔴 लाइव्ह गाव मॅच');
   let s='';if(st&&st.ph==='lobby'){const sec=Math.max(0,Math.ceil((st.lob-lvNow())/1000));s=L.length<2?T(`Waiting for rivals… ${sec}s`,`विरोधियों का इंतज़ार… ${sec} सेकंड`,`प्रतिस्पर्ध्यांची वाट… ${sec} से`):T(`Match starts in ${sec}s`,`मैच ${sec} सेकंड में शुरू`,`मॅच ${sec} सेकंदात सुरू`)}
@@ -709,14 +710,25 @@ function lvResults(){$('lvWait').classList.remove('on');if(!LV.myDone)return;
   $('eT').textContent=pos===0?T('🏆 VILLAGE CHAMPION!','🏆 गाँव के चैंपियन!','🏆 गावाचे चॅम्पियन!'):T(`#${pos+1} of ${L.length}`,`${L.length} में #${pos+1}`,`${L.length} पैकी #${pos+1}`);
   $('eP').textContent=pos===0?T('Your name goes on the champions board at the village ground!','आपका नाम गाँव के मैदान के चैंपियन बोर्ड पर लगेगा!','तुमचं नाव गावाच्या मैदानावरील चॅम्पियन बोर्डवर लागेल!'):T('Same 12 balls for everyone. Try again for the top spot!','सबको वही 12 गेंदें। टॉप के लिए फिर कोशिश करो!','सर्वांना तेच 12 चेंडू. पहिल्या क्रमांकासाठी पुन्हा प्रयत्न करा!');
   $('eS').innerHTML='<div class="lvres">'+L.map((p,i)=>`<div class="lb${p.id===LV.id?' me':''}"><b>${['🥇','🥈','🥉'][i]||i+1}</b><span>${flag(p.cc)} ${p.bot?esc(p.n):'@'+esc(p.n)}</span><em>${p.r}/${p.w}</em><small>${p.b}b</small></div>`).join('')+'</div>';
-  $('eS').style.display='block';$('eC').textContent=`+${prize} 🪙`+(pos===0?'  ·  🏆 +1':'');
+  $('eS').style.display='block';const lpt=LV.lp&&LV.lp[LV.id];$('eC').textContent=`+${prize} 🪙`+(pos===0?'  ·  🏆 +1':'')+(lpt?T(`  ·  League +${lpt} pts`,`  ·  लीग +${lpt} अंक`,`  ·  लीग +${lpt} गुण`):'');LV.lp=null;setTimeout(loadLeague,1500);
   $('eA').textContent=T('🔴 Next live match','🔴 अगला लाइव मैच','🔴 पुढची लाइव्ह मॅच');$('eB').textContent=T('🏙️ Back to city','🏙️ शहर वापस','🏙️ शहरात परत');
   $('eA').onclick=()=>{$('end').classList.remove('on');$('eS').style.display='';$('eA').onclick=null;resetEndBtn();joinLive()};
   $('end').classList.add('on');$('lvBoard').style.display='none';try{LV.ws&&LV.ws.close()}catch(e){}LV.ws=null;LV.started=false;LV.paid=false;M=null;
   if(pos===0){vo('ck6');SND.cheer(2)}}
 async function joinLive(){audio();$('msg').textContent='';if(!IAPC&&!(LOCAL&&QS.get('free'))||!SIGNED&&!(LOCAL&&QS.get('free'))){$('msg').textContent=T('Live matches are in the Mind Cases app (needs your Detective ID). Practice is free here.','लाइव मैच Mind Cases ऐप में हैं (आपका Detective ID चाहिए)। यहाँ प्रैक्टिस मुफ़्त है।','लाइव्ह मॅच Mind Cases ॲपमध्ये आहेत (तुमचा Detective ID लागतो). इथे सराव मोफत आहे.');return}
   if(!((CR.pass||0)>0)){const ok=await buyPass();if(!ok)return}openLobby()}
-async function loadChamps(){try{const j=await (await fetch(CK_HTTP+'/top',{cache:'no-store'})).json();const t=j.today&&j.today[0],y=j.yesterday&&j.yesterday[0];
+/* weekly village league: points from every live match, Monday 7 PM to Monday 7 PM; last week's top 3 win coins and a trophy (game prizes only) */
+const LG_PRIZE=[1000,500,300];
+function lgLeft(ms){const h=Math.max(0,Math.floor(ms/3600000)),d=Math.floor(h/24);return d?T(`${d}d ${h%24}h`,`${d} दिन ${h%24} घंटे`,`${d} दिवस ${h%24} तास`):T(`${h}h`,`${h} घंटे`,`${h} तास`)}
+async function loadLeague(){try{const j=await (await fetch(CK_HTTP+'/league'+(SIGNED?'?k='+encodeURIComponent(MYID):''),{cache:'no-store'})).json();
+  const rows=(j.top||[]).slice(0,5).map((r,i)=>`<div class="lr${SIGNED&&r[0]===MYSHOW?' me':''}"><b>${['🥇','🥈','🥉'][i]||i+1}</b><span>${flag(r[1])} @${esc(r[0])}</span><em>${r[2]} ${T('pts','अंक','गुण')}</em></div>`).join('')||`<div class="lr"><span>${T('No matches yet this week: be the first!','इस हफ़्ते अभी कोई मैच नहीं: पहले आप!','या आठवड्यात अजून मॅच नाही: पहिले तुम्ही!')}</span></div>`;
+  const me=j.me?`<div class="lgf">${T('You','आप','तुम्ही')}: #${j.me.rank} · ${j.me.p} ${T('pts','अंक','गुण')} · ${j.me.m} ${T('matches','मैच','मॅच')}</div>`:'';
+  const lw=j.last&&j.last[0]?`<div class="lgf">🏆 ${T('Last week','पिछला हफ़्ता','मागचा आठवडा')}: @${esc(j.last[0][0])} · ${j.last[0][2]} ${T('pts','अंक','गुण')}</div>`:'';
+  $('lgBox').innerHTML=`<div class="lgh">🏆 ${T('Weekly Village League','साप्ताहिक गाँव लीग','साप्ताहिक गाव लीग')}<small>⏳ ${lgLeft(j.ends-j.now)}</small></div>${rows}${me}${lw}<div class="lgf">${T('Win 10 · 2nd 7 · 3rd 5 · play 2 pts. Top 3 each week: 1000 / 500 / 300 🪙 + trophy.','जीत 10 · दूसरा 7 · तीसरा 5 · खेलने के 2 अंक। हर हफ़्ते टॉप 3: 1000 / 500 / 300 🪙 + ट्रॉफी।','विजय 10 · दुसरा 7 · तिसरा 5 · खेळल्यास 2 गुण. दर आठवड्याचे टॉप 3: 1000 / 500 / 300 🪙 + ट्रॉफी.')}</div>`;
+  /* last week's prize, once */
+  const lm=j.lastMe;if(SIGNED&&lm&&lm.rank<=3){CR.lgc=CR.lgc||{};if(!CR.lgc[j.lastWeek]){CR.lgc[j.lastWeek]=lm.rank;const p=LG_PRIZE[lm.rank-1];addCoins(p);CR.trophy=(CR.trophy||0)+1;CR.lgBadge={w:j.lastWeek,rank:lm.rank};saveCR();
+    $('msg').textContent=T(`🏆 You finished #${lm.rank} in last week's league! +${p} 🪙 and a trophy`,`🏆 पिछले हफ़्ते की लीग में आप #${lm.rank}! +${p} 🪙 और ट्रॉफी`,`🏆 मागच्या आठवड्याच्या लीगमध्ये तुम्ही #${lm.rank}! +${p} 🪙 आणि ट्रॉफी`);SND.cheer&&SND.cheer(1.4);$('coinT').textContent=`🪙 ${coins()}`}}}catch(e){}}
+async function loadChamps(){loadLeague();try{const j=await (await fetch(CK_HTTP+'/top',{cache:'no-store'})).json();const t=j.today&&j.today[0],y=j.yesterday&&j.yesterday[0];
   $('lvChamp').innerHTML=(t?`👑 ${T('Today','आज','आज')}: <b>@${esc(t[0])}</b> ${t[1]}/${t[2]}`:'')+(t&&y?'<br>':'')+(y?`🏆 ${T('Yesterday','कल','काल')}: <b>@${esc(y[0])}</b> ${y[1]}/${y[2]}`:'')}catch(e){}}
 
 /* go */
