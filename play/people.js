@@ -297,4 +297,6 @@ function stanceStep(e){if(!e.real||!e.on||e.anim||!e.g.parent){if(e.held&&!e.rea
   const w=e.held;if(!w)return;const hr=rig.bones['hand'+rig.armR.slice(-2)],hl=rig.bones['hand'+rig.armL.slice(-2)];if(!hr||!hl)return;e.g.updateMatrixWorld(true);
   hr.getWorldPosition(_v1);hl.getWorldPosition(_v2);e.g.worldToLocal(_v1);e.g.worldToLocal(_v2);const d=_v2.clone().sub(_v1);d.normalize();d.y-=e.stance==='hoe'?1.25:.55;d.z+=.2;d.normalize();
   w.quaternion.setFromUnitVectors(FWD,d);w.position.copy(_v1).addScaledVector(d,.18);w.position.y-=.04;w.rotation.z=0;w.userData.gripped=true}
+/* apply a held-item stance (bat) right now, not only at the next draw */
+export function poseNow(g){const e=LIST.find(x=>x.g===g);if(e&&e.stance){e._st=performance.now();try{stanceStep(e)}catch(err){}}}
 export function acting(g){const e=LIST.find(x=>x.g===g);return !!(e&&e.anim)}
