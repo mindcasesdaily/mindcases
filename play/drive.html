@@ -20,13 +20,14 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 /* controls */
 #wheel{left:calc(12px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));width:164px;height:164px;border-radius:50%;background:rgba(10,14,24,.35);touch-action:none}
 #wheel svg{width:100%;height:100%;pointer-events:none}
-#lr{left:calc(12px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));display:none;gap:10px}
-#lr div{width:78px;height:78px;border-radius:18px;background:rgba(10,14,24,.5);display:flex;align-items:center;justify-content:center;font-size:34px}
+#lr{left:calc(12px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));display:none;gap:12px}
+@media (max-width:370px){#lr div{width:74px;height:74px;font-size:34px}#lr{gap:9px}}
+#lr div{width:84px;height:84px;border-radius:22px;background:rgba(10,14,24,.5);display:flex;align-items:center;justify-content:center;font-size:40px;border:2px solid rgba(255,255,255,.25);touch-action:none;user-select:none;-webkit-user-select:none}#lr div.on{background:rgba(255,196,0,.55)}
 #ped{right:calc(12px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:flex-end}
 .pd{border-radius:16px;display:flex;align-items:flex-end;justify-content:center;font-size:11px;font-weight:800;letter-spacing:.5px;padding-bottom:8px;box-sizing:border-box;touch-action:none;background-size:cover}
 #gas{width:70px;height:132px;background:linear-gradient(#5a6273,#2d323d);border:2px solid #8b93a5}
 #brk{width:78px;height:96px;background:linear-gradient(#5a6273,#2d323d);border:2px solid #8b93a5}
-#hb{width:60px;height:60px;background:linear-gradient(#7a3030,#4a1c1c);border:2px solid #c66;align-items:center;padding:0;font-size:12px}
+#hb{position:absolute;right:80px;bottom:108px;width:78px;height:52px;background:linear-gradient(#7a3030,#4a1c1c);border:2px solid #c66;align-items:center;padding:0;font-size:12px}
 .pd.on{filter:brightness(1.5);transform:scale(.96)}
 #rb{right:calc(12px + env(safe-area-inset-right));bottom:calc(160px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
 #rb button{width:46px;height:46px;border-radius:14px;background:rgba(10,14,24,.55);font-size:20px}
@@ -673,7 +674,7 @@ const WMAX=3.9;let wAng=0,wHold=false;
   w.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;e.preventDefault();const p=pos(e);if(p.d<p.r*.16){last=p.a;return}const d=angW(p.a-last);last=p.a;wAng=clamp(wAng+d,-WMAX,WMAX)});
   const up=e=>{if(e.pointerId!==id)return;id=null;wHold=false};w.addEventListener('pointerup',up);w.addEventListener('pointercancel',up);w.addEventListener('lostpointercapture',up)}
 function setCtl(m){DR.ctl=m;saveDR();$('wheel').style.display=m==='btn'?'none':'';$('lr').style.display=m==='btn'?'flex':'none'}
-setCtl(DR.ctl||'wheel');
+setCtl('btn');
 function readInput(dt){const k=IN.k;const kt=(k.ArrowUp||k.KeyW)?1:0,kb=(k.ArrowDown||k.KeyS)?1:0,kl=(k.ArrowLeft||k.KeyA||lrL)?1:0,kr=(k.ArrowRight||k.KeyD||lrR)?1:0;
   IN.thr=lerp(IN.thr,Math.max(kt,gasT),1-Math.exp(-dt*9));IN.brk=lerp(IN.brk,Math.max(kb,brkT),1-Math.exp(-dt*12));if(IN.thr<.02)IN.thr=0;if(IN.brk<.02)IN.brk=0;
   const t=kr-kl;if(wHold){const x=wAng/WMAX;IN.st=lerp(IN.st,Math.sign(x)*Math.pow(Math.abs(x),1.25),1-Math.exp(-dt*22))}
@@ -802,7 +803,7 @@ function openMenu(){closeOv();const p=plays();const best=DR.best||{};
   for(const rt of ROUTES)h+='<button class="btn" data-rt="'+rt.id+'">'+['🛣️','🌳','⛰️'][rt.id]+' '+esc(rName(rt))+'<small>'+(rt.len/1000).toFixed(1)+' km · 🥇 '+fmtT(rt.gold)+(best[rt.id]?' · '+T('best','बेस्ट','बेस्ट')+' '+fmtT(best[rt.id])+' '+medal(rt,best[rt.id]):'')+'</small></button>';
   h+='<button class="btn dis" id="mBike">🏍️ '+T('Bike Race · coming soon','बाइक रेस · जल्द आ रही है','बाइक रेस · लवकरच')+'</button>';
   h+='<h2>🎨 '+T('Car colour','कार का रंग','कारचा रंग')+'</h2><div class="row">'+PAINTS.map(c=>'<button class="sw'+(c[0]===PL0.hex?' on':'')+'" data-col="'+c[0]+'" title="'+esc(T(c[1],c[2],c[2]))+'" style="background:#'+c[0]+'"></button>').join('')+'</div>';
-  h+='<h2>🎮 '+T('Controls','कंट्रोल','कंट्रोल')+'</h2><div class="row"><button class="tog'+(DR.ctl!=='btn'?' on':'')+'" id="cW">🛞 '+T('Steering wheel','स्टीयरिंग व्हील','स्टीअरिंग')+'</button><button class="tog'+(DR.ctl==='btn'?' on':'')+'" id="cB">◀ ▶ '+T('Buttons','बटन','बटणं')+'</button><button class="tog'+(LOW?'':' on')+'" id="cQ">✨ '+T('High graphics','हाई ग्राफ़िक्स','हाय ग्राफिक्स')+'</button><button class="tog" id="cTod">'+(NIGHT>.5?'☀️ '+T('Make it day','दिन करो','दिवस करा'):'🌙 '+T('Make it night','रात करो','रात्र करा'))+'</button></div>';
+  h+='<h2>🎮 '+T('Controls','कंट्रोल','कंट्रोल')+'</h2><div class="row"><button class="tog'+(LOW?'':' on')+'" id="cQ">✨ '+T('High graphics','हाई ग्राफ़िक्स','हाय ग्राफिक्स')+'</button><button class="tog" id="cTod">'+(NIGHT>.5?'☀️ '+T('Make it day','दिन करो','दिवस करा'):'🌙 '+T('Make it night','रात करो','रात्र करा'))+'</button></div>';
   h+='<p class="sub">'+T('Keyboard: W/A/S/D or arrows · Space handbrake · C camera · H horn · L lights · R reset','कीबोर्ड: W/A/S/D या तीर · Space हैंडब्रेक · C कैमरा · H हॉर्न · L लाइट · R रीसेट','कीबोर्ड: W/A/S/D किंवा बाण · Space हँडब्रेक · C कॅमेरा · H हॉर्न · L लाइट · R रीसेट')+'</p>';
   h+='<button class="btn" id="mBack">🏙️ '+T('Back to the city','शहर वापस','शहरात परत')+'</button>';
   $('menuC').innerHTML=h;$('menu').classList.add('on');
@@ -810,7 +811,7 @@ function openMenu(){closeOv();const p=plays();const best=DR.best||{};
   $('mBike').onclick=()=>toast(T('🏍️ Bike Race is coming soon! We are making it even better.','🏍️ बाइक रेस जल्द आ रही है! हम इसे और बेहतर बना रहे हैं।','🏍️ बाइक रेस लवकरच येत आहे! आम्ही ती अजून चांगली करत आहोत.'),3000);
   document.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{audio();startTrial(+b.dataset.rt)});
   document.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{setPaint(b.dataset.col);document.querySelectorAll('[data-col]').forEach(x=>x.classList.toggle('on',x===b))});
-  $('cW').onclick=()=>{setCtl('wheel');openMenu()};$('cB').onclick=()=>{setCtl('btn');openMenu()};$('cQ').onclick=()=>{DR.q=LOW?'high':'low';saveDR();location.reload()};
+  $('cQ').onclick=()=>{DR.q=LOW?'high':'low';saveDR();location.reload()};
   $('cTod').onclick=()=>{TOD=NIGHT>.5?.38:.9;updSky();updEnv();openMenu()};
   lvInfo()}
 function setPaint(hex){PL0.hex=hex;PL0.g.userData.paint.color.set('#'+hex);DR.col=hex;saveDR()}
