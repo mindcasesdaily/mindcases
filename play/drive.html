@@ -29,7 +29,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #nos{position:absolute;right:0;bottom:144px;width:70px;height:64px;border-radius:18px;border:2px solid #6fc8ff;background:linear-gradient(0deg,rgba(40,150,255,.85) var(--n,50%),rgba(10,14,24,.55) var(--n,50%));font-size:13px;align-items:center;padding:0;text-shadow:0 1px 3px #000}
 #nos.on{box-shadow:0 0 18px #4db8ff;border-color:#fff}
 #boost{left:50%;transform:translateX(-50%);top:calc(94px + env(safe-area-inset-top));padding:5px 14px;border-radius:14px;background:rgba(20,70,180,.75);border:2px solid #6fc8ff;font-weight:900;font-size:14px;display:none;box-shadow:0 0 16px #3a9cff;pointer-events:none}
-.btn.car.on{outline:2px solid #ffc400;background:rgba(255,196,0,.14)}.bars{display:flex;gap:4px 12px;flex-wrap:wrap;font-size:11px;opacity:.9;margin-top:5px;font-weight:600}.bars b{color:#ffc400;letter-spacing:-1px}
+.btn.car.on{outline:2px solid #ffc400;background:rgba(255,196,0,.14)}.btn.car{display:flex;gap:10px;align-items:center}.btn.car img{width:132px;height:79px;object-fit:cover;border-radius:10px;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.5)}.btn.car div{min-width:0}@media (max-width:370px){.btn.car img{width:108px;height:65px}}.bars{display:flex;gap:4px 12px;flex-wrap:wrap;font-size:11px;opacity:.9;margin-top:5px;font-weight:600}.bars b{color:#ffc400;letter-spacing:-1px}
 #spd{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 #drift{left:0;right:0;top:58%;text-align:center;font-weight:900;font-style:italic;font-size:30px;color:#ffd21f;text-shadow:0 3px 10px rgba(0,0,0,.7),0 0 14px rgba(255,160,0,.6);pointer-events:none;opacity:0;transition:opacity .25s}
 #drift small{display:block;font-size:15px;color:#fff;font-style:normal}
@@ -884,7 +884,8 @@ function openMenu(){closeOv();const p=plays();const best=DR.best||{};
   h+='<button class="btn dis" id="mBike">🏍️ '+T('Bike Race · coming soon','बाइक रेस · जल्द आ रही है','बाइक रेस · लवकरच')+'</button>';
   const SL=[T('Speed','स्पीड','स्पीड'),T('Pickup','पिकअप','पिकअप'),T('Grip','पकड़','पकड'),T('Off-road','ऑफ-रोड','ऑफ-रोड')];
   h+='<h2>🚘 '+T('Choose your car','अपनी कार चुनो','तुमची गाडी निवडा')+'</h2><div class="sub">🔥 '+T('Drive through the blue nitro bottles on the road for a super boost!','सड़क पर नीली नाइट्रो बोतलों से गुज़रो — सुपर बूस्ट मिलेगा!','रस्त्यावरच्या निळ्या नायट्रो बाटल्यांतून जा — सुपर बूस्ट मिळेल!')+'</div>';
-  h+=CARS.map((c,i)=>'<button class="btn car'+(i===PL0.mi?' on':'')+'" data-car="'+i+'">'+c.ic+' '+c.n+(i===PL0.mi?' ✅':'')+'<small>⭐ '+esc(T(...c.sp))+'</small><span class="bars">'+c.st.map((v,k)=>SL[k]+' <b>'+'▮'.repeat(v)+'▯'.repeat(5-v)+'</b>').join('')+'</span></button>').join('');
+  const TH=carThumbs(PL0.hex);
+  h+=CARS.map((c,i)=>'<button class="btn car'+(i===PL0.mi?' on':'')+'" data-car="'+i+'">'+(TH?'<img alt="" src="'+TH[i]+'">':'')+'<div>'+c.ic+' '+c.n+(i===PL0.mi?' ✅':'')+'<small>⭐ '+esc(T(...c.sp))+'</small><span class="bars">'+c.st.map((v,k)=>SL[k]+' <b>'+'▮'.repeat(v)+'▯'.repeat(5-v)+'</b>').join('')+'</span></div></button>').join('');
   h+='<h2>🎨 '+T('Car colour','कार का रंग','कारचा रंग')+'</h2><div class="row">'+PAINTS.map(c=>'<button class="sw'+(c[0]===PL0.hex?' on':'')+'" data-col="'+c[0]+'" title="'+esc(T(c[1],c[2],c[2]))+'" style="background:#'+c[0]+'"></button>').join('')+'</div>';
   h+='<h2>🎮 '+T('Controls','कंट्रोल','कंट्रोल')+'</h2><div class="row"><button class="tog'+(LOW?'':' on')+'" id="cQ">✨ '+T('High graphics','हाई ग्राफ़िक्स','हाय ग्राफिक्स')+'</button><button class="tog" id="cTod">'+(NIGHT>.5?'☀️ '+T('Make it day','दिन करो','दिवस करा'):'🌙 '+T('Make it night','रात करो','रात्र करा'))+'</button></div>';
   h+='<p class="sub">'+T('Keyboard: W/A/S/D or arrows · Space handbrake · C camera · H horn · L lights · R reset','कीबोर्ड: W/A/S/D या तीर · Space हैंडब्रेक · C कैमरा · H हॉर्न · L लाइट · R रीसेट','कीबोर्ड: W/A/S/D किंवा बाण · Space हँडब्रेक · C कॅमेरा · H हॉर्न · L लाइट · R रीसेट')+'</p>';
@@ -894,10 +895,22 @@ function openMenu(){closeOv();const p=plays();const best=DR.best||{};
   $('mBike').onclick=()=>toast(T('🏍️ Bike Race is coming soon! We are making it even better.','🏍️ बाइक रेस जल्द आ रही है! हम इसे और बेहतर बना रहे हैं।','🏍️ बाइक रेस लवकरच येत आहे! आम्ही ती अजून चांगली करत आहोत.'),3000);
   document.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{audio();startTrial(+b.dataset.rt)});
   document.querySelectorAll('[data-car]').forEach(b=>b.onclick=()=>{audio();const i=+b.dataset.car;if(i!==PL0.mi){PL0.setModel(i);DR.car=i;saveDR();toast(CARS[i].ic+' '+CARS[i].n,1400)}openMenu()});
-  document.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{setPaint(b.dataset.col);document.querySelectorAll('[data-col]').forEach(x=>x.classList.toggle('on',x===b))});
+  document.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{setPaint(b.dataset.col);const TH2=carThumbs(PL0.hex);if(TH2)document.querySelectorAll('[data-car] img').forEach((im,k)=>im.src=TH2[k]);document.querySelectorAll('[data-col]').forEach(x=>x.classList.toggle('on',x===b))});
   $('cQ').onclick=()=>{DR.q=LOW?'high':'low';saveDR();location.reload()};
   $('cTod').onclick=()=>{TOD=NIGHT>.5?.38:.9;updSky();updEnv();openMenu()};
   lvInfo()}
+/* car photos for the picker: each car drawn once in a small studio, copied off the game canvas */
+const THUMB={};
+function carThumbs(hex){if(THUMB.hex===hex&&THUMB.img)return THUMB.img;
+  try{const W=300,H=180,pr=R.getPixelRatio(),cv=R.domElement;if(cv.width<W*pr||cv.height<H*pr)return null;
+    const sc=new THREE.Scene();sc.background=new THREE.Color(0x1c2744);sc.environment=scene.environment;
+    sc.add(new THREE.HemisphereLight(0xeef3ff,0x4a3e30,2.1));const dl=new THREE.DirectionalLight(0xffffff,3.2);dl.position.set(4,7,5);sc.add(dl);const dl2=new THREE.DirectionalLight(0x9fc4ff,1.1);dl2.position.set(-5,3,-4);sc.add(dl2);
+    const floor=new THREE.Mesh(new THREE.CircleGeometry(2.9,40).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x0c1122,transparent:true,opacity:.75}));sc.add(floor);
+    const cm=new THREE.PerspectiveCamera(30,W/H,.1,60);cm.position.set(4.5,1.8,5.5);cm.lookAt(0,.5,0);
+    const out=document.createElement('canvas');out.width=W;out.height=H;const x=out.getContext('2d');const img=[];const vp=new THREE.Vector4();R.getViewport(vp);const sh=R.shadowMap.enabled;R.shadowMap.enabled=false;
+    for(let i=0;i<CARS.length;i++){const g=buildCar(hex,i);const P=CARS[i];g.position.y=P.rw+.07;for(const p of g.userData.piv)p.position.y=-.07;g.rotation.y=.35;g.traverse(o=>{if(o.isSprite)o.visible=false});const ug=g.userData.ug;if(ug)ug.visible=false;sc.add(g);
+      R.setViewport(0,0,W,H);R.render(sc,cm);x.clearRect(0,0,W,H);x.drawImage(cv,0,cv.height-H*pr,W*pr,H*pr,0,0,W,H);img.push(out.toDataURL('image/jpeg',.86));sc.remove(g)}
+    R.shadowMap.enabled=sh;R.setViewport(vp);THUMB.hex=hex;THUMB.img=img;return img}catch(e){return null}}
 function setPaint(hex){PL0.hex=hex;PL0.g.userData.paint.color.set('#'+hex);DR.col=hex;saveDR()}
 
 /* ---------- mini map ---------- */
