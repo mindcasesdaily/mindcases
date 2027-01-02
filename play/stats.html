@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Mind Cases · Players dashboard</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1d2330;--mute:#6b7383;--line:#e3e6ec;--app:#2a6fdb;--web:#e8871e;--warn:#c0392b;--ok:#1e8e4e}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 18px 6px}h1{font-size:20px;margin:0}header p{margin:4px 0 0;color:var(--mute);font-size:13px}
+main{padding:8px 14px 40px;max-width:1100px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
+.card h2{font-size:15px;margin:0 0 10px}
+#login{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select,button{font:inherit;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+button{background:var(--ink);color:#fff;border:0;cursor:pointer}button.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tile b{display:block;font-size:28px;line-height:1.1}.tile span{color:var(--mute);font-size:12px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mute);margin-bottom:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+#chart{width:100%;height:220px;display:block}
+#tip{position:fixed;pointer-events:none;background:#1d2330;color:#fff;padding:6px 9px;border-radius:8px;font-size:12px;opacity:0;transition:opacity .1s;z-index:9}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:12px;position:sticky;top:0;background:var(--card)}
+.wrap{overflow:auto;max-height:520px}
+.pill{display:inline-block;padding:1px 8px;border-radius:20px;font-size:11px;font-weight:600}
+.pill.app{background:#e3edfc;color:#1d4f9e}.pill.web{background:#fdeedd;color:#8a4d0c}
+.miss{color:var(--warn);font-weight:600}.seen{color:var(--ok);font-weight:600}
+small{color:var(--mute)}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+#err{color:var(--warn);font-weight:600}
+</style></head>
+<body>
+<header><h1>🕵️ Mind Cases · Players dashboard</h1><p>Who opened the game, on which day, in the app or on the web. Private: needs the admin key.</p></header>
+<main>
+<div class="card" id="loginC"><div id="login"><input id="key" type="password" placeholder="Admin key" autocomplete="off" style="flex:1;min-width:200px"><button id="go">Open dashboard</button><button class="sec" id="forget">Forget key</button></div><div id="err"></div></div>
+<div id="dash" style="display:none">
+  <div class="tiles" id="tiles"></div>
+  <div class="card"><h2>Players per day</h2><div class="legend"><span><i style="background:var(--app)"></i>App</span><span><i style="background:var(--web)"></i>Web only</span></div><svg id="chart"></svg><small id="note"></small></div>
+  <div class="card"><div class="row"><h2 style="margin:0">Players on</h2><select id="day"></select><small id="dayc"></small></div><div class="wrap"><table id="dayT"></table></div></div>
+  <div class="card"><div class="row"><h2 style="margin:0">All players (with a house)</h2><small>red = not seen for 2+ days</small></div><div class="wrap"><table id="allT"></table></div></div>
+  <div class="row"><button class="sec" id="reload">↻ Refresh</button><button class="sec" id="forget2">Forget key on this device</button><small id="upd"></small></div>
+</div>
+</main>
+<div id="tip"></div>
+<script>
+const API='https://mindcases-live.mindcases.workers.dev/stats?days=14';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const istDay=t=>new Date(t+19800000).toISOString().slice(0,10);
+const hm=t=>new Date(t+19800000).toISOString().slice(11,16);
+const dLabel=d=>{const x=new Date(d+'T00:00:00Z');return x.toLocaleDateString('en-IN',{day:'numeric',month:'short',timeZone:'UTC'})};
+const who=v=>v.n&&v.n!==v.k?esc(v.n)+' <small>'+esc(v.k)+'</small>':esc(v.k);
+let DATA=null;
+async function load(){const k=$('key').value.trim()||localStorage.getItem('mc_admin_key')||'';if(!k){$('err').textContent='Enter the admin key.';return}
+  $('err').textContent='Loading…';
+  try{const r=await fetch(API,{headers:{'x-admin-key':k},cache:'no-store'});if(r.status===403){$('err').textContent='Wrong key.';return}const j=await r.json();localStorage.setItem('mc_admin_key',k);$('key').value='';$('err').textContent='';DATA=j;draw()}catch(e){$('err').textContent='Could not reach the server. Check the internet and try again.'}}
+function draw(){const j=DATA;$('dash').style.display='block';$('loginC').style.display='none';
+  const today=istDay(j.now),yest=istDay(j.now-86400000);
+  const days=[];for(let i=13;i>=0;i--)days.push(istDay(j.now-i*86400000));
+  const by={};for(const d of days)by[d]=[];for(const v of j.visits)if(by[v.d])by[v.d].push(v);
+  const real=v=>!v.k.startsWith('guest:');
+  const cnt=d=>{const l=by[d]||[];return{app:l.filter(v=>v.p==='app').length,web:l.filter(v=>v.p!=='app').length,realN:l.filter(real).length,all:l.length}};
+  const wk=new Set(),wkApp=new Set();for(const d of days.slice(-7))for(const v of by[d]){wk.add(v.k);if(v.p==='app')wkApp.add(v.k)}
+  const ct=cnt(today),cy=cnt(yest);
+  $('tiles').innerHTML=[[ct.all,'Players today',ct.app+' in app · '+ct.web+' on web'],[cy.all,'Players yesterday',cy.app+' in app · '+cy.web+' on web'],[wk.size,'Players last 7 days',wkApp.size+' used the app'],[j.players.length,'Players with a house',j.players.filter(p=>Math.max(p.save,last(p.k))>j.now-2*86400000).length+' seen in last 2 days']].map(([n,a,b])=>`<div class="tile"><b>${n}</b>${a}<br><span>${b}</span></div>`).join('');
+  /* chart */
+  const svg=$('chart'),W=svg.clientWidth||700,H=220,pl=28,pb=26,pt=10,cw=(W-pl-8)/days.length,mx=Math.max(4,...days.map(d=>cnt(d).all));const sc=v=>(H-pb-pt)*v/mx;
+  let g='';for(let t=0;t<=mx;t+=Math.max(1,Math.ceil(mx/4))){const y=H-pb-sc(t);g+=`<line x1="${pl}" x2="${W-4}" y1="${y}" y2="${y}" stroke="#e3e6ec"/><text x="${pl-6}" y="${y+4}" font-size="10" fill="#6b7383" text-anchor="end">${t}</text>`}
+  days.forEach((d,i)=>{const c=cnt(d),x=pl+i*cw+cw*.18,w=cw*.64,ha=sc(c.app),hw=sc(c.web),yb=H-pb;
+    if(c.app)g+=`<rect x="${x}" y="${yb-ha}" width="${w}" height="${Math.max(0,ha-(c.web?1:0))}" rx="3" fill="#2a6fdb"/>`;
+    if(c.web)g+=`<rect x="${x}" y="${yb-ha-hw}" width="${w}" height="${Math.max(0,hw-1)}" rx="3" fill="#e8871e"/>`;
+    if(c.all)g+=`<text x="${x+w/2}" y="${yb-ha-hw-4}" font-size="10" fill="#1d2330" text-anchor="middle">${c.all}</text>`;
+    if(i%2===days.length%2||days.length<10)g+=`<text x="${x+w/2}" y="${H-8}" font-size="10" fill="#6b7383" text-anchor="middle">${dLabel(d)}</text>`;
+    g+=`<rect class="hit" data-d="${d}" x="${pl+i*cw}" y="${pt}" width="${cw}" height="${H-pb-pt}" fill="transparent"/>`});
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+  svg.querySelectorAll('.hit').forEach(r=>{r.onmousemove=e=>{const c=cnt(r.dataset.d);$('tip').innerHTML=`<b>${dLabel(r.dataset.d)}</b><br>App: ${c.app}<br>Web only: ${c.web}`;$('tip').style.left=e.clientX+12+'px';$('tip').style.top=e.clientY-10+'px';$('tip').style.opacity=1};r.onmouseleave=()=>$('tip').style.opacity=0;r.onclick=()=>{$('day').value=r.dataset.d;dayTable()}});
+  const first=j.visits.length?j.visits[j.visits.length-1].d:today;
+  $('note').textContent='Counting started on '+dLabel('2027-01-02')+'. Days before that show 0 here; the last-saved time in the list below covers the earlier days. Guests (not signed in) count as one player per internet connection.';
+  $('day').innerHTML=days.slice().reverse().map(d=>`<option value="${d}">${dLabel(d)}${d===today?' (today)':d===yest?' (yesterday)':''} · ${cnt(d).all}</option>`).join('');$('day').onchange=dayTable;dayTable();
+  /* all players */
+  const rows=j.players.map(p=>{const lv=last(p.k),seen=Math.max(lv,p.save);const dset=new Set(j.visits.filter(v=>v.k===p.k).map(v=>v.d));const app=j.visits.some(v=>v.k===p.k&&v.p==='app');return{p,seen,lv,nd:dset.size,app}}).sort((a,b)=>b.seen-a.seen);
+  $('allT').innerHTML='<tr><th>#</th><th>Player</th><th>House</th><th>Last seen</th><th>Days played (14)</th><th>App?</th></tr>'+rows.map((r,i)=>{const old=!r.seen||r.seen<j.now-2*86400000;return `<tr><td>${i+1}</td><td>${who(r.p)}</td><td>${r.p.h+1}</td><td class="${old?'miss':'seen'}">${r.seen?dLabel(istDay(r.seen))+' '+hm(r.seen):'never'}</td><td>${r.nd||'–'}</td><td>${r.app?'<span class="pill app">App</span>':'<small>–</small>'}</td></tr>`}).join('');
+  $('upd').textContent='Updated '+new Date().toLocaleTimeString()}
+function last(k){let t=0;for(const v of DATA.visits)if(v.k===k&&v.b>t)t=v.b;return t}
+function dayTable(){const d=$('day').value,l=DATA.visits.filter(v=>v.d===d);$('dayc').textContent=l.length+' players';
+  $('dayT').innerHTML='<tr><th>#</th><th>Player</th><th>House</th><th>Where</th><th>Phone / computer</th><th>First</th><th>Last</th><th>Opens</th></tr>'+(l.length?l.map((v,i)=>`<tr><td>${i+1}</td><td>${v.k.startsWith('guest:')?'<small>guest (not signed in)</small>':who(v)}</td><td>${v.h!==undefined?v.h+1:'–'}</td><td><span class="pill ${v.p==='app'?'app':'web'}">${v.p==='app'?'App':v.p==='web-android'?'Web · Android':v.p==='web-ios'?'Web · iPhone':'Web · PC'}</span></td><td>${esc(v.dev)}</td><td>${hm(v.a)}</td><td>${hm(v.b)}</td><td>${v.c}</td></tr>`).join(''):'<tr><td colspan="8"><small>No players recorded on this day.</small></td></tr>')}
+$('go').onclick=load;$('key').onkeydown=e=>{if(e.key==='Enter')load()};$('reload').onclick=load;$('forget').onclick=()=>{localStorage.removeItem('mc_admin_key');$('err').textContent='Key removed from this device.'};
+$("forget2").onclick=()=>{localStorage.removeItem("mc_admin_key");location.reload()};window.onresize=()=>{if(DATA)draw()};
+if(localStorage.getItem('mc_admin_key'))load();
+</script>
+</body></html>
