@@ -18,7 +18,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #big{left:0;right:0;top:32%;text-align:center;font-size:84px;font-weight:900;text-shadow:0 4px 18px rgba(0,0,0,.6);pointer-events:none;opacity:0;transition:opacity .2s}
 #arrow{left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);font-size:13px;font-weight:700;background:rgba(255,200,0,.9);color:#231;padding:3px 10px;border-radius:10px;display:none}
 /* controls */
-#wheel{left:calc(14px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));width:148px;height:148px;border-radius:50%;background:rgba(10,14,24,.35);touch-action:none}
+#wheel{left:calc(12px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));width:164px;height:164px;border-radius:50%;background:rgba(10,14,24,.35);touch-action:none}
 #wheel svg{width:100%;height:100%;pointer-events:none}
 #lr{left:calc(12px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));display:none;gap:10px}
 #lr div{width:78px;height:78px;border-radius:18px;background:rgba(10,14,24,.5);display:flex;align-items:center;justify-content:center;font-size:34px}
@@ -666,17 +666,21 @@ addEventListener('keyup',e=>{IN.k[e.code]=0});
 function hold(id,on){const e=$(id);const dn=ev=>{ev.preventDefault();audio();e.classList.add('on');on(1)};const up=ev=>{ev.preventDefault();e.classList.remove('on');on(0)};e.addEventListener('pointerdown',dn);e.addEventListener('pointerup',up);e.addEventListener('pointercancel',up);e.addEventListener('pointerleave',up)}
 hold('gas',v=>gasT=v);hold('brk',v=>brkT=v);hold('hb',v=>IN.hb=v);
 let lrL=0,lrR=0;hold('bL',v=>lrL=v);hold('bR',v=>lrR=v);
-{const w=$('wheel');let a0=0,id=null,cur=0;const ang=e=>{const r=w.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))};
-  w.addEventListener('pointerdown',e=>{e.preventDefault();audio();id=e.pointerId;w.setPointerCapture(id);a0=ang(e)-cur});
-  w.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;let a=angW(ang(e)-a0);cur=clamp(a,-2.3,2.3);stTouch=clamp(cur/2.1,-1,1)});
-  const up=e=>{if(e.pointerId!==id)return;id=null;stTouch=null;cur=0};w.addEventListener('pointerup',up);w.addEventListener('pointercancel',up)}
+/* real steering wheel: turn it with your finger like a car wheel (about 220° each way), let go and it spins back to centre */
+const WMAX=3.9;let wAng=0,wHold=false;
+{const w=$('wheel');let id=null,last=0;const pos=e=>{const r=w.getBoundingClientRect();const x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2);return{a:Math.atan2(y,x),d:Math.hypot(x,y),r:r.width/2}};
+  w.addEventListener('pointerdown',e=>{e.preventDefault();audio();id=e.pointerId;w.setPointerCapture(id);last=pos(e).a;wHold=true});
+  w.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;e.preventDefault();const p=pos(e);if(p.d<p.r*.16){last=p.a;return}const d=angW(p.a-last);last=p.a;wAng=clamp(wAng+d,-WMAX,WMAX)});
+  const up=e=>{if(e.pointerId!==id)return;id=null;wHold=false};w.addEventListener('pointerup',up);w.addEventListener('pointercancel',up);w.addEventListener('lostpointercapture',up)}
 function setCtl(m){DR.ctl=m;saveDR();$('wheel').style.display=m==='btn'?'none':'';$('lr').style.display=m==='btn'?'flex':'none'}
 setCtl(DR.ctl||'wheel');
 function readInput(dt){const k=IN.k;const kt=(k.ArrowUp||k.KeyW)?1:0,kb=(k.ArrowDown||k.KeyS)?1:0,kl=(k.ArrowLeft||k.KeyA||lrL)?1:0,kr=(k.ArrowRight||k.KeyD||lrR)?1:0;
   IN.thr=lerp(IN.thr,Math.max(kt,gasT),1-Math.exp(-dt*9));IN.brk=lerp(IN.brk,Math.max(kb,brkT),1-Math.exp(-dt*12));if(IN.thr<.02)IN.thr=0;if(IN.brk<.02)IN.brk=0;
-  if(stTouch!==null)IN.st=lerp(IN.st,stTouch,1-Math.exp(-dt*16));else{const t=kr-kl;IN.st+=clamp(t-IN.st,-(t?3.2:5.5)*dt,(t?3.2:5.5)*dt)}
+  const t=kr-kl;if(wHold){const x=wAng/WMAX;IN.st=lerp(IN.st,Math.sign(x)*Math.pow(Math.abs(x),1.25),1-Math.exp(-dt*22))}
+  else if(t||lrL||lrR){IN.st+=clamp(t-IN.st,-3.2*dt,3.2*dt);wAng=IN.st*WMAX}
+  else{const back=(5+Math.abs(wAng)*3.5)*dt;wAng=Math.abs(wAng)<=back?0:wAng-Math.sign(wAng)*back;const x=wAng/WMAX;IN.st=Math.sign(x)*Math.pow(Math.abs(x),1.25)}
   if(k.Space)IN.hb=1;else if(!$('hb').classList.contains('on'))IN.hb=0;
-  $('wG').setAttribute('transform','rotate('+(IN.st*120)+' 50 50)')}
+  $('wG').setAttribute('transform','rotate('+(wAng*57.3).toFixed(1)+' 50 50)')}
 $('bCam').onclick=()=>nextCam();$('bHorn').onpointerdown=e=>{e.preventDefault();doHorn()};$('bLight').onclick=()=>toggleLights();$('bReset').onclick=()=>resetCar();$('bSnd').onclick=()=>setMute(!MUTE);$('bMenu').onclick=()=>openMenu();
 $('bSnd').textContent=MUTE?'🔇':'🔊';
 function nextCam(){camI=(camI+1)%CAMS.length;DR.cam=camI;saveDR();camPos.set(0,0,0);toast(['🎥 '+T('Chase view','पीछे से','मागून'),'🎥 '+T('Far view','दूर से','लांबून'),'🎥 '+T('Bonnet view','बोनट से','बॉनेटवरून'),'🎥 '+T('Inside the car','कार के अंदर','कारच्या आत')][camI],1200)}
