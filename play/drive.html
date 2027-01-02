@@ -481,7 +481,57 @@ const CARS=[
  {id:'suv',n:'Rhino 4x4',ic:'🚙',pow:1.02,aero:.74,rw:.42,sus:.25,ks:.78,off:1.4,rg:1,nos:3,tough:1,st:[3,3,3,5],sp:['Off-road King: full grip on mud, gravel and grass, soft landings, pushes other cars away','ऑफ-रोड किंग: कीचड़, बजरी, घास पर पूरी पकड़, नरम लैंडिंग, दूसरी गाड़ियों को धकेल देती है','ऑफ-रोड किंग: चिखल, खडी, गवतावर पूर्ण पकड, मऊ लँडिंग, इतर गाड्यांना ढकलते']},
  {id:'mu',n:'Thunder V8',ic:'⚡',pow:1.25,aero:.5,rw:.35,sus:.15,ks:1,off:.95,rg:.95,nos:3,drift:1,st:[4,4,3,3],sp:['Drift King: slides easily, double drift points, a long drift gives free nitro','ड्रिफ्ट किंग: आसानी से फिसलती है, डबल ड्रिफ्ट पॉइंट, लंबे ड्रिफ्ट पर फ़्री नाइट्रो','ड्रिफ्ट किंग: सहज घसरते, डबल ड्रिफ्ट पॉइंट, लांब ड्रिफ्टवर फ्री नायट्रो']}];
 const hx=c=>String(c||'').slice(0,6);
-function buildCar(hex,mi=0){const g0=carGeos(),m=carMats();const root=new THREE.Group();const body=new THREE.Group();body.position.y=-.07-RW0;root.add(body);
+/* ---------- real car bodies: free CC0 models by Quaternius (poly.pizza), loaded from the web.
+   The code-built car is used until they arrive, or if they fail. ---------- */
+const DMF=['storm','falcon','rhino','thunder'],DM=[];
+function prepDM(sc){sc.updateMatrixWorld(true);const rot=new THREE.Matrix4().makeRotationY(Math.PI/2),M4=new THREE.Matrix4();const parts=[],wk=new Map();
+  sc.traverse(o=>{if(!o.isMesh)return;const key=/wheel/i.test(o.name)?o.name:(o.parent&&/wheel/i.test(o.parent.name)?o.parent.name:null);const g=o.geometry.clone();g.applyMatrix4(M4.multiplyMatrices(rot,o.matrixWorld));
+    const it={g,m:o.material};if(key){if(!wk.has(key))wk.set(key,[]);wk.get(key).push(it)}else parts.push(it)});
+  const bb=l=>{const b=new THREE.Box3();for(const it of l){it.g.computeBoundingBox();b.union(it.g.boundingBox)}return b};
+  /* nose must point to +x: the headlights tell us where the front is */
+  const hp=parts.filter(p=>/head/i.test(p.m.name||''));const all=[...parts,...[...wk.values()].flat()];
+  if(hp.length&&bb(hp).getCenter(new THREE.Vector3()).x<0){const r2=new THREE.Matrix4().makeRotationY(Math.PI);for(const it of all)it.g.applyMatrix4(r2)}
+  const W=[...wk.entries()].map(([k,l])=>{const b=bb(l);return{l,c:b.getCenter(new THREE.Vector3()),h:b.max.y-b.min.y}});if(W.length<2)throw new Error('no wheels');
+  const fx=Math.max(...W.map(w=>w.c.x)),rx=Math.min(...W.map(w=>w.c.x)),sc2=2.85/(fx-rx),wy=W[0].c.y,body=bb(parts),cz=(body.min.z+body.max.z)/2;
+  const tr=new THREE.Matrix4().makeTranslation(-(fx+rx)/2*sc2-.005,-.07-wy*sc2,-cz*sc2).multiply(new THREE.Matrix4().makeScale(sc2,sc2,sc2));
+  for(const it of all){it.g.applyMatrix4(tr);it.g.computeBoundingBox()}
+  const wheels=W.map(w=>{const b=bb(w.l),c=b.getCenter(new THREE.Vector3());for(const it of w.l)it.g.translate(-c.x,-c.y,-c.z);return{l:w.l,c,r:(b.max.y-b.min.y)/2}});
+  const B=bb(parts);const lights=k=>{const l=parts.filter(p=>k.test(p.m.name||''));return l.length?bb(l):null};
+  /* paint: the biggest coloured material, or (for palette textures) the swatch most of the body uses */
+  let paintMat=null,paint2=null,atlas=null;const named=parts.map(p=>p.m).filter((m,i,a)=>a.indexOf(m)===i);
+  const tex=named.find(m=>m.map);if(tex){atlas={mat:tex,key:null};try{const im=tex.map.image,cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const x=cv.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,cv.width,cv.height).data;const acc=new Map();
+      for(const p of parts){if(p.m!==tex)continue;const g=p.g,uv=g.attributes.uv,pos=g.attributes.position,ix=g.index?g.index.array:null,n=ix?ix.length:pos.count;const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();
+        for(let t=0;t<n;t+=3){const i0=ix?ix[t]:t,i1=ix?ix[t+1]:t+1,i2=ix?ix[t+2]:t+2;a.fromBufferAttribute(pos,i0);b.fromBufferAttribute(pos,i1);c.fromBufferAttribute(pos,i2);const ar=b.sub(a).cross(c.sub(a)).length();
+          const u=(uv.getX(i0)+uv.getX(i1)+uv.getX(i2))/3,v=(uv.getY(i0)+uv.getY(i1)+uv.getY(i2))/3;const px=Math.min(cv.width-1,Math.max(0,Math.floor(((u%1)+1)%1*cv.width))),py=Math.min(cv.height-1,Math.max(0,Math.floor(((v%1)+1)%1*cv.height)));const o=(py*cv.width+px)*4;
+          const r=d[o],gg=d[o+1],bl=d[o+2];if(Math.max(r,gg,bl)-Math.min(r,gg,bl)<40)continue;const k=r+','+gg+','+bl;acc.set(k,(acc.get(k)||0)+ar)}}
+      let best=null,bv=0;for(const [k,v] of acc)if(v>bv){bv=v;best=k}atlas.key=best;atlas.cv=cv;atlas.data=d}catch(e){atlas.key=null}}
+  else{let bv=0;for(const m of named){const n=(m.name||'').toLowerCase();if(/window|glass|head|tail|brake|black|grey|gray|chrome/.test(n))continue;const area=parts.filter(p=>p.m===m).reduce((q,p)=>q+p.g.attributes.position.count,0);if(area>bv){bv=area;paintMat=m}}
+    paint2=named.find(m=>m!==paintMat&&/dark/i.test(m.name||''))||null}
+  return{parts,wheels,B,tail:lights(/tail|brake/i),head:lights(/head/i),paintMat,paint2,atlas,rv:wheels.reduce((q,w)=>Math.max(q,w.r),0),tex:{}}}
+function atlasTex(D,hex){if(D.tex[hex])return D.tex[hex];const A=D.atlas;if(!A||!A.key)return A?A.mat.map:null;const [r0,g0,b0]=A.key.split(',').map(Number);const c=new THREE.Color('#'+hex).convertLinearToSRGB?new THREE.Color('#'+hex):null;
+  const cv=document.createElement('canvas');cv.width=A.cv.width;cv.height=A.cv.height;const x=cv.getContext('2d');const id=x.createImageData(cv.width,cv.height);id.data.set(A.data);const pr=parseInt(hex.slice(0,2),16),pg=parseInt(hex.slice(2,4),16),pb=parseInt(hex.slice(4,6),16);
+  for(let o=0;o<id.data.length;o+=4)if(id.data[o]===r0&&id.data[o+1]===g0&&id.data[o+2]===b0){id.data[o]=pr;id.data[o+1]=pg;id.data[o+2]=pb}x.putImageData(id,0,0);
+  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;return D.tex[hex]=t}
+function buildCarDM(hex,mi,D,P){const root=new THREE.Group();const body=new THREE.Group();root.add(body);const m=carMats(),g0=carGeos(),B=g0.box;
+  const paint=new THREE.MeshPhysicalMaterial({color:new THREE.Color('#'+hex),metalness:.5,roughness:.3,clearcoat:1,clearcoatRoughness:.06,envMapIntensity:1.25});const paint2=paint.clone();paint2.color.multiplyScalar(.7);
+  const atl=D.atlas?new THREE.MeshStandardMaterial({map:atlasTex(D,hex),roughness:.38,metalness:.28,envMapIntensity:1.1}):null;
+  const tail=new THREE.MeshStandardMaterial({color:0x5a0606,emissive:0xff1a1a,emissiveIntensity:.6,roughness:.2});const head=new THREE.MeshStandardMaterial({color:0xeef4ff,emissive:0xdfe9ff,emissiveIntensity:.35,roughness:.1,metalness:.3});const rev=new THREE.MeshStandardMaterial({color:0x777,emissive:0xffffff,emissiveIntensity:0});
+  const mf=mt=>{const n=(mt.name||'').toLowerCase();if(D.atlas&&mt===D.atlas.mat)return atl;if(mt===D.paintMat)return paint;if(mt===D.paint2)return paint2;if(/window|glass/.test(n))return m.glass;if(/tail|brake/.test(n))return tail;if(/head/.test(n))return head;return mt};
+  for(const p of D.parts){const o=new THREE.Mesh(p.g,mf(p.m));o.castShadow=true;body.add(o)}
+  /* a simple cabin for the inside camera */
+  const add=(geo,mat,x,y,z,sx,sy,sz)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.scale.set(sx,sy,sz);body.add(o);return o};
+  const top=D.B.max.y;add(B,m.dash,.78,top-.5,0,.4,.09,1.4);add(B,m.dash,0,top-.98,0,3.1,.05,1.6);add(B,m.seat,-.45,top-.8,.38,.5,.4,.5);add(B,m.seat,-.45,top-.8,-.38,.5,.4,.5);
+  const sw=new THREE.Group();sw.position.set(.42,top-.5,.38);sw.scale.setScalar(.8);sw.rotation.z=-.42;body.add(sw);const swm=new THREE.Mesh(g0.wheelT,m.dash);swm.rotation.y=Math.PI/2;sw.add(swm);
+  /* wheels go into pivots so they steer, bounce and spin */
+  const piv=[],spin=[];const fx=Math.max(...D.wheels.map(w=>w.c.x)),rx=Math.min(...D.wheels.map(w=>w.c.x)),tz=Math.max(.6,...D.wheels.map(w=>Math.abs(w.c.z)));const ws=P.rw/D.rv;
+  for(let i=0;i<4;i++){const p=new THREE.Group();p.position.set(i<2?fx:rx,-.07,WTZ[i]<0?-tz:tz);root.add(p);const sp=new THREE.Group();p.add(sp);piv.push(p);spin.push(sp)}
+  for(const w of D.wheels){const front=w.c.x>0,axle=Math.abs(w.c.z)<.3,i=(front?0:2)+(axle?0:(w.c.z<0?0:1));const sp=spin[i],pp=piv[i];const grp=new THREE.Group();grp.position.z=w.c.z-pp.position.z;grp.scale.setScalar(ws);sp.add(grp);for(const it of w.l){const o=new THREE.Mesh(it.g,it.m);o.castShadow=true;grp.add(o)}}
+  root.userData={piv,spin,tail,rev,head,paint,sw,dm:1,eyeY:top-.27,repaint:h=>{paint.color.set('#'+h);paint2.color.set('#'+h).multiplyScalar(.7);if(atl){atl.map=atlasTex(D,h);atl.needsUpdate=true}}};
+  addGlow(root,hex);const ud=root.userData;const b=D.B;
+  const tl=D.tail?D.tail.getCenter(new THREE.Vector3()):new THREE.Vector3(b.min.x,.6,0),tlz=D.tail?Math.max(.3,D.tail.max.z-.12):.6;const hl=D.head?D.head.getCenter(new THREE.Vector3()):new THREE.Vector3(b.max.x,.5,0),hlz=D.head?Math.max(.3,D.head.max.z-.12):.6;
+  ud.tl.forEach((sp,k)=>sp.position.set(b.min.x-.04,tl.y,k?-tlz:tlz));ud.hl.forEach((sp,k)=>sp.position.set(b.max.x+.04,hl.y,k?-hlz:hlz));
+  return root}
+function buildCar(hex,mi=0){if(DM[mi])try{return buildCarDM(hex,mi,DM[mi],CARS[mi]||CARS[0])}catch(e){console.warn('car model',e)}const g0=carGeos(),m=carMats();const root=new THREE.Group();const body=new THREE.Group();body.position.y=-.07-RW0;root.add(body);
   const paint=new THREE.MeshPhysicalMaterial({color:new THREE.Color('#'+hex),metalness:.55,roughness:.3,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:1.25});
   const add=(geo,mat,x,y,z,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0,par=body)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.rotation.set(rx,ry,rz);o.castShadow=true;par.add(o);return o};
   const P=CARS[mi]||CARS[0];if(mi===1)body.scale.set(1.05,.84,1.05);if(mi===2){body.scale.set(1.02,1.3,1.1);body.position.y+=.1}if(mi===3)body.scale.set(1.03,1.02,1.07);
@@ -560,7 +610,7 @@ const torque=rpm=>rpm>7450?0:580*(rpm<1500?.62+.38*(rpm-900)/600:rpm<5600?1:1-(r
 class Car{constructor(hex,bot,mi=0){this.hex=hex;this.mi=CARS[mi]?mi:0;this.P=CARS[this.mi];this.rw=this.P.rw;this.sus=this.P.sus;this.boostT=0;this.g=buildCar(hex,this.mi);scene.add(this.g);this.bot=!!bot;this.x=0;this.z=0;this.psi=0;this.u=0;this.v=0;this.r=0;this.Y=0;this.Yd=0;this.th=0;this.thd=0;this.ph=0;this.phd=0;
   this.delta=0;this.gear=1;this.rpm=900;this.thr=0;this.brk=0;this.st=0;this.hb=0;this.rev=false;this.cm=[.09,.09,.09,.09];this.gY=[0,0,0,0];this.sf=[4,4,4,4];this.F=[0,0,0,0];this.contact=4;
   this.ax=0;this.ay=0;this.wsp=0;this.spin=0;this.shT=0;this.slipR=0;this.lock=0;this.crash=0;this.ws=[0,0,0,0]}
-  setModel(mi){this.mi=CARS[mi]?mi:0;this.P=CARS[this.mi];this.rw=this.P.rw;this.sus=this.P.sus;const old=this.g,ng=buildCar(this.hex,this.mi);ng.position.copy(old.position);ng.rotation.copy(old.rotation);for(const o of [...old.children])if(o.userData&&o.userData.beam)ng.add(o);scene.remove(old);scene.add(ng);this.g=ng;this.vY=undefined;const g=ground(this.x,this.z);this.Y=g.y+this.rw+this.sus-.05;this.Yd=0}
+  setModel(mi){this.mi=CARS[mi]?mi:0;this.P=CARS[this.mi];this.rw=this.P.rw;this.sus=this.P.sus;const old=this.g,ng=buildCar(this.hex,this.mi);ng.position.copy(old.position);ng.rotation.copy(old.rotation);for(const o of [...old.children])if(o.userData&&(o.userData.beam||o.userData.keep))ng.add(o);scene.remove(old);scene.add(ng);this.g=ng;this.vY=undefined;const g=ground(this.x,this.z);this.Y=g.y+this.rw+this.sus-.05;this.Yd=0}
   place(x,z,psi){this.x=x;this.z=z;this.psi=psi;this.u=this.v=this.r=0;this.boostT=0;this.airT=0;const g=ground(x,z);this.Y=g.y+this.rw+this.sus-.05;this.Yd=this.th=this.ph=this.thd=this.phd=0;this.cm=[.09,.09,.09,.09];this.gear=1;this.rev=false;this.wsp=0}
   step(dt){const c=Math.cos(this.psi),s=Math.sin(this.psi),sth=Math.sin(this.th),sph=Math.sin(this.ph);let contact=0;const F=this.F;
     for(let i=0;i<4;i++){const wx=this.x+c*WB[i]-s*WTZ[i],wz=this.z+s*WB[i]+c*WTZ[i];const g=ground(wx,wz);const bb=SURF[g.sf].b*(this.P.off>1.1?.5:1);const y=g.y+(bb?bb*.45*(vn(wx*.8,wz*.8)*2-1)+bb*.1*(vn(wx*2.7,wz*2.7)*2-1):0);
@@ -736,7 +786,7 @@ function camUpdate(car,dt){const mode=CAMS[camI];const c=Math.cos(car.psi),s=Mat
     const cc=Math.cos(camPsi),ss=Math.sin(camPsi);_v.set(car.x-cc*back,0,car.z-ss*back);let gy=groundT(_v.x,_v.z);const q=roadQuery(_v.x,_v.z);if(q&&q.d<q.R.hw+1)gy=Math.max(gy,q.y);_v.y=Math.max((car.vY??car.Y)+up,gy+1.2);
     if(camPos.lengthSq()===0||camPos.distanceTo(_v)>40)camPos.copy(_v);{const py=camPos.y;camPos.lerp(_v,1-Math.exp(-dt*9));camPos.y=py+(_v.y-py)*(1-Math.exp(-dt*5))}cam.position.copy(camPos);
     cam.lookAt(car.x+cc*3,(car.vY??car.Y)+.62,car.z+ss*3);MAT.glass.opacity=.62}
-  else{const hood=mode==='hood',lx=hood?1.25:-.3,ly=(hood?1.14:1.17)-.41,lz=hood?0:.38;car.g.updateMatrixWorld();_v.set(lx,ly,lz);
+  else{const hood=mode==='hood',ey=car.g.userData.eyeY,lx=hood?1.25:-.3,ly=ey!=null?(hood?ey-.1:ey):(hood?1.14:1.17)-.41,lz=hood?0:.38;car.g.updateMatrixWorld();_v.set(lx,ly,lz);
     const p=_v.clone().applyMatrix4(car.g.matrixWorld);cam.position.copy(p);const f=new THREE.Vector3(lx+10,ly-.55,lz).applyMatrix4(car.g.matrixWorld);cam.up.set(0,1,0);cam.lookAt(f);MAT.glass.opacity=hood?.62:.16}
   if(shake>0){cam.position.x+=(Math.random()-.5)*shake;cam.position.y+=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt*1.8)}}
 
@@ -820,7 +870,7 @@ function autopilot(b,rt,dt){const pts=rt.pts,L=pts.length;if(b._rt!==rt||!(b.ri<
 
 /* ---------- name tags above other cars ---------- */
 function nameTag(txt,col){const t=canvasTex(256,64,(g,w,h)=>{g.fillStyle='rgba(8,10,18,.72)';g.beginPath();g.roundRect(4,8,w-8,h-16,22);g.fill();g.fillStyle=col||'#fff';g.fillRect(14,22,14,20);g.fillStyle='#fff';g.font='bold 28px system-ui,sans-serif';g.textBaseline='middle';g.fillText(txt.slice(0,16),36,h/2+1)});
-  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(3.6,.9,1);s.position.set(0,2.5,0);s.renderOrder=5;TAGS.add(s);return s}
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(3.6,.9,1);s.position.set(0,2.5,0);s.renderOrder=5;s.userData.keep=1;TAGS.add(s);return s}
 const TAGS=new Set();function tagSizes(){for(const s of TAGS){if(!s.parent||!s.parent.parent){TAGS.delete(s);continue}s.getWorldPosition(_tv);const d=cam.position.distanceTo(_tv),w=clamp(d*.075,1.3,4.4);s.scale.set(w,w/4,1)}}const _tv=new THREE.Vector3();
 
 /* ---------- live race (second trusted server) ---------- */
@@ -911,7 +961,7 @@ function carThumbs(hex){if(THUMB.hex===hex&&THUMB.img)return THUMB.img;
     for(let i=0;i<CARS.length;i++){const g=buildCar(hex,i);const P=CARS[i];g.position.y=P.rw+.07;for(const p of g.userData.piv)p.position.y=-.07;g.rotation.y=.35;g.traverse(o=>{if(o.isSprite)o.visible=false});const ug=g.userData.ug;if(ug)ug.visible=false;sc.add(g);
       R.setViewport(0,0,W,H);R.render(sc,cm);x.clearRect(0,0,W,H);x.drawImage(cv,0,cv.height-H*pr,W*pr,H*pr,0,0,W,H);img.push(out.toDataURL('image/jpeg',.86));sc.remove(g)}
     R.shadowMap.enabled=sh;R.setViewport(vp);THUMB.hex=hex;THUMB.img=img;return img}catch(e){return null}}
-function setPaint(hex){PL0.hex=hex;PL0.g.userData.paint.color.set('#'+hex);DR.col=hex;saveDR()}
+function setPaint(hex){PL0.hex=hex;const ud=PL0.g.userData;if(ud.repaint)ud.repaint(hex);else ud.paint.color.set('#'+hex);DR.col=hex;saveDR()}
 
 /* ---------- mini map ---------- */
 const MAPC=document.createElement('canvas');MAPC.width=MAPC.height=512;
@@ -943,6 +993,8 @@ function drawGauge(car){const c=$('gauge'),g=c.getContext('2d'),W=c.width,H=c.he
 /* ---------- start ---------- */
 carGeos();carMats();
 PL0=new Car(DR.col&&/^[0-9a-f]{6}$/.test(DR.col)?DR.col:PAINTS[0][0],false,DR.car|0);addBeams(PL0);
+(async()=>{try{const got=await Promise.all(DMF.map(n=>loadM('drive/'+n+'.glb').then(prepDM)));got.forEach((d,i)=>{DM[i]=d});
+  PL0.setModel(PL0.mi);for(const b of BOTS)b.setModel(b.mi);for(const [,o] of LV.P){o.car.setModel(o.car.mi);o.g=o.car.g}THUMB.hex=null;if($('menu').classList.contains('on'))openMenu()}catch(e){console.warn('car models not loaded',e)}})();
 trafficInit();updSky();updEnv();{const p=RH.pts[iNear(RH,hwAt(Math.PI+.1))];PL0.place(p.x+p.tz*1.8,p.z-p.tx*1.8,Math.atan2(p.tz,p.tx));PL0.placed=1}
 /*HOOKS*/
 openMenu();
